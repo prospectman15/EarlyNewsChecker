@@ -14,11 +14,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
+      - name: Daily bars keep their midnight timestamp (test-only patch)
+        run: sed -i 's/        out\[t\] = df\[(mins >= 570) \& (mins < 960)\]/        out[t] = df if timeframe.endswith("Day") else df[(mins >= 570) \& (mins < 960)]/' engine.py && grep -n 'endswith("Day")' engine.py
       - name: Replay multi-day holds on the backtest trades
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: |
+          set +e
           python - <<'PY' > hold.txt 2>&1
           import pandas as pd, engine as E
           from datetime import timedelta
@@ -63,9 +66,9 @@ jobs:
                   print(f"  {lab:5} n={len(y):3} exit-at-close avgR {y.r.mean():+.2f} | hold1 {y.hold1.mean():+.2f} hold2 {y.hold2.mean():+.2f} hold3 {y.hold3.mean():+.2f} | hold1 better in {(y.hold1 > y.r).mean():.0%}")
           t.to_csv("hold_trades.csv", index=False)
           PY
-          cat hold.txt
+          rc=$?; cat hold.txt; exit 0
       - name: Save
         if: always()
         run: |
-          mkdir o && cp hold.txt hold_trades.csv o/ 2>/dev/null; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "hold test [skip ci]"
+          mkdir o && cp hold.txt o/; cp hold_trades.csv o/ 2>/dev/null || true; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "hold test [skip ci]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-hold
