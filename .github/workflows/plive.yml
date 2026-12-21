@@ -2,12 +2,30 @@ name: probe-live
 on:
   push:
     branches: [probe-live]
+permissions:
+  contents: write
 jobs:
-  p:
+  news:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with: { ref: rebuild }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install requests websockets yfinance
-      - run: python p.py
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Alpaca news history (120 days) + outcomes on Alpaca 5-minute bars
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          rm -f dataset/signals.csv dataset/outcomes.csv
+          python backfill.py --source news --days 120
+      - name: Save to data-news branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b data-news
+          git add -f dataset/ && git commit -qm "alpaca news history [skip ci]" || true
+          git push -q -f origin data-news
