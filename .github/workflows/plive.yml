@@ -5,6 +5,30 @@ on:
 permissions:
   contents: write
 jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: rebuild }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Live dry run, 14 minutes, no Discord
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          GITHUB_ACTIONS: "false"
+        run: timeout 900 python scanner.py --loop --dry-run --max-minutes 14 > live.log 2>&1 || true
+      - name: Save log
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b data-live
+          cp dataset/state.json state.json 2>/dev/null || true
+          git add -f live.log state.json && git commit -qm "live dry run log [skip ci]" || true
+          git push -q -f origin data-live
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -33,12 +57,13 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_FEED: iex
         run: python train.py
       - name: Save to data-train branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b data-train
+          git checkout -q -b data-train-iex
           git add -f dataset/ model/ && git commit -qm "train on merged history [skip ci]" || true
-          git push -q -f origin data-train
+          git push -q -f origin data-train-iex
