@@ -5,70 +5,28 @@ on:
 permissions:
   contents: write
 jobs:
-  hold:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main, fetch-depth: 0 }
+        with: { ref: next }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Daily bars keep their midnight timestamp (test-only patch)
-        run: sed -i 's/        out\[t\] = df\[(mins >= 570) \& (mins < 960)\]/        out[t] = df if timeframe.endswith("Day") else df[(mins >= 570) \& (mins < 960)]/' engine.py && grep -n 'endswith("Day")' engine.py
-      - name: Replay multi-day holds on the backtest trades
+      - name: Train on real data + recap preview (no Discord)
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: |
           set +e
-          python - <<'PY' > hold.txt 2>&1
-          import pandas as pd, engine as E
-          from datetime import timedelta
-          d = pd.read_csv("dataset/entry_backtest_trades.csv").dropna(subset=["r"])
-          d["t"] = pd.to_datetime(d.entry_utc, utc=True)
-          bars = E.alpaca_bars_multi(sorted(d.ticker.unique()), d.t.min() - timedelta(days=2), E.utc_now() - timedelta(minutes=20), "1Day")
-          rows = []
-          for _, x in d.iterrows():
-              b = bars.get(x.ticker)
-              if b is None or b.empty: continue
-              day = x.t.tz_convert(E.ET).date()
-              bd = b.copy(); bd["d"] = [i.tz_convert(E.ET).date() for i in bd.index]
-              today = bd[bd.d == day]; nxt = bd[bd.d > day].head(3)
-              if today.empty or nxt.empty: continue
-              s, risk = x.side, abs(x.entry - x.stop)
-              tc = float(today.Close.iloc[0]); hi, lo = float(today.High.iloc[0]), float(today.Low.iloc[0])
-              r_close = (tc - x.entry) * s / risk
-              strong = ((tc - lo) / (hi - lo) if s > 0 else (hi - tc) / (hi - lo)) if hi > lo else 0
-              out = {"ticker": x.ticker, "side": s, "exit": x.exit, "r": x.r, "r_close": r_close, "strong_close": strong}
-              for n in (1, 2, 3):
-                  r = None; stop = x.entry  # breakeven stop once held
-                  prev_ext = lo if s > 0 else hi
-                  for k, (_, nb) in enumerate(nxt.head(n).iterrows()):
-                      o, h, l, c = map(float, (nb.Open, nb.High, nb.Low, nb.Close))
-                      if (s > 0 and o <= stop) or (s < 0 and o >= stop): r = (o - x.entry) * s / risk; break
-                      if (s > 0 and l <= stop) or (s < 0 and h >= stop): r = 0.0; break
-                      stop = max(stop, l) if s > 0 else min(stop, h)  # trail to the day's extreme
-                  if r is None: r = (float(nxt.head(n).Close.iloc[-1]) - x.entry) * s / risk
-                  out[f"hold{n}"] = r
-              rows.append(out)
-          t = pd.DataFrame(rows)
-          print("trades with next-day bars:", len(t))
-          for name, m in [("winners into close (exit=close, r>=1)", (t.exit == "close") & (t.r >= 1)),
-                          ("  ...and closed in top 25% of range", (t.exit == "close") & (t.r >= 1) & (t.strong_close >= 0.75)),
-                          ("any close exit with r>0", (t.exit == "close") & (t.r > 0))]:
-              x = t[m]
-              print(f"\n{name}: n={len(x)}")
-              for side in (1, -1, 0):
-                  y = x if side == 0 else x[x.side == side]
-                  if not len(y): continue
-                  lab = {1: "long", -1: "short", 0: "all"}[side]
-                  print(f"  {lab:5} n={len(y):3} exit-at-close avgR {y.r.mean():+.2f} | hold1 {y.hold1.mean():+.2f} hold2 {y.hold2.mean():+.2f} hold3 {y.hold3.mean():+.2f} | hold1 better in {(y.hold1 > y.r).mean():.0%}")
-          t.to_csv("hold_trades.csv", index=False)
-          PY
-          rc=$?; cat hold.txt; exit 0
+          ( time python backfill.py --outcomes-only ) > check.txt 2>&1
+          ( time python train.py ) >> check.txt 2>&1
+          python -c "import json;m=json.load(open('model/metrics.json'));print(json.dumps({k:m.get(k) for k in ['status','trusted','source_stats','source_weights','live']},indent=1))" >> check.txt 2>&1
+          python -c "import scanner as S;e=S.recap(True);print(e['description'] if e else 'no recap')" >> check.txt 2>&1
+          exit 0
       - name: Save
         if: always()
         run: |
-          mkdir o && cp hold.txt o/; cp hold_trades.csv o/ 2>/dev/null || true; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "hold test [skip ci]"
+          mkdir o && cp check.txt o/; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "check [skip ci]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-hold
