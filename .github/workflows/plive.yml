@@ -5,65 +5,24 @@ on:
 permissions:
   contents: write
 jobs:
-  live:
+  paper:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: rebuild }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip }
-      - run: pip install -r requirements.txt
-      - name: Live dry run, 14 minutes, no Discord
+      - name: Read-only check of the Alpaca paper account (no orders)
         env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          GITHUB_ACTIONS: "false"
-        run: timeout 900 python scanner.py --loop --dry-run --max-minutes 14 > live.log 2>&1 || true
-      - name: Save log
+          K: ${{ secrets.ALPACA_API_KEY }}
+          S: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          mkdir out
+          curl -s -o /tmp/a.json -w "account HTTP %{http_code}\n" -H "APCA-API-KEY-ID: $K" -H "APCA-API-SECRET-KEY: $S" https://paper-api.alpaca.markets/v2/account > out/paper.txt
+          python3 -c "import json;a=json.load(open('/tmp/a.json'));print({k:a.get(k) for k in ['status','currency','equity','buying_power','shorting_enabled','trading_blocked','account_blocked','pattern_day_trader','multiplier']})" >> out/paper.txt
+          curl -s -o /tmp/p.json -w "positions HTTP %{http_code}\n" -H "APCA-API-KEY-ID: $K" -H "APCA-API-SECRET-KEY: $S" https://paper-api.alpaca.markets/v2/positions >> out/paper.txt
+          python3 -c "import json;print('open positions:',len(json.load(open('/tmp/p.json'))))" >> out/paper.txt
+          curl -s -o /tmp/s.json -w "asset HTTP %{http_code}\n" -H "APCA-API-KEY-ID: $K" -H "APCA-API-SECRET-KEY: $S" https://paper-api.alpaca.markets/v2/assets/TSLA >> out/paper.txt
+          python3 -c "import json;a=json.load(open('/tmp/s.json'));print({k:a.get(k) for k in ['tradable','shortable','easy_to_borrow']})" >> out/paper.txt
+      - name: Save
         if: always()
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b data-live
-          cp dataset/state.json state.json 2>/dev/null || true
-          git add -f live.log state.json && git commit -qm "live dry run log [skip ci]" || true
-          git push -q -f origin data-live
-  train:
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: rebuild, fetch-depth: 0 }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip }
-      - run: pip install -r requirements.txt
-      - name: Merge news history with Reddit/Stocktwits signals
-        run: |
-          git fetch -q origin data-news
-          mkdir -p /tmp/news
-          git show origin/data-news:dataset/signals.csv > /tmp/news/signals.csv
-          git show origin/data-news:dataset/outcomes.csv > /tmp/news/outcomes.csv
-          python - <<'PY'
-          import pandas as pd
-          for f in ["signals", "outcomes"]:
-              a = pd.read_csv(f"dataset/{f}.csv", dtype=str)
-              b = pd.read_csv(f"/tmp/news/{f}.csv", dtype=str)
-              m = pd.concat([a, b]).drop_duplicates("signal_id", keep="first")
-              m.to_csv(f"dataset/{f}.csv", index=False)
-              print(f, len(a), "+", len(b), "->", len(m))
-          PY
-      - name: Train + entry backtest
-        env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          ALPACA_FEED: iex
-        run: python train.py
-      - name: Save to data-train branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b data-train-iex
-          git add -f dataset/ model/ && git commit -qm "train on merged history [skip ci]" || true
-          git push -q -f origin data-train-iex
+          cd out && git init -q && git checkout -q -b data-paper && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "paper check [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-paper
