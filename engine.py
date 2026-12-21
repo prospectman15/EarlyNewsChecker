@@ -718,7 +718,7 @@ def alpaca_bars_multi(symbols: list[str], start: datetime, end: datetime, timefr
         df = df[~df.index.duplicated(keep="last")].sort_index()
         et = df.index.tz_convert(ET)
         mins = et.hour * 60 + et.minute
-        out[t] = df[(mins >= 570) & (mins < 960)]
+        out[t] = df if timeframe.endswith(("Day", "Week", "Month")) else df[(mins >= 570) & (mins < 960)]
     return out
 
 

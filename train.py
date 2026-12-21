@@ -227,6 +227,54 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
     return res
 
 
+def source_stats(df: pd.DataFrame, shrink: int = 200) -> tuple[dict, dict]:
+    """Big-move rate by source family (news, stocktwits, reddit, bluesky, ...).
+    Weight = rate / overall rate, shrunk toward 1 when a source has few signals.
+    The live scanner multiplies its hype ranking by this weight."""
+    base = float(df["big"].mean()) if len(df) else 0.0
+    fam = df["sources"].fillna("").map(lambda v: {x.split("/", 1)[0] for x in str(v).split("|") if x})
+    stats, weights = {}, {}
+    for f in sorted(set().union(*fam)) if len(fam) else []:
+        m = fam.map(lambda x: f in x)
+        n, rate = int(m.sum()), float(df.loc[m, "big"].mean())
+        k = n / (n + shrink)
+        w = 1 + (rate / base - 1) * k if base else 1.0
+        stats[f] = {"n": n, "big_move_rate": round(rate, 3)}
+        weights[f] = round(w, 3)
+    return stats, weights
+
+
+def live_stats() -> dict:
+    """Real results from the live scanner: ENTRY alerts joined with their Alpaca
+    paper trades, overall and by the source that mentioned the stock first."""
+    p_ent, p_pap = os.path.join(E.DATA_DIR, "live_entries.csv"), os.path.join(E.DATA_DIR, "paper_trades.csv")
+    if not os.path.exists(p_ent):
+        return {"entries": 0}
+    ent = pd.read_csv(p_ent, dtype=str, keep_default_na=False)
+    out = {"entries": int((ent["sent"] == "1").sum()), "skipped_by_cap": int((ent["skipped"] != "").sum())}
+    if os.path.exists(p_pap):
+        pap = pd.read_csv(p_pap, dtype=str, keep_default_na=False)
+        j = pap.merge(ent[["signal_id", "first_source", "spike", "lead_min"]], on="signal_id", how="left")
+        j["r"] = pd.to_numeric(j["r"], errors="coerce")
+        j = j.dropna(subset=["r"])
+        if len(j):
+            out.update(paper_trades=int(len(j)), win_rate=round(float((j["r"] > 0).mean()), 3),
+                       avg_r=round(float(j["r"].mean()), 3), total_r=round(float(j["r"].sum()), 2),
+                       pnl_usd=round(float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2),
+                       days=int(j["opened_utc"].str[:10].nunique()))
+            g = j.groupby(j["first_source"].replace("", "unknown"))
+            out["by_first_source"] = {k: {"n": int(len(v)), "avg_r": round(float(v["r"].mean()), 3),
+                                          "median_lead_min": float(pd.to_numeric(v["lead_min"], errors="coerce").median())
+                                          if v["lead_min"].ne("").any() else None}
+                                      for k, v in g}
+            sp = pd.to_numeric(j["spike"], errors="coerce")
+            if sp.notna().sum() >= 10:
+                hi = j[sp >= sp.median()]
+                out["high_spike_avg_r"] = round(float(hi["r"].mean()), 3)
+                out["low_spike_avg_r"] = round(float(j[sp < sp.median()]["r"].mean()), 3)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-synthetic", action="store_true", help="for testing only")
@@ -244,6 +292,8 @@ def main() -> int:
         metrics["label_counts"] = df["label"].value_counts().to_dict()
         metrics["price_resolution_counts"] = df["price_resolution"].value_counts().to_dict()
         metrics["what_the_data_says"] = describe(df)
+        metrics["source_stats"], metrics["source_weights"] = source_stats(df)
+    metrics["live"] = live_stats()
 
     tr, va, te = chrono_split(df) if len(df) else (df, df, df)
     if len(tr) < 50 or tr["label"].nunique() < 2 or len(va) < 10 or len(te) < 10:

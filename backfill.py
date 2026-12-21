@@ -301,14 +301,14 @@ def fill_outcomes(bars_fn=None) -> int:
     """Compute outcomes for every signal that has none yet (or is still pending)."""
     sig = E.read_csv(E.SIGNALS_CSV, E.SIGNAL_FIELDS)
     resolution = None
-    if bars_fn is None and E.alpaca_headers() and not sig.empty:
-        t = pd.to_datetime(sig["signal_utc"], utc=True)
-        bars_fn = AlpacaBarCache(t.min().to_pydatetime() - timedelta(days=10), E.utc_now())
-        resolution = "5m"
-    bars_fn = bars_fn or BarCache()
     out = E.read_csv(E.OUTCOMES_CSV, E.OUTCOME_FIELDS)
     done = set(out.loc[out["status"].isin(["ok", "no_price"]), "signal_id"]) if not out.empty else set()
     todo = sig[~sig["signal_id"].isin(done)] if not sig.empty else sig
+    if bars_fn is None and E.alpaca_headers() and not todo.empty:
+        t = pd.to_datetime(todo["signal_utc"], utc=True)
+        bars_fn = AlpacaBarCache(t.min().to_pydatetime() - timedelta(days=10), E.utc_now())
+        resolution = "5m"
+    bars_fn = bars_fn or BarCache()
     rows = []
     for _, s in todo.iterrows():
         o = E.compute_outcome(s["ticker"], E.to_utc(s["signal_utc"]), bars_fn=bars_fn, resolution=resolution)

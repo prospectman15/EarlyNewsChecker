@@ -72,6 +72,12 @@ jobs:
       - name: Train
         run: python train.py
 
+      - name: Evening recap to Discord
+        if: ${{ inputs.mode != 'backfill' }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scanner.py --recap || echo "::warning::recap failed"
+
       - name: Summary
         run: |
           {

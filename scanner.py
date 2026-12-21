@@ -32,6 +32,7 @@ import argparse
 import html
 import json
 import logging
+import math
 import os
 import queue
 import re
@@ -401,7 +402,12 @@ def track_record(metrics: dict) -> str:
         return "not measured yet, treat as unproven."
     txt = (f"{n} past entries: {bt['win_rate']:.0%} winners, average {bt['avg_r']:+.2f}R "
            f"({full.get('period', '')}).")
-    return txt + (" Short history, treat as unproven." if full.get("trading_days", 0) < 60 else "")
+    txt += " Short history, treat as unproven." if full.get("trading_days", 0) < 60 else ""
+    live = metrics.get("live") or {}
+    if live.get("paper_trades"):
+        txt += (f" Live paper so far: {live['paper_trades']} trades, {live['win_rate']:.0%} winners, "
+                f"average {live['avg_r']:+.2f}R.")
+    return txt
 
 
 def watch_embed(f: dict, metrics: dict) -> dict:
@@ -434,6 +440,10 @@ def entry_embed(f: dict, s: T.Setup, side: int, metrics: dict) -> dict:
         f"**Stop:** {s.stop:.2f} ({risk / s.entry_price:.1%} away)",
         f"**Exit plan:** out after 60 min unless at least {(s.entry_price + side * 0.5 * risk):.2f} (+0.5R); otherwise by the close.",
         f"**Why:** volume {s.rvol:.1f}x normal and a {s.impulse_pct:.1f}% move.",
+        (f"**Hype:** {f['mentions_60m']} mentions in the last hour" +
+         (f", {float(f['spike']):.0f}x normal; " if f["mentions_60m"] >= HYPE_MIN_MENTIONS else " (no spike); ") +
+         f"first seen on {f['first_source'] or 'n/a'}" + (f" {f['lead_min']} min before entry." if f.get('lead_min') != '' else ".")
+         if "spike" in f else "**Hype:** not measured."),
         "**Size:** risk a fixed small amount per trade; most entries lose 1R and a few winners pay for them.",
         f"**Track record:** {track_record(metrics)}",
     ]
@@ -460,6 +470,49 @@ def send(payload: dict, dry_run: bool) -> bool:
 
 
 # =========================================================== scanner
+LIVE_ENTRIES_CSV = os.path.join(E.DATA_DIR, "live_entries.csv")
+LIVE_ENTRY_FIELDS = ["signal_id", "ticker", "side", "entry_utc", "entry", "stop", "rvol", "impulse_pct", "watch_since",
+                     "spike", "mentions_60m", "normal_per_hour", "sources_24h", "first_source", "lead_min",
+                     "priority", "sent", "paper", "skipped", "headline"]
+HYPE_MIN_MENTIONS = 3   # fewer mentions in an hour is not a spike, whatever the ratio
+_FAMILY_PREFIX = (("st_", "stocktwits"), ("t3_", "reddit"), ("bsky:", "bluesky"), ("wiki:", "wikipedia"),
+                  ("news_", "news"))
+
+
+def family_of_id(pid: str) -> str:
+    for pre, fam in _FAMILY_PREFIX:
+        if pid.startswith(pre):
+            return fam
+    return pid.split(":", 1)[0].split("/", 1)[0] or "other"
+
+
+def hype(state: dict, t: str, now: datetime) -> dict:
+    """Hype as a spike: mentions in the last 60 min vs this ticker's normal hourly
+    rate over the past week (all sources), plus which source mentioned it first."""
+    m = state.get("mentions", {}).get(t, {})
+    seen = sorted((E.to_utc(v), k) for k, v in m.items())
+    hist = [x for x, _ in seen]
+    n60 = sum(1 for x in hist if now - timedelta(minutes=60) < x <= now)
+    base = E.baseline_rate(hist, now)
+    first: dict[str, datetime] = {}
+    for x, k in seen:
+        if now - timedelta(hours=24) <= x <= now:
+            first.setdefault(family_of_id(k), x)
+    lead = min(first.items(), key=lambda i: i[1]) if first else None
+    return {"spike": round(n60 / base, 1), "mentions_60m": n60, "normal_per_hour": round(base, 3),
+            "sources_24h": "|".join(sorted(first)), "first_source": lead[0] if lead else "",
+            "lead_min": round((now - lead[1]).total_seconds() / 60) if lead else ""}
+
+
+def source_weight(metrics: dict, fam: str) -> float:
+    """Learned in train.py: how much more often signals from this source were
+    followed by a big move than average (shrunk toward 1 when data is thin)."""
+    try:
+        return float((metrics.get("source_weights") or {}).get(fam, 1.0))
+    except (TypeError, ValueError):
+        return 1.0
+
+
 def update_history(state: dict, posts: list[E.Post], now: datetime) -> None:
     m = state.setdefault("mentions", {})
     cutoff = now - timedelta(days=HISTORY_DAYS)
@@ -675,11 +728,21 @@ class Scanner:
             e = self.state["entries_day"] = {"day": day, "n": 0}
         return e
 
+    def note_watch(self, now: datetime, t: str, result: str) -> None:
+        """Why each watch ended, kept 3 days, for the evening recap."""
+        wr = self.state.setdefault("watch_results", {})
+        day = now.astimezone(E.ET).date().isoformat()
+        wr.setdefault(day, {})[t] = result
+        for d in [d for d in wr if d < (now - timedelta(days=3)).astimezone(E.ET).date().isoformat()]:
+            del wr[d]
+
     def check_entries(self, now: datetime):
         watch = self.state.get("watch", {})
         if self.entries_today(now)["n"] >= MAX_ENTRIES_PER_DAY:
             if watch:
                 log.info("daily cap of %d entries reached; dropping %d watches", MAX_ENTRIES_PER_DAY, len(watch))
+                for t in watch:
+                    self.note_watch(now, t, "daily cap reached")
                 watch.clear()
             return
         if watch and hasattr(self.bars_fn, "prefetch"):
@@ -688,10 +751,12 @@ class Scanner:
             except Exception as e:
                 log.warning("bulk bars: %s", e)
         open_now = E.is_market_open(now)
+        cands = []
         for t, w in list(watch.items()):
             since = E.to_utc(w["since"])
             if now > since + timedelta(minutes=WATCH_MINUTES) or not open_now:
                 log.info("watch %s expired without an entry", t)
+                self.note_watch(now, t, "no entry within 60 min")
                 del watch[t]
                 continue
             try:
@@ -710,26 +775,44 @@ class Scanner:
             s, side = T.evaluate_either(done, since, float(w["ref"]))
             if s.stage == "entry":
                 w["side"] = side  # price picks the direction
-            if s.stage == "entry":
-                note = self.paper.open(t, int(w["side"]), s, w["signal_id"], now)
-                emb = entry_embed(w["features"], s, int(w["side"]), self.metrics)
-                if note:
-                    emb["description"] += f"\n**Alpaca paper:** {note} (fake money)."
-                sent = send({"embeds": [emb]}, self.dry_run)
-                log.info("ENTRY %s side=%s at %.2f stop %.2f sent=%s", t, w["side"], s.entry_price, s.stop, sent)
-                self.state.setdefault("entries", []).append(
-                    {"ticker": t, "signal_id": w["signal_id"], "side": w["side"], "entry_utc": E.iso(s.entry_time),
-                     "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "sent": sent})
-                del watch[t]
-                cap = self.entries_today(now)
-                cap["n"] += 1
-                if cap["n"] >= MAX_ENTRIES_PER_DAY:
-                    log.info("daily cap of %d entries reached", MAX_ENTRIES_PER_DAY)
-                    watch.clear()
-                    return
+                h = hype(self.state, t, now)
+                busy = float(h["spike"]) if h["mentions_60m"] >= HYPE_MIN_MENTIONS else 1.0
+                h["priority"] = round(source_weight(self.metrics, h["first_source"]) *
+                                      (1 + math.log10(max(busy, 1.0))), 3)
+                cands.append((t, w, s, h))
             elif s.stage == "rejected" or side == 0:
                 log.info("watch %s ended without an entry: %s", t, s.reason)
+                self.note_watch(now, t, (s.reason or "rejected").replace("_", " "))
                 del watch[t]
+        # several setups in the same cycle: strongest hype spike (weighted by source) first
+        for t, w, s, h in sorted(cands, key=lambda c: -c[3]["priority"]):
+            watch.pop(t, None)
+            cap = self.entries_today(now)
+            row = {"signal_id": w["signal_id"], "ticker": t, "side": w["side"], "entry_utc": E.iso(s.entry_time),
+                   "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "rvol": round(s.rvol or 0, 2),
+                   "impulse_pct": round(s.impulse_pct or 0, 2), "watch_since": w["since"],
+                   "headline": (w["features"].get("headline") or "")[:200], **h}
+            if cap["n"] >= MAX_ENTRIES_PER_DAY:
+                row.update(sent=0, paper="", skipped="daily cap reached")
+                self.note_watch(now, t, "daily cap reached")
+                E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
+                continue
+            note = self.paper.open(t, int(w["side"]), s, w["signal_id"], now)
+            emb = entry_embed({**w["features"], **h}, s, int(w["side"]), self.metrics)
+            if note:
+                emb["description"] += f"\n**Alpaca paper:** {note} (fake money)."
+            sent = send({"embeds": [emb]}, self.dry_run)
+            log.info("ENTRY %s side=%s at %.2f stop %.2f spike=%s first=%s sent=%s", t, w["side"], s.entry_price,
+                     s.stop, h["spike"], h["first_source"], sent)
+            row.update(sent=int(sent), paper=note, skipped="")
+            E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
+            self.note_watch(now, t, "ENTRY " + ("long" if w["side"] > 0 else "short"))
+            cap["n"] += 1
+            if cap["n"] >= MAX_ENTRIES_PER_DAY:
+                log.info("daily cap of %d entries reached", MAX_ENTRIES_PER_DAY)
+                for x in watch:
+                    self.note_watch(now, x, "daily cap reached")
+                watch.clear()
 
 
 class Paper:
@@ -854,6 +937,87 @@ class Paper:
                 log.warning("paper manage %s: %s", t, e)
 
 
+def recap(dry_run: bool, now: datetime | None = None, day_bars=None) -> dict | None:
+    """Evening Discord post: today's calls and paper results, the most hyped
+    stocks, the biggest movers that had news/chatter, and what the scanner missed
+    (with the reason each watch ended)."""
+    now = E.to_utc(now or E.utc_now())
+    sess = E.sessions_between(now - timedelta(days=1), now)
+    day = now.astimezone(E.ET).date()
+    if sess.empty or not any(o.astimezone(E.ET).date() == day for o in sess["market_open"]):
+        log.info("recap: no session today")
+        return None
+    dstr = day.isoformat()
+    state = E.load_state()
+    sig = E.read_csv(E.SIGNALS_CSV, E.SIGNAL_FIELDS)
+    sig = sig[pd.to_datetime(sig["signal_utc"], utc=True).dt.tz_convert(E.ET).dt.date == day] if not sig.empty else sig
+    tickers = sorted(set(sig["ticker"])) if not sig.empty else []
+    # day move = today's close vs previous close
+    moves: dict[str, float] = {}
+    if tickers:
+        bars = (day_bars or (lambda ts: E.alpaca_bars_multi(ts, now - timedelta(days=7), now, "1Day")))(tickers)
+        for t, b in bars.items():
+            b = b[[i.tz_convert(E.ET).date() <= day for i in b.index]]
+            if len(b) >= 2 and b.index[-1].tz_convert(E.ET).date() == day:
+                moves[t] = round((float(b["Close"].iloc[-1]) / float(b["Close"].iloc[-2]) - 1) * 100, 1)
+    results = (state.get("watch_results") or {}).get(dstr, {})
+    lines = []
+    ent = E.read_csv(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS)
+    ent = ent[(ent["entry_utc"].str[:10] == E.iso(now)[:10]) & (ent["sent"] == "1")] if not ent.empty else ent
+    paper = E.read_csv(PAPER_TRADES_CSV, PAPER_FIELDS)
+    pr = dict(zip(paper["signal_id"], paper["r"])) if not paper.empty else {}
+    lines.append("**Today's calls**")
+    if ent.empty:
+        lines.append("None - no setup confirmed.")
+    for _, e in ent.iterrows():
+        side = "LONG" if int(float(e["side"])) > 0 else "SHORT"
+        res = (f"paper {float(pr[e['signal_id']]):+.2f}R" if e["signal_id"] in pr and str(pr[e["signal_id"]]) != ""
+               else "no paper result")
+        hy = (f"hype {float(e['spike']):.0f}x" if int(float(e["mentions_60m"] or 0)) >= HYPE_MIN_MENTIONS
+              else "no chatter spike")
+        lines.append(f"{e['ticker']} {side} @ {float(e['entry']):.2f} - {res}; day {moves.get(e['ticker'], 0):+.1f}%; "
+                     f"{hy}, first on {e['first_source'] or 'n/a'}")
+    hyp = []
+    for t in tickers:
+        h = _peak_hype(state, t, day)
+        if h and h[1] >= HYPE_MIN_MENTIONS:
+            hyp.append((h[0], h[1], t))
+    hyp.sort(reverse=True)
+    lines += ["", "**Most hyped** (peak hour vs normal)"]
+    lines += [f"{t}: {sp:.0f}x ({n}/hr) - day {moves[t]:+.1f}%" if t in moves else f"{t}: {sp:.0f}x ({n}/hr)"
+              for sp, n, t in hyp[:5]] or ["Not enough chatter history yet."]
+    big = sorted(((abs(m), t, m) for t, m in moves.items()), reverse=True)
+    lines += ["", "**Biggest movers that had news or chatter**"]
+    for _, t, m in big[:5]:
+        lines.append(f"{t} {m:+.1f}% - {results.get(t, 'not watched (outside the watch window)')}")
+    missed = [(t, m) for _, t, m in big if abs(m) >= 5 and not str(results.get(t, "")).startswith("ENTRY")]
+    why: dict[str, int] = {}
+    for t, _ in missed:
+        r = results.get(t, "not watched")
+        why[r] = why.get(r, 0) + 1
+    lines += ["", f"**Missed:** {len(missed)} stocks with news/chatter moved 5%+ without a call"
+              + (": " + ", ".join(f"{n} {r}" for r, n in sorted(why.items(), key=lambda x: -x[1])) if why else ".")]
+    emb = {"title": f"Daily recap {dstr}", "description": "\n".join(lines)[:3900], "color": 0x5865F2,
+           "footer": {"text": "EarlyNewsChecker | research and paper trading, not financial advice"}}
+    send({"embeds": [emb]}, dry_run)
+    return emb
+
+
+def _peak_hype(state: dict, t: str, day) -> tuple[float, int] | None:
+    m = state.get("mentions", {}).get(t, {})
+    ts = sorted(E.to_utc(v) for v in m.values())
+    today = [x for x in ts if x.astimezone(E.ET).date() == day]
+    if not today:
+        return None
+    base = E.baseline_rate(ts, today[0])  # the week before today's first mention
+    n, j = 0, 0
+    for i, x in enumerate(today):  # busiest 60-minute window
+        while today[j] <= x - timedelta(minutes=60):
+            j += 1
+        n = max(n, i - j + 1)
+    return round(n / base, 1), n
+
+
 def commit_dataset() -> None:
     """Used by --loop on GitHub Actions to save progress during the day."""
     if os.getenv("GITHUB_ACTIONS") != "true":
@@ -874,11 +1038,15 @@ def main() -> int:
     ap.add_argument("--loop", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--test-alert", action="store_true")
+    ap.add_argument("--recap", action="store_true", help="post the evening recap")
     ap.add_argument("--max-minutes", type=float, default=345)
     ap.add_argument("--commit-every", type=float, default=30)
     a = ap.parse_args()
     if a.test_alert:
         return 0 if send({"content": "EarlyNewsChecker TEST message - not a trading alert."}, dry_run=False) else 1
+    if a.recap:
+        recap(a.dry_run)
+        return 0
     sc = Scanner(a.dry_run, stream=a.loop)
     if not a.loop:
         sc.cycle()
