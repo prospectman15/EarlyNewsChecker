@@ -1,0 +1,922 @@
+{
+ "alerted": {},
+ "entries_day": {
+  "day": "2026-12-21",
+  "n": 0
+ },
+ "last_run_utc": "2026-12-21T22:15:18Z",
+ "mentions": {
+  "AAPL": {
+   "news_149092241": "2026-12-21T20:01:32Z"
+  },
+  "AERG": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/879911/000121390026131346/0001213900-26-131346-index.htm": "2026-12-21T21:05:17Z"
+  },
+  "AGL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1831097/000162828026080664/0001628280-26-080664-index.htm": "2026-12-21T21:09:17Z"
+  },
+  "AIB": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2070542/000121390026131411/0001213900-26-131411-index.htm": "2026-12-21T21:38:38Z"
+  },
+  "AIOT": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/powerfleet-announces-leadership-transition-302972990.html": "2026-12-21T21:05:00Z",
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1774170/000149315226057664/0001493152-26-057664-index.htm": "2026-12-21T21:13:36Z"
+  },
+  "ALKS": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1520262/000119312526505294/0001193125-26-505294-index.htm": "2026-12-21T21:17:08Z"
+  },
+  "ALNT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/46129/000110465926139646/0001104659-26-139646-index.htm": "2026-12-21T21:30:27Z"
+  },
+  "ALV": {
+   "news_149145349": "2026-12-21T21:01:32Z"
+  },
+  "ALZN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1677077/000121465926015680/0001214659-26-015680-index.htm": "2026-12-21T22:06:13Z"
+  },
+  "AMZN": {
+   "st_672166246": "2026-12-21T20:14:30Z",
+   "st_672166934": "2026-12-21T20:21:40Z",
+   "st_672167187": "2026-12-21T20:24:33Z",
+   "st_672168346": "2026-12-21T20:35:55Z",
+   "st_672169244": "2026-12-21T20:44:12Z",
+   "st_672169513": "2026-12-21T20:46:39Z",
+   "st_672170483": "2026-12-21T20:54:56Z",
+   "st_672171097": "2026-12-21T20:59:10Z",
+   "st_672171387": "2026-12-21T21:01:09Z",
+   "st_672171731": "2026-12-21T21:03:33Z",
+   "st_672172599": "2026-12-21T21:11:01Z",
+   "st_672173233": "2026-12-21T21:17:43Z",
+   "st_672173658": "2026-12-21T21:22:01Z",
+   "st_672174034": "2026-12-21T21:26:15Z",
+   "st_672174419": "2026-12-21T21:30:47Z",
+   "st_672174475": "2026-12-21T21:31:33Z",
+   "st_672174582": "2026-12-21T21:33:04Z",
+   "st_672174815": "2026-12-21T21:36:12Z",
+   "st_672175049": "2026-12-21T21:39:15Z",
+   "st_672175096": "2026-12-21T21:39:56Z",
+   "st_672175152": "2026-12-21T21:40:44Z",
+   "st_672175381": "2026-12-21T21:43:54Z",
+   "st_672175475": "2026-12-21T21:45:01Z",
+   "st_672175665": "2026-12-21T21:47:44Z",
+   "st_672175752": "2026-12-21T21:48:50Z",
+   "st_672175932": "2026-12-21T21:51:17Z",
+   "st_672176399": "2026-12-21T21:58:20Z",
+   "st_672177062": "2026-12-21T22:08:04Z",
+   "st_672177439": "2026-12-21T22:13:53Z"
+  },
+  "ANIP": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1023024/000102302426000086/0001023024-26-000086-index.htm": "2026-12-21T21:20:08Z"
+  },
+  "APH": {
+   "news_149092244": "2026-12-21T20:01:42Z"
+  },
+  "ARGX": {
+   "news_149145353": "2026-12-21T21:01:45Z"
+  },
+  "ASG": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/advantage-services-group-expands-mid-atlantic-footprint-with-acquisition-of-cool-breeze-302973095.html": "2026-12-21T21:10:00Z"
+  },
+  "ASTS": {
+   "st_672173878": "2026-12-21T21:24:18Z",
+   "st_672173921": "2026-12-21T21:24:44Z",
+   "st_672173955": "2026-12-21T21:25:12Z",
+   "st_672174026": "2026-12-21T21:26:09Z",
+   "st_672174124": "2026-12-21T21:27:15Z",
+   "st_672174300": "2026-12-21T21:29:12Z",
+   "st_672174341": "2026-12-21T21:29:41Z",
+   "st_672174377": "2026-12-21T21:30:18Z",
+   "st_672174626": "2026-12-21T21:33:45Z",
+   "st_672174707": "2026-12-21T21:34:50Z",
+   "st_672174862": "2026-12-21T21:36:48Z",
+   "st_672175185": "2026-12-21T21:41:10Z",
+   "st_672175324": "2026-12-21T21:43:08Z",
+   "st_672175443": "2026-12-21T21:44:41Z",
+   "st_672175504": "2026-12-21T21:45:31Z",
+   "st_672175526": "2026-12-21T21:45:51Z",
+   "st_672175551": "2026-12-21T21:46:04Z",
+   "st_672175649": "2026-12-21T21:47:30Z",
+   "st_672175744": "2026-12-21T21:48:43Z",
+   "st_672176081": "2026-12-21T21:53:21Z",
+   "st_672176130": "2026-12-21T21:54:10Z",
+   "st_672176268": "2026-12-21T21:56:26Z",
+   "st_672176355": "2026-12-21T21:57:36Z",
+   "st_672176566": "2026-12-21T22:00:45Z",
+   "st_672176949": "2026-12-21T22:06:19Z",
+   "st_672176950": "2026-12-21T22:06:19Z",
+   "st_672177115": "2026-12-21T22:08:48Z",
+   "st_672177362": "2026-12-21T22:12:40Z",
+   "st_672177464": "2026-12-21T22:14:16Z",
+   "st_672177472": "2026-12-21T22:14:23Z"
+  },
+  "AUTL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1730463/000173046326000156/0001730463-26-000156-index.htm": "2026-12-21T21:09:41Z"
+  },
+  "AXP": {
+   "news_149172152": "2026-12-21T21:31:51Z"
+  },
+  "BBD": {
+   "news_149145351": "2026-12-21T21:01:40Z"
+  },
+  "BGDE": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1218683/000121390026131372/0001213900-26-131372-index.htm": "2026-12-21T21:15:37Z"
+  },
+  "BKKT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1820302/000162828026080663/0001628280-26-080663-index.htm": "2026-12-21T21:09:10Z"
+  },
+  "BMY": {
+   "news_149173058": "2026-12-21T21:32:11Z"
+  },
+  "BSBR": {
+   "news_149145354": "2026-12-21T21:01:45Z"
+  },
+  "BSCL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1109262/000168316826009713/0001683168-26-009713-index.htm": "2026-12-21T21:40:20Z"
+  },
+  "BYD": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/boyd-gaming-corporation-closes-offering-of-6-750-senior-notes-due-2034--302972975.html": "2026-12-21T21:10:00Z"
+  },
+  "CBU": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/723188/000110465926139699/0001104659-26-139699-index.htm": "2026-12-21T22:00:59Z"
+  },
+  "CCBG": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/726601/000207187626000280/0002071876-26-000280-index.htm": "2026-12-21T22:00:21Z"
+  },
+  "CERO": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1870404/000121390026131430/0001213900-26-131430-index.htm": "2026-12-21T21:51:25Z"
+  },
+  "CFND": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2044327/000110465926139600/0001104659-26-139600-index.htm": "2026-12-21T21:05:27Z"
+  },
+  "CHDN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/20212/000119312526505224/0001193125-26-505224-index.htm": "2026-12-21T21:00:15Z"
+  },
+  "CHMI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1571776/000114036126049043/0001140361-26-049043-index.htm": "2026-12-21T22:13:33Z"
+  },
+  "CMTL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/23197/000002319726000138/0000023197-26-000138-index.htm": "2026-12-21T21:46:28Z"
+  },
+  "CTM": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1877939/000187793926000108/0001877939-26-000108-index.htm": "2026-12-21T21:04:32Z"
+  },
+  "CVV": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/766792/000149315226057651/0001493152-26-057651-index.htm": "2026-12-21T21:00:26Z"
+  },
+  "CVX": {
+   "news_149092245": "2026-12-21T20:01:42Z"
+  },
+  "DDD": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/910638/000162828026080655/0001628280-26-080655-index.htm": "2026-12-21T21:04:38Z"
+  },
+  "DE": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/315189/000110465926139614/0001104659-26-139614-index.htm": "2026-12-21T21:15:40Z"
+  },
+  "DFDV": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1805526/000180552626000222/0001805526-26-000222-index.htm": "2026-12-21T21:34:45Z"
+  },
+  "DRDB": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2032528/000110465926139602/0001104659-26-139602-index.htm": "2026-12-21T21:05:32Z"
+  },
+  "DSP": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1828791/000119312526505548/0001193125-26-505548-index.htm": "2026-12-21T22:05:14Z"
+  },
+  "EDIT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1650664/000165066426000116/0001650664-26-000116-index.htm": "2026-12-21T21:22:34Z"
+  },
+  "EL": {
+   "news_149145352": "2026-12-21T21:01:43Z"
+  },
+  "ENR": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/energizer-holdings-inc-remembers-robert-v-vitale-302973081.html": "2026-12-21T21:30:00Z"
+  },
+  "ENTA": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1177648/000119312526505247/0001193125-26-505247-index.htm": "2026-12-21T21:05:15Z"
+  },
+  "ERIE": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/922621/000162828026080658/0001628280-26-080658-index.htm": "2026-12-21T21:05:14Z"
+  },
+  "EZPW": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/876523/000087652326000117/0000876523-26-000117-index.htm": "2026-12-21T21:28:53Z"
+  },
+  "FANG": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1539838/000110465926139714/0001104659-26-139714-index.htm": "2026-12-21T22:14:17Z"
+  },
+  "FFM": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2160342/000110465926139636/0001104659-26-139636-index.htm": "2026-12-21T21:24:01Z"
+  },
+  "FIS": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1136893/000113689326000066/0001136893-26-000066-index.htm": "2026-12-21T21:23:42Z"
+  },
+  "FTFT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1066923/000121390026131392/0001213900-26-131392-index.htm": "2026-12-21T21:30:15Z"
+  },
+  "GD": {
+   "news_149172147": "2026-12-21T21:31:46Z"
+  },
+  "GDOT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1386278/000138627826000064/0001386278-26-000064-index.htm": "2026-12-21T22:01:01Z"
+  },
+  "GE": {
+   "news_149172146": "2026-12-21T21:31:46Z"
+  },
+  "GM": {
+   "st_672164794": "2026-12-21T19:59:10Z",
+   "st_672164836": "2026-12-21T19:59:33Z",
+   "st_672165077": "2026-12-21T20:01:54Z",
+   "st_672165223": "2026-12-21T20:03:25Z",
+   "st_672166090": "2026-12-21T20:12:57Z",
+   "st_672166702": "2026-12-21T20:19:08Z",
+   "st_672166846": "2026-12-21T20:20:33Z",
+   "st_672167168": "2026-12-21T20:24:19Z",
+   "st_672167295": "2026-12-21T20:25:33Z",
+   "st_672167624": "2026-12-21T20:28:50Z",
+   "st_672167671": "2026-12-21T20:29:21Z",
+   "st_672168170": "2026-12-21T20:34:21Z",
+   "st_672168171": "2026-12-21T20:34:22Z",
+   "st_672168173": "2026-12-21T20:34:22Z",
+   "st_672168434": "2026-12-21T20:36:37Z",
+   "st_672168913": "2026-12-21T20:41:10Z",
+   "st_672169032": "2026-12-21T20:42:26Z",
+   "st_672169049": "2026-12-21T20:42:39Z",
+   "st_672169184": "2026-12-21T20:43:46Z",
+   "st_672169696": "2026-12-21T20:48:18Z",
+   "st_672169905": "2026-12-21T20:50:11Z",
+   "st_672171081": "2026-12-21T20:59:03Z",
+   "st_672171514": "2026-12-21T21:01:56Z",
+   "st_672171548": "2026-12-21T21:02:07Z",
+   "st_672173683": "2026-12-21T21:22:16Z",
+   "st_672174325": "2026-12-21T21:29:30Z",
+   "st_672174705": "2026-12-21T21:34:49Z",
+   "st_672174782": "2026-12-21T21:35:50Z",
+   "st_672174786": "2026-12-21T21:35:51Z",
+   "st_672175451": "2026-12-21T21:44:47Z"
+  },
+  "GO": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1771515/000177151526000078/0001771515-26-000078-index.htm": "2026-12-21T21:26:08Z"
+  },
+  "GPMT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1703644/000110465926139616/0001104659-26-139616-index.htm": "2026-12-21T21:16:12Z"
+  },
+  "GPRO": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1500435/000162828026080657/0001628280-26-080657-index.htm": "2026-12-21T21:05:13Z"
+  },
+  "GS": {
+   "news_149093129": "2026-12-21T20:02:32Z"
+  },
+  "HOOD": {
+   "news_149173057": "2026-12-21T21:32:02Z"
+  },
+  "HSBC": {
+   "news_149199304": "2026-12-21T22:01:32Z"
+  },
+  "IAUX": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1853962/000119312526505231/0001193125-26-505231-index.htm": "2026-12-21T21:02:11Z"
+  },
+  "IMC": {
+   "news_149118767": "2026-12-21T20:31:42Z"
+  },
+  "INBK": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1562463/000156246326000112/0001562463-26-000112-index.htm": "2026-12-21T21:24:23Z"
+  },
+  "IONR": {
+   "news_149199306": "2026-12-21T22:01:51Z"
+  },
+  "IRTC": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1388658/000138865826000106/0001388658-26-000106-index.htm": "2026-12-21T21:35:29Z"
+  },
+  "KLXE": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/klx-energy-services-announces-10-0-million-share-repurchase-program-302973126.html": "2026-12-21T21:15:00Z",
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1738827/000173882726000093/0001738827-26-000093-index.htm": "2026-12-21T21:11:39Z"
+  },
+  "KNTK": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1692787/000119312526505228/0001193125-26-505228-index.htm": "2026-12-21T21:01:12Z"
+  },
+  "MCK": {
+   "news_149092243": "2026-12-21T20:01:38Z"
+  },
+  "MDLN": {
+   "news_149172153": "2026-12-21T21:31:53Z"
+  },
+  "MELI": {
+   "news_149067712": "2026-12-21T19:33:08Z"
+  },
+  "META": {
+   "news_149092242": "2026-12-21T20:01:33Z"
+  },
+  "MITT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1514281/000162828026080698/0001628280-26-080698-index.htm": "2026-12-21T21:36:43Z"
+  },
+  "MQ": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1522540/000152254026000080/0001522540-26-000080-index.htm": "2026-12-21T21:30:16Z"
+  },
+  "MS": {
+   "news_149172148": "2026-12-21T21:31:49Z",
+   "news_149172149": "2026-12-21T21:31:49Z"
+  },
+  "MWYN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2030522/000121390026131343/0001213900-26-131343-index.htm": "2026-12-21T21:01:53Z"
+  },
+  "NAKA": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1946573/000149315226057684/0001493152-26-057684-index.htm": "2026-12-21T21:40:33Z"
+  },
+  "NAT": {
+   "news_149172150": "2026-12-21T21:31:50Z"
+  },
+  "NEXM": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/795800/000149315226057689/0001493152-26-057689-index.htm": "2026-12-21T22:00:17Z"
+  },
+  "NRIM": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1163370/000116337026000038/0001163370-26-000038-index.htm": "2026-12-21T20:58:57Z"
+  },
+  "NUAI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2028336/000121390026131435/0001213900-26-131435-index.htm": "2026-12-21T21:57:06Z"
+  },
+  "ODYS": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1577445/000149315226057653/0001493152-26-057653-index.htm": "2026-12-21T21:05:27Z"
+  },
+  "ONDS": {
+   "st_672171121": "2026-12-21T20:59:19Z",
+   "st_672171250": "2026-12-21T21:00:12Z",
+   "st_672171426": "2026-12-21T21:01:22Z",
+   "st_672171473": "2026-12-21T21:01:41Z",
+   "st_672171596": "2026-12-21T21:02:27Z",
+   "st_672172058": "2026-12-21T21:06:13Z",
+   "st_672172069": "2026-12-21T21:06:20Z",
+   "st_672172255": "2026-12-21T21:07:58Z",
+   "st_672172318": "2026-12-21T21:08:35Z",
+   "st_672172371": "2026-12-21T21:09:01Z",
+   "st_672172612": "2026-12-21T21:11:13Z",
+   "st_672172627": "2026-12-21T21:11:23Z",
+   "st_672172713": "2026-12-21T21:12:14Z",
+   "st_672172885": "2026-12-21T21:13:58Z",
+   "st_672173069": "2026-12-21T21:15:51Z",
+   "st_672173213": "2026-12-21T21:17:31Z",
+   "st_672173391": "2026-12-21T21:19:26Z",
+   "st_672173618": "2026-12-21T21:21:40Z",
+   "st_672173963": "2026-12-21T21:25:21Z",
+   "st_672174293": "2026-12-21T21:29:07Z",
+   "st_672175371": "2026-12-21T21:43:47Z",
+   "st_672175900": "2026-12-21T21:50:55Z",
+   "st_672175904": "2026-12-21T21:50:57Z",
+   "st_672175950": "2026-12-21T21:51:30Z",
+   "st_672176056": "2026-12-21T21:52:59Z",
+   "st_672176216": "2026-12-21T21:55:32Z",
+   "st_672176374": "2026-12-21T21:57:52Z",
+   "st_672176738": "2026-12-21T22:02:58Z",
+   "st_672176807": "2026-12-21T22:03:59Z",
+   "st_672177259": "2026-12-21T22:11:04Z"
+  },
+  "OPTT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1378140/000149315226057671/0001493152-26-057671-index.htm": "2026-12-21T21:19:40Z"
+  },
+  "PAG": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/are-cart-pag-rrc-obtaining-fair-deals-for-their-shareholders-302973052.html": "2026-12-21T21:33:00Z"
+  },
+  "PBHC": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1609065/000119312526505297/0001193125-26-505297-index.htm": "2026-12-21T21:18:28Z"
+  },
+  "PGR": {
+   "news_149093130": "2026-12-21T20:02:34Z"
+  },
+  "PHUN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1665300/000119312526505244/0001193125-26-505244-index.htm": "2026-12-21T21:05:14Z"
+  },
+  "PICS": {
+   "news_149118768": "2026-12-21T20:31:48Z"
+  },
+  "PRAX": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/praxis-precision-medicines-investigation-notice-levi--korsinsky-notifies-investors-of-pending-investigation-into-praxis-precision-medicines-prax-302973072.html": "2026-12-21T21:59:00Z"
+  },
+  "PSBD": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1794776/000121390026131378/0001213900-26-131378-index.htm": "2026-12-21T21:20:05Z"
+  },
+  "RAIL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1320854/000119312526505291/0001193125-26-505291-index.htm": "2026-12-21T21:16:19Z"
+  },
+  "RFIL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/740664/000143774926040448/0001437749-26-040448-index.htm": "2026-12-21T21:08:31Z"
+  },
+  "RRC": {
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/are-cart-pag-rrc-obtaining-fair-deals-for-their-shareholders-302973052.html": "2026-12-21T21:33:00Z"
+  },
+  "RVPH": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1742927/000143774926040465/0001437749-26-040465-index.htm": "2026-12-21T21:34:43Z"
+  },
+  "RWT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/930236/000110465926139613/0001104659-26-139613-index.htm": "2026-12-21T21:15:33Z"
+  },
+  "RY": {
+   "news_149092246": "2026-12-21T20:01:45Z"
+  },
+  "SAFX": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2019793/000149315226057657/0001493152-26-057657-index.htm": "2026-12-21T21:05:28Z"
+  },
+  "SANA": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1770121/000119312526505350/0001193125-26-505350-index.htm": "2026-12-21T21:35:35Z"
+  },
+  "SCHL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/866729/000119312526505342/0001193125-26-505342-index.htm": "2026-12-21T21:31:32Z"
+  },
+  "SCHW": {
+   "st_672175286": "2026-12-21T21:42:42Z",
+   "st_672175333": "2026-12-21T21:43:20Z",
+   "st_672175336": "2026-12-21T21:43:21Z",
+   "st_672175355": "2026-12-21T21:43:36Z",
+   "st_672175419": "2026-12-21T21:44:26Z",
+   "st_672175538": "2026-12-21T21:45:58Z",
+   "st_672175580": "2026-12-21T21:46:29Z",
+   "st_672175633": "2026-12-21T21:47:18Z",
+   "st_672175761": "2026-12-21T21:49:01Z",
+   "st_672175776": "2026-12-21T21:49:11Z",
+   "st_672175831": "2026-12-21T21:50:00Z",
+   "st_672175961": "2026-12-21T21:51:36Z",
+   "st_672175972": "2026-12-21T21:51:44Z",
+   "st_672176164": "2026-12-21T21:54:41Z",
+   "st_672176185": "2026-12-21T21:55:00Z",
+   "st_672176335": "2026-12-21T21:57:21Z",
+   "st_672176378": "2026-12-21T21:58:00Z",
+   "st_672176445": "2026-12-21T21:58:52Z",
+   "st_672176465": "2026-12-21T21:59:13Z",
+   "st_672176579": "2026-12-21T22:00:54Z",
+   "st_672176588": "2026-12-21T22:00:59Z",
+   "st_672176598": "2026-12-21T22:01:09Z",
+   "st_672176683": "2026-12-21T22:02:09Z",
+   "st_672176823": "2026-12-21T22:04:13Z",
+   "st_672176880": "2026-12-21T22:05:09Z",
+   "st_672176887": "2026-12-21T22:05:14Z",
+   "st_672176922": "2026-12-21T22:05:55Z",
+   "st_672176946": "2026-12-21T22:06:18Z",
+   "st_672177386": "2026-12-21T22:12:59Z",
+   "st_672177466": "2026-12-21T22:14:17Z"
+  },
+  "SF": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/720672/000119312526505293/0001193125-26-505293-index.htm": "2026-12-21T21:16:53Z"
+  },
+  "SFBS": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1430723/000117184326008195/0001171843-26-008195-index.htm": "2026-12-21T21:15:17Z"
+  },
+  "SHOP": {
+   "news_149172151": "2026-12-21T21:31:50Z",
+   "st_672161107": "2026-12-21T19:15:53Z",
+   "st_672161946": "2026-12-21T19:25:46Z",
+   "st_672163148": "2026-12-21T19:40:34Z",
+   "st_672164930": "2026-12-21T20:00:28Z",
+   "st_672166656": "2026-12-21T20:18:45Z",
+   "st_672168271": "2026-12-21T20:35:08Z",
+   "st_672168537": "2026-12-21T20:37:34Z",
+   "st_672170213": "2026-12-21T20:52:48Z",
+   "st_672170889": "2026-12-21T20:57:50Z",
+   "st_672171685": "2026-12-21T21:03:07Z",
+   "st_672171702": "2026-12-21T21:03:16Z",
+   "st_672172996": "2026-12-21T21:15:06Z",
+   "st_672173484": "2026-12-21T21:20:21Z",
+   "st_672174007": "2026-12-21T21:25:55Z",
+   "st_672174196": "2026-12-21T21:28:05Z",
+   "st_672176847": "2026-12-21T22:04:38Z"
+  },
+  "SILO": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1514183/000121390026131394/0001213900-26-131394-index.htm": "2026-12-21T21:30:35Z"
+  },
+  "SNFI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1759546/000149315226057658/0001493152-26-057658-index.htm": "2026-12-21T21:05:28Z"
+  },
+  "SPB": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/109177/000010917726000048/0000109177-26-000048-index.htm": "2026-12-21T21:00:18Z"
+  },
+  "SPCX": {
+   "st_672176412": "2026-12-21T21:58:30Z",
+   "st_672176415": "2026-12-21T21:58:33Z",
+   "st_672176416": "2026-12-21T21:58:34Z",
+   "st_672176452": "2026-12-21T21:58:59Z",
+   "st_672176490": "2026-12-21T21:59:34Z",
+   "st_672176536": "2026-12-21T22:00:13Z",
+   "st_672176552": "2026-12-21T22:00:31Z",
+   "st_672176586": "2026-12-21T22:00:57Z",
+   "st_672176591": "2026-12-21T22:01:04Z",
+   "st_672176615": "2026-12-21T22:01:20Z",
+   "st_672176639": "2026-12-21T22:01:40Z",
+   "st_672176668": "2026-12-21T22:01:56Z",
+   "st_672176779": "2026-12-21T22:03:31Z",
+   "st_672176833": "2026-12-21T22:04:23Z",
+   "st_672176863": "2026-12-21T22:04:51Z",
+   "st_672176878": "2026-12-21T22:05:07Z",
+   "st_672176962": "2026-12-21T22:06:28Z",
+   "st_672177074": "2026-12-21T22:08:14Z",
+   "st_672177089": "2026-12-21T22:08:23Z",
+   "st_672177113": "2026-12-21T22:08:46Z",
+   "st_672177116": "2026-12-21T22:08:48Z",
+   "st_672177147": "2026-12-21T22:09:12Z",
+   "st_672177149": "2026-12-21T22:09:16Z",
+   "st_672177201": "2026-12-21T22:10:12Z",
+   "st_672177203": "2026-12-21T22:10:14Z",
+   "st_672177309": "2026-12-21T22:11:51Z",
+   "st_672177450": "2026-12-21T22:14:03Z",
+   "st_672177470": "2026-12-21T22:14:22Z",
+   "st_672177501": "2026-12-21T22:14:52Z"
+  },
+  "SPMC": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1930147/000182912626013668/0001829126-26-013668-index.htm": "2026-12-21T21:22:17Z"
+  },
+  "SRI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1043337/000104333726000095/0001043337-26-000095-index.htm": "2026-12-21T22:01:49Z"
+  },
+  "SSII": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1676163/000121390026131356/0001213900-26-131356-index.htm": "2026-12-21T21:05:45Z"
+  },
+  "SSNC": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1402436/000119312526505253/0001193125-26-505253-index.htm": "2026-12-21T21:06:04Z"
+  },
+  "STLN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1799191/000107997326001645/0001079973-26-001645-index.htm": "2026-12-21T21:30:16Z"
+  },
+  "SUI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/912593/000091259326000291/0000912593-26-000291-index.htm": "2026-12-21T21:45:07Z"
+  },
+  "TBN": {
+   "news_149199305": "2026-12-21T22:01:45Z"
+  },
+  "TRAD": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2085485/000149315226057682/0001493152-26-057682-index.htm": "2026-12-21T21:35:40Z"
+  },
+  "TRAK": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/50471/000143774926040477/0001437749-26-040477-index.htm": "2026-12-21T22:04:19Z"
+  },
+  "TRDA": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1689375/000110465926139617/0001104659-26-139617-index.htm": "2026-12-21T21:16:32Z"
+  },
+  "TT": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1466258/000162828026080656/0001628280-26-080656-index.htm": "2026-12-21T21:05:20Z"
+  },
+  "TVTX": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1438533/000143853326000084/0001438533-26-000084-index.htm": "2026-12-21T21:05:53Z"
+  },
+  "TZIC": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2101664/000114036126049017/0001140361-26-049017-index.htm": "2026-12-21T21:23:58Z"
+  },
+  "UAL": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/100517/000110465926139611/0001104659-26-139611-index.htm": "2026-12-21T21:15:22Z"
+  },
+  "UFI": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/100726/000010072626000022/0000100726-26-000022-index.htm": "2026-12-21T21:44:01Z"
+  },
+  "UNH": {
+   "news_149172145": "2026-12-21T21:31:42Z"
+  },
+  "VKTX": {
+   "st_672174851": "2026-12-21T21:36:39Z",
+   "st_672174910": "2026-12-21T21:37:27Z",
+   "st_672174933": "2026-12-21T21:37:42Z",
+   "st_672175213": "2026-12-21T21:41:31Z",
+   "st_672175390": "2026-12-21T21:44:01Z",
+   "st_672175467": "2026-12-21T21:44:54Z",
+   "st_672175531": "2026-12-21T21:45:54Z",
+   "st_672175667": "2026-12-21T21:47:47Z",
+   "st_672175798": "2026-12-21T21:49:31Z",
+   "st_672176008": "2026-12-21T21:52:12Z",
+   "st_672176087": "2026-12-21T21:53:23Z",
+   "st_672176093": "2026-12-21T21:53:32Z",
+   "st_672176096": "2026-12-21T21:53:33Z",
+   "st_672176367": "2026-12-21T21:57:48Z",
+   "st_672176436": "2026-12-21T21:58:49Z",
+   "st_672176610": "2026-12-21T22:01:16Z",
+   "st_672176736": "2026-12-21T22:02:56Z",
+   "st_672176763": "2026-12-21T22:03:20Z",
+   "st_672176852": "2026-12-21T22:04:42Z",
+   "st_672176980": "2026-12-21T22:06:47Z",
+   "st_672176987": "2026-12-21T22:06:51Z",
+   "st_672177029": "2026-12-21T22:07:41Z",
+   "st_672177094": "2026-12-21T22:08:29Z",
+   "st_672177114": "2026-12-21T22:08:47Z",
+   "st_672177225": "2026-12-21T22:10:33Z",
+   "st_672177292": "2026-12-21T22:11:41Z",
+   "st_672177390": "2026-12-21T22:13:03Z",
+   "st_672177438": "2026-12-21T22:13:52Z",
+   "st_672177440": "2026-12-21T22:13:54Z",
+   "st_672177467": "2026-12-21T22:14:17Z"
+  },
+  "VRTX": {
+   "news_149173056": "2026-12-21T21:32:01Z"
+  },
+  "WWW": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/110471/000162828026080673/0001628280-26-080673-index.htm": "2026-12-21T21:15:17Z"
+  },
+  "XGPU": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1812727/000149315226057669/0001493152-26-057669-index.htm": "2026-12-21T21:15:36Z"
+  },
+  "XRN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1533615/000162828026080710/0001628280-26-080710-index.htm": "2026-12-21T21:51:44Z"
+  },
+  "XRPN": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/2092592/000095010326019593/0000950103-26-019593-index.htm": "2026-12-21T22:11:02Z"
+  },
+  "ZLAB": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1704292/000162828026080654/0001628280-26-080654-index.htm": "2026-12-21T21:04:34Z"
+  }
+ },
+ "news_days": {
+  "ALV": "2026-12-22",
+  "ARGX": "2026-12-22",
+  "AXP": "2026-12-22",
+  "BBD": "2026-12-22",
+  "BMY": "2026-12-22",
+  "BSBR": "2026-12-22",
+  "EL": "2026-12-22",
+  "GD": "2026-12-22",
+  "GE": "2026-12-22",
+  "HOOD": "2026-12-22",
+  "HSBC": "2026-12-22",
+  "IONR": "2026-12-22",
+  "MDLN": "2026-12-22",
+  "MS": "2026-12-22",
+  "NAT": "2026-12-22",
+  "SHOP": "2026-12-22",
+  "TBN": "2026-12-22",
+  "UNH": "2026-12-22",
+  "VRTX": "2026-12-22"
+ },
+ "news_polled_utc": "2026-12-21T22:15:26Z",
+ "paper": {},
+ "pending": {
+  "ALV": {
+   "features": {
+    "headline": "Allianz Completes 2026 Volunteer Initiatives",
+    "link": "https://www.euro2day.gr/news/enterprises/article/2385805/allianz-1256-ores-ethelontismoy-apo-157-ergazomeno.html",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "ALV"
+   },
+   "side": 0,
+   "signal_id": "NEWS-ALV-1797886892",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "ARGX": {
+   "features": {
+    "headline": "Jefferies Maintains Buy Rating on Argenx Following Conference Call",
+    "link": "https://www.finanzen.ch/analyse/argen-x-se-spons-adrs-buy-1125636",
+    "n_posts": 1,
+    "sentiment_mean": 1.0,
+    "ticker": "ARGX"
+   },
+   "side": 0,
+   "signal_id": "NEWS-ARGX-1797886905",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "AXP": {
+   "features": {
+    "headline": "Truist Financial Lowers Price Target on American Express",
+    "link": "https://stocktwits.com/symbol/AXP/news",
+    "n_posts": 1,
+    "sentiment_mean": 1.0,
+    "ticker": "AXP"
+   },
+   "side": 0,
+   "signal_id": "NEWS-AXP-1797888711",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "BBD": {
+   "features": {
+    "headline": "Bradesco Receives Financial Security Certification",
+    "link": "https://espianews.com.br/economia/pagos-participa-da-entrega-de-16-selos-antifraude/",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "BBD"
+   },
+   "side": 0,
+   "signal_id": "NEWS-BBD-1797886900",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "BMY": {
+   "features": {
+    "headline": "FDA Approves FoundationOne\u00aeCDx as Companion Diagnostic for Bristol Myers Squibb's Augtyro\u00ae",
+    "link": "https://www.businesswire.com/newsroom/industry/health/pharmaceutical",
+    "n_posts": 1,
+    "sentiment_mean": 1.0,
+    "ticker": "BMY"
+   },
+   "side": 0,
+   "signal_id": "NEWS-BMY-1797888731",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "BSBR": {
+   "features": {
+    "headline": "Santander Brasil Receives Anti-Fraud Seal",
+    "link": "https://espianews.com.br/economia/pagos-participa-da-entrega-de-16-selos-antifraude/",
+    "n_posts": 1,
+    "sentiment_mean": -1.0,
+    "ticker": "BSBR"
+   },
+   "side": 0,
+   "signal_id": "NEWS-BSBR-1797886905",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "EL": {
+   "features": {
+    "headline": "EssilorLuxottica Discloses Share Buyback Transactions",
+    "link": "https://www.globenewswire.com/news-release/2026/12/21/3425455/0/en/essilorluxottica-disclosure-of-transactions-in-own-shares.html",
+    "n_posts": 1,
+    "sentiment_mean": 1.0,
+    "ticker": "EL"
+   },
+   "side": 0,
+   "signal_id": "NEWS-EL-1797886903",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "GD": {
+   "features": {
+    "headline": "General Dynamics NASSCO Participates in Navy Advanced Manufacturing Project",
+    "link": "https://www.dvidshub.net/news/581924/joint-navy-team-leads-advanced-manufacturing-project-aboard-uss-gerald-r-ford",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "GD"
+   },
+   "side": 0,
+   "signal_id": "NEWS-GD-1797888706",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "GE": {
+   "features": {
+    "headline": "GE Aerospace Initiates GE9X Engine Redesign Following Testing Setback",
+    "link": "https://www.moomoo.com/hans/news/post/1008205683/boeing-says-777-9-flight-testing-continues-as-ge-aerospace",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "GE"
+   },
+   "side": 0,
+   "signal_id": "NEWS-GE-1797888706",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "HOOD": {
+   "features": {
+    "headline": "Cantor Fitzgerald Maintains Overweight Rating on Robinhood Markets, Lowers Price Target to $105",
+    "link": "https://www.moomoo.com/stock/HOOD-US?chain_id=Name1K9-3FXPhg.1liitpg&global_content=%7B%22promote_id%22%3A13764%2C%22sub_promote_id%22%3A57%2C%22f%22%3A%22www.moomoo.com%2Fstock%2FCRL-US%22%7D",
+    "n_posts": 1,
+    "sentiment_mean": 1.0,
+    "ticker": "HOOD"
+   },
+   "side": 0,
+   "signal_id": "NEWS-HOOD-1797888722",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "HSBC": {
+   "features": {
+    "headline": "HSBC Holdings plc Announces Share Buy-Back Transactions",
+    "link": "https://www.investegate.co.uk/announcement/rns/hsbc-holdings--hsba/transaction-in-own-shares/9937442",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "HSBC"
+   },
+   "side": 0,
+   "signal_id": "NEWS-HSBC-1797890492",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "IONR": {
+   "features": {
+    "headline": "Ioneer Updates Strategic Financing Timeline for Rhyolite Ridge Project",
+    "link": "https://stocktwits.com/symbol/IONR/news",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "IONR"
+   },
+   "side": 0,
+   "signal_id": "NEWS-IONR-1797890511",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "MDLN": {
+   "features": {
+    "headline": "Medline Inc. to Present at J.P. Morgan 2027 Healthcare Conference",
+    "link": "https://www.globenewswire.com/news-release/2026/12/21/3425658/0/en/medline-announces-participation-in-the-j-p-morgan-2027-healthcare-conference.html",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "MDLN"
+   },
+   "side": 0,
+   "signal_id": "NEWS-MDLN-1797888713",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "MS": {
+   "features": {
+    "headline": "Morgan Stanley Updates 2026 Shipment Forecast for Humanoid Robots in China",
+    "link": "https://www.globenewswire.com/news-release/2026/12/21/3425237/28124/en/humanoid-robot-commercialization-report-2026-logistics-and-automotive-manufacturing-lead-paid-deployments-as-investment-surges-profiling-agility-robotics-figure-ai-ubtech-other-key.html",
+    "n_posts": 2,
+    "sentiment_mean": 0.0,
+    "ticker": "MS"
+   },
+   "side": 0,
+   "signal_id": "NEWS-MS-1797888709",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "NAT": {
+   "features": {
+    "headline": "Vice Chairman Alexander Hansson Increases Stake in Nordic American Tankers",
+    "link": "https://www.globenewswire.com/news-release/2026/12/21/3425266/0/en/nordic-american-tankers-ltd-nyse-nat-vice-chairman-alexander-hansson-accumulates-more-shares-in-nat.html",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "NAT"
+   },
+   "side": 0,
+   "signal_id": "NEWS-NAT-1797888710",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "SHOP": {
+   "features": {
+    "headline": "Shopify Unveils AI-Powered Platform \"Shell\"",
+    "link": "https://www.moomoo.com/news/post/1008202802/tsx-today-why-energy-fuels-and-shopify-are-defying-market",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "SHOP"
+   },
+   "side": 0,
+   "signal_id": "NEWS-SHOP-1797888710",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "TBN": {
+   "features": {
+    "headline": "Tamboran Resources Appoints Dale Kokoski as Chief Operating Officer",
+    "link": "https://www.businesswire.com/newsroom/industry/energy/oil-gas",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "TBN"
+   },
+   "side": 0,
+   "signal_id": "NEWS-TBN-1797890505",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "UNH": {
+   "features": {
+    "headline": "UnitedHealth Group Announces Earnings Release Date for Fourth Quarter and Full Year 2026",
+    "link": "https://www.businesswire.com/newsroom/industry/professional-services/insurance",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "UNH"
+   },
+   "side": 0,
+   "signal_id": "NEWS-UNH-1797888702",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  },
+  "VRTX": {
+   "features": {
+    "headline": "Vertex Pharmaceuticals Provides Update on Phase 1/2 GALILEO Study of VX-670",
+    "link": "https://www.businesswire.com/newsroom/industry/health/pharmaceutical",
+    "n_posts": 1,
+    "sentiment_mean": 0.0,
+    "ticker": "VRTX"
+   },
+   "side": 0,
+   "signal_id": "NEWS-VRTX-1797888721",
+   "since": "2026-12-22T14:30:00Z",
+   "strong": true
+  }
+ },
+ "stocktwits_trending": [
+  "SPCX",
+  "SCHW",
+  "ASTS",
+  "ONDS",
+  "VKTX",
+  "GM",
+  "AMZN",
+  "SHOP",
+  "PLTR",
+  "F",
+  "VST",
+  "BBWI",
+  "BB.TSX",
+  "NVO",
+  "SPX.X",
+  "BUG",
+  "ANGX",
+  "CRMD",
+  "ONDO.X",
+  "MP",
+  "RDDT",
+  "BLK",
+  "LLY",
+  "RBLX",
+  "U",
+  "ANT",
+  "BA",
+  "V",
+  "AGLT",
+  "MSTY"
+ ],
+ "watch": {}
+}
