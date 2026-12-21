@@ -1,637 +1,907 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
-AI Trade Detector — Multi-Source Early Sentiment Scanner
-- Reddit (multiple subs)
-- Stocktwits (public JSON)
-- Seeking Alpha Market Currents (RSS)
-- PRNewswire (RSS)
+scanner.py - live EarlyNewsChecker.
 
-Features
-- Validates tickers against official NASDAQ/NYSE listings (cached)
-- Accepts bare tickers like "BA" and "$BA" (both work)
-- Accident/recall/catastrophe keyword coverage (plane crash, fire, explosion, etc.)
-- Cross-source confidence boost (same ticker seen on multiple platforms in short window)
-- Name→ticker backfill (e.g., "Boeing" -> BA) for early chatter without cashtags
-- Discord alerts with Positive/Negative/Mixed label and Confidence %
+Layers
+  1. Chatter and breaking events (decide WHAT and WHICH WAY):
+       Stocktwits trending + symbol streams, SEC 8-K filings, press-release
+       wires (PR Newswire, GlobeNewswire, Business Wire), Bluesky (cashtags, or
+       a company name next to a crisis word), Wikipedia edit bursts on company
+       pages, and Reddit when REDDIT_CLIENT_ID/SECRET are set (Reddit blocks
+       GitHub's servers without a key).
+  2. Clustering with engine.py: 2+ posts within 60 min that are 3x a ticker's
+     normal rate, or one high-engagement post whose comments agree.
+  3. Price-confirmed timing (timing.py, adapted from NewsWave): volume surge,
+     impulse in the chatter's direction, 9-EMA pullback, breakout -> entry.
 
-Environment:
-- DISCORD_WEBHOOK_URL (required)
-- TICKER_CACHE_DIR (default: ./data)
-- TICKER_CACHE_TTL_DAYS (default: 1)
+Discord messages (regular hours only, NYSE calendar):
+  WATCH  - unusual chatter found: direction, catalyst, links. Not an entry yet.
+  ENTRY  - price confirmed: entry trigger, stop, exit plan, measured track record.
 
-Run on a schedule (e.g., cron every 10 minutes).
+Every qualifying cluster is logged to dataset/signals.csv so outcomes can be
+measured and the model can learn, whether or not it was alerted.
+
+Usage
+  python scanner.py --once [--dry-run]      one polling cycle (no streams)
+  python scanner.py --loop [--dry-run]      run from pre-market until the close
+  python scanner.py --test-alert            one clearly marked test message
 """
+from __future__ import annotations
 
-import os
-import io
-import re
+import argparse
 import html
 import json
-import math
-import time
 import logging
-import traceback
-from typing import List, Dict, Any, Optional, Tuple
-from datetime import datetime, timedelta, timezone
+import os
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 
-import requests
 import pandas as pd
-import numpy as np
 
-# -----------------------------
-# Logging
-# -----------------------------
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s"
-)
+import engine as E
+import timing as T
 
-# ======================================================
-# 1) TICKER VALIDATION (NASDAQ/NYSE whitelist, cached)
-# ======================================================
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("scanner")
 
-CACHE_DIR = os.getenv("TICKER_CACHE_DIR", "data")
-CACHE_PATH = os.path.join(CACHE_DIR, "valid_tickers.csv")
-META_PATH = os.path.join(CACHE_DIR, "valid_tickers.meta.json")
-TTL_DAYS = int(os.getenv("TICKER_CACHE_TTL_DAYS", "1"))
-
-NASDAQ_LISTED_URL = "https://ftp.nasdaqtrader.com/dynamic/symdir/nasdaqlisted.txt"
-OTHER_LISTED_URL  = "https://ftp.nasdaqtrader.com/dynamic/symdir/otherlisted.txt"
-
-# Accept bare tickers (BA) and dot/hyphen classes (BRK.B, RDS-A)
-TICKER_SHAPE_RE = re.compile(r"^[A-Z]{1,5}(?:[.-][A-Z]{1,2})?$")
-DOLLAR_TICKER_RE = re.compile(r"\$([A-Za-z][A-Za-z.\-]{0,6})\b")  # $BA
-BARE_TICKER_RE   = re.compile(r"\b([A-Z]{1,5}(?:[.-][A-Z]{1,2})?)\b")  # BA
-
-COMMON_CAPS_SKIP = {
-    # common finance/casual caps that are not equities
-    "A","AN","AND","ARE","AT","BE","BUY","CALL","CEO","CFO","DD","EPS","FUD","FYI",
-    "GDP","IMO","IV","IVR","JAN","JUL","JUN","MAR","MAY","MIT","MOON","NAV","OR",
-    "OTM","PCE","PE","PFD","PLS","PM","PR","PUT","Q","QQQ","ROFL","RSI","SEC",
-    "SPAC","SPY","TA","TBA","TBD","TBF","TIPS","TLT","UK","US","USD","VIX","WSB",
-    "WTF","YOLO"
+WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+SEC_UA = os.getenv("SEC_USER_AGENT", "EarlyNewsChecker research admin@example.invalid")
+REDDIT_ID = os.getenv("REDDIT_CLIENT_ID", "").strip()
+REDDIT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "").strip()
+SUBREDDITS = os.getenv("SUBREDDITS", "wallstreetbets,stocks,StockMarket,pennystocks,options,news,aviation").split(",")
+RSS_FEEDS = {
+    "rss/prnewswire": "https://www.prnewswire.com/rss/news-releases-list.rss",
+    "rss/businesswire": "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeEFtRWA==",
 }
+SEC_FEED = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=100&output=atom"
+POLL_SECONDS = int(E.env_float("POLL_SECONDS", 120))
+ALERT_COOLDOWN_MIN = int(E.env_float("ALERT_COOLDOWN_MIN", 180))
+WATCH_MINUTES = int(E.env_float("WATCH_MINUTES", 60))
+STOCKTWITS_STREAMS_PER_CYCLE = int(E.env_float("STOCKTWITS_STREAMS_PER_CYCLE", 8))
+SEND_WATCH = os.getenv("SEND_WATCH", "0") == "1"   # WATCH messages are off: only ENTRY is actionable
+MAX_WATCH_MSGS_PER_HOUR = int(E.env_float("MAX_WATCH_MSGS_PER_HOUR", 3))
+STRONG_RATIO = E.env_float("STRONG_RATIO", 5.0)   # used while the model is not trusted
+MAX_WATCHING = int(E.env_float("MAX_WATCHING", 600))   # prices come in bulk, so many watches are cheap
+MAX_ENTRIES_PER_DAY = int(E.env_float("MAX_ENTRIES_PER_DAY", 5))
+NEWS_CARRY_HOURS = 18
+# Alpaca PAPER trading (fake money). The URL is fixed to the paper endpoint on purpose.
+PAPER_API = "https://paper-api.alpaca.markets/v2"
+PAPER_TRADING = os.getenv("PAPER_TRADING", "1") == "1"
+PAPER_RISK_USD = E.env_float("PAPER_RISK_USD", 100)        # loss if the stop is hit
+PAPER_MAX_POSITION_PCT = E.env_float("PAPER_MAX_POSITION_PCT", 10)  # of account equity
+PAPER_TRADES_CSV = os.path.join(E.DATA_DIR, "paper_trades.csv")
+PAPER_FIELDS = ["signal_id", "ticker", "side", "qty", "opened_utc", "planned_entry", "entry_fill", "stop",
+                "closed_utc", "exit_fill", "exit_reason", "r", "pnl_usd"]   # overnight news is watched from the next open if it is this recent
+HISTORY_DAYS = 7
+UA = E.HTTP_HEADERS
 
-def _ensure_cache_dir():
-    if not os.path.isdir(CACHE_DIR):
-        os.makedirs(CACHE_DIR, exist_ok=True)
 
-def _stale_meta(ttl_days: int) -> bool:
+# =========================================================== company names
+_SUFFIX = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group|sa|nv|ag|se|class [a-c])\b\.?", re.I)
+
+
+def norm_name(s: str) -> str:
+    s = re.sub(r"/[a-z]{2,3}/", " ", s.lower())
+    s = _SUFFIX.sub(" ", s.replace(",", " ").replace(".", " ").replace("&", " and "))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def company_names() -> dict[str, str]:
+    """normalized company name -> ticker, from SEC's public list (cached weekly)."""
+    path = os.path.join(E.DATA_DIR, "sec_names.json")
+    if os.path.exists(path) and time.time() - os.path.getmtime(path) < 7 * 86400:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
     try:
-        with open(META_PATH, "r", encoding="utf-8") as f:
-            meta = json.load(f)
-        last = datetime.fromisoformat(meta.get("last_refresh"))
-        return datetime.utcnow() - last > timedelta(days=ttl_days)
-    except Exception:
-        return True
+        data = E.http_get(E.SEC_TICKERS, headers={"User-Agent": SEC_UA}).json()
+        m: dict[str, str] = {}
+        for v in data.values():  # first listed = primary share class
+            n = norm_name(v["title"])
+            if len(n) >= 4:
+                m.setdefault(n, v["ticker"].upper())
+        os.makedirs(E.DATA_DIR, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(m, f)
+        return m
+    except Exception as e:
+        log.warning("SEC name list: %s", e)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        return {}
 
-def _write_meta():
+
+# =========================================================== polled sources
+def stocktwits_trending() -> list[str]:
+    r = E.http_get("https://api.stocktwits.com/api/2/trending/symbols.json", tries=2)
+    return [s["symbol"].upper() for s in r.json().get("symbols", []) if s.get("symbol")]
+
+
+def stocktwits_stream(sym: str, now: datetime | None = None) -> tuple[list[E.Post], float]:
+    """Newest 30 messages, plus the symbol's normal messages/hour estimated
+    from the part of the page older than one hour."""
+    r = E.http_get(f"https://api.stocktwits.com/api/2/streams/symbol/{sym}.json", tries=2)
+    posts = []
+    for m in r.json().get("messages", []):
+        sent = ((m.get("entities") or {}).get("sentiment") or {}).get("basic") or ""
+        body = (m.get("body") or "") + (f" {sent.lower()}" if sent else "")
+        posts.append(E.Post(id=f"st_{m.get('id')}", source="stocktwits", created_utc=E.to_utc(m.get("created_at")),
+                            title=(m.get("body") or "")[:140], body=body,
+                            url=f"https://stocktwits.com/message/{m.get('id')}",
+                            score=int((m.get("likes") or {}).get("total") or 0), tickers=[sym]))
+    return posts, stocktwits_rate(posts, now)
+
+
+def stocktwits_rate(posts: list[E.Post], now: datetime | None = None) -> float:
+    now = E.to_utc(now or E.utc_now())
+    old = [p.created_utc for p in posts if p.created_utc < now - timedelta(hours=1)]
+    if len(old) < 3:
+        return 0.0
+    span_h = max((now - timedelta(hours=1) - min(old)).total_seconds() / 3600, 0.25)
+    return len(old) / span_h
+
+
+_ITEM = re.compile(r"<(item|entry)\b.*?</\1>", re.S | re.I)
+
+
+def _tag(chunk: str, name: str) -> str:
+    m = re.search(rf"<{name}\b[^>]*>(.*?)</{name}>", chunk, re.S | re.I)
+    if not m:
+        m2 = re.search(rf"<{name}\b[^>]*href=\"([^\"]+)\"", chunk, re.I)
+        return m2.group(1) if m2 else ""
+    s = re.sub(r"^<!\[CDATA\[|\]\]>$", "", m.group(1).strip())
+    return html.unescape(re.sub(r"<[^>]+>", " ", s)).strip()
+
+
+def _when(s: str):
+    if not s:
+        return None
     try:
-        with open(META_PATH, "w", encoding="utf-8") as f:
-            json.dump({"last_refresh": datetime.utcnow().isoformat()}, f)
-    except Exception:
-        pass
-
-def _download_txt(url: str) -> str:
-    r = requests.get(url, timeout=20)
-    r.raise_for_status()
-    return r.text
-
-def _parse_nasdaq_table(text: str, symbol_col: str) -> pd.DataFrame:
-    lines = [ln for ln in text.splitlines() if not ln.startswith("File Creation Time")]
-    buf = io.StringIO("\n".join(lines))
-    df = pd.read_csv(buf, sep="|")
-    df.columns = [c.strip() for c in df.columns]
-    if "Test Issue" in df.columns:
-        df = df[df["Test Issue"].astype(str).str.upper().ne("Y")]
-    if "NextShares" in df.columns:
-        df = df[df["NextShares"].astype(str).str.upper().ne("Y")]
-    df = df[[symbol_col]].dropna().copy()
-    df[symbol_col] = df[symbol_col].astype(str).str.strip().str.upper()
-    df.rename(columns={symbol_col: "Symbol"}, inplace=True)
-    return df
-
-def refresh_valid_tickers() -> pd.DataFrame:
-    logging.info("Refreshing ticker lists from NASDAQ Trader…")
-    nas_text = _download_txt(NASDAQ_LISTED_URL)
-    other_text = _download_txt(OTHER_LISTED_URL)
-
-    nas = _parse_nasdaq_table(nas_text, "Symbol")
-    try:
-        oth = _parse_nasdaq_table(other_text, "ACT Symbol")
-    except Exception:
-        oth = _parse_nasdaq_table(other_text, "Symbol")
-
-    all_syms = pd.concat([nas, oth], ignore_index=True)
-    all_syms.drop_duplicates(subset=["Symbol"], inplace=True)
-    all_syms = all_syms[all_syms["Symbol"].str.len() > 0]
-
-    _ensure_cache_dir()
-    all_syms.to_csv(CACHE_PATH, index=False)
-    _write_meta()
-    logging.info("Saved %d symbols to %s", len(all_syms), CACHE_PATH)
-    return all_syms
-
-def load_or_refresh_valid_tickers() -> pd.Series:
-    _ensure_cache_dir()
-    needs_refresh = (not os.path.isfile(CACHE_PATH)) or _stale_meta(TTL_DAYS)
-    if needs_refresh:
+        return E.to_utc(parsedate_to_datetime(s))
+    except (TypeError, ValueError):
         try:
-            df = refresh_valid_tickers()
-        except Exception as e:
-            logging.warning("Refresh failed: %s", e)
-            if os.path.isfile(CACHE_PATH):
-                df = pd.read_csv(CACHE_PATH)
-            else:
-                df = pd.DataFrame({"Symbol": []})
-    else:
-        df = pd.read_csv(CACHE_PATH)
-    df["Symbol"] = df["Symbol"].astype(str).str.upper().str.strip()
-    df = df[df["Symbol"].str.len() > 0].drop_duplicates("Symbol")
-    return df["Symbol"]
+            return E.to_utc(s)
+        except Exception:
+            return None
 
-def build_valid_set() -> set:
-    return set(load_or_refresh_valid_tickers().tolist())
 
-def is_ticker_shaped(token: str) -> bool:
-    return bool(TICKER_SHAPE_RE.match(token))
-
-def normalize_token(token: str) -> str:
-    t = token.strip().upper()
-    t = re.sub(r"^[^\w$]+|[^\w.%-]+$", "", t)
-    if t.startswith("$"):
-        t = t[1:]
-    return t
-
-def extract_candidates(text: str) -> List[str]:
-    if not text or not isinstance(text, str):
-        return []
-    cands = []
-    for m in DOLLAR_TICKER_RE.finditer(text):
-        cands.append(m.group(1))
-    for m in BARE_TICKER_RE.finditer(text):
-        cands.append(m.group(1))
+def parse_feed(txt: str, source: str) -> list[E.Post]:
     out = []
-    for raw in cands:
-        tok = normalize_token(raw)
-        if not tok or tok in COMMON_CAPS_SKIP:
-            continue
-        if is_ticker_shaped(tok):
-            out.append(tok)
-    seen = set()
-    uniq = []
-    for t in out:
-        if t not in seen:
-            uniq.append(t)
-            seen.add(t)
-    return uniq
-
-# Lightweight name→ticker hints for early chatter without cashtags
-NAME_TO_TICKER = {
-    "boeing": "BA",
-    "tesla": "TSLA",
-    "apple": "AAPL",
-    "amazon": "AMZN",
-    "microsoft": "MSFT",
-    "google": "GOOGL",
-    "alphabet": "GOOGL",
-    "meta": "META",
-    "facebook": "META",
-    "nvidia": "NVDA",
-    "amd": "AMD",
-    "advanced micro devices": "AMD",
-    "intel": "INTC",
-    "ford": "F",
-    "generalmotors": "GM",
-    "general motors": "GM",
-    "united airlines": "UAL",
-    "delta": "DAL",
-    "american airlines": "AAL",
-    "southwest": "LUV",
-    "spirit": "SAVE",
-    "jetblue": "JBLU",
-    "fidelity": "FNF",  # example; adjust per your focus
-}
-
-def backfill_name_tickers(text: str) -> List[str]:
-    if not text:
-        return []
-    t = text.lower()
-    hits = []
-    for name, sym in NAME_TO_TICKER.items():
-        if name in t:
-            hits.append(sym)
-    # dedupe keep order
-    seen = set()
-    out = []
-    for s in hits:
-        if s not in seen:
-            out.append(s)
-            seen.add(s)
+    for ch in (m.group(0) for m in _ITEM.finditer(txt)):
+        title, link = _tag(ch, "title"), _tag(ch, "link")
+        when = _when(_tag(ch, "pubDate") or _tag(ch, "updated") or _tag(ch, "published"))
+        if title and when is not None:  # undated items cannot be placed in time
+            out.append(E.Post(id=f"{source}:{link or title}", source=source, created_utc=when, title=title,
+                              body=_tag(ch, "description") or _tag(ch, "summary"), url=link))
     return out
 
-class TickerValidator:
+
+SEC_NAME_RE = re.compile(r"^8-K\S*\s*-\s*(.+?)\s*\(\d+\)")
+SEC_ITEMS = {
+    "1.01": "agreement contract", "1.03": "bankruptcy", "2.01": "acquisition", "2.02": "earnings results",
+    "2.05": "layoffs", "2.06": "impairment", "3.01": "delisting", "4.02": "restatement",
+    "5.02": "ceo cfo departure appointed", "7.01": "announces", "8.01": "announces",
+}
+
+
+def sec_posts(txt: str, names: dict[str, str]) -> list[E.Post]:
+    posts = parse_feed(txt, "sec/8-K")
+    for p in posts:
+        m = SEC_NAME_RE.match(p.title)
+        t = names.get(norm_name(m.group(1))) if m else None
+        p.tickers = [t] if t else []
+        items = re.findall(r"Item (\d\.\d\d)", p.body)
+        p.body += " " + " ".join(SEC_ITEMS.get(i, "") for i in items)
+    return posts
+
+
+_reddit_token = {"value": None, "exp": 0.0}
+
+
+def reddit_new(sub: str) -> list[E.Post]:
+    import requests
+    if time.time() > _reddit_token["exp"]:
+        r = requests.post("https://www.reddit.com/api/v1/access_token", auth=(REDDIT_ID, REDDIT_SECRET),
+                          data={"grant_type": "client_credentials"}, headers=UA, timeout=20)
+        r.raise_for_status()
+        _reddit_token.update(value=r.json()["access_token"], exp=time.time() + r.json().get("expires_in", 3600) - 60)
+    r = E.http_get(f"https://oauth.reddit.com/r/{sub}/new", params={"limit": 100, "raw_json": 1},
+                   headers={**UA, "Authorization": f"bearer {_reddit_token['value']}"}, tries=2)
+    out = []
+    for ch in r.json().get("data", {}).get("children", []):
+        d = ch["data"]
+        out.append(E.Post(id=f"t3_{d['id']}", source=f"reddit/{sub}", created_utc=E.to_utc(d["created_utc"]),
+                          title=d.get("title") or "", body=d.get("selftext") or "",
+                          url="https://www.reddit.com" + d.get("permalink", ""),
+                          score=int(d.get("score") or 0), num_comments=int(d.get("num_comments") or 0)))
+    return out
+
+
+# =========================================================== streamed sources
+CASHTAG = re.compile(r"\$([A-Z]{1,5})\b")
+CRISIS_WORDS = re.compile(
+    r"\b(crash(ed|es)?|explosion|exploded|fire|killed|shot|dies|died|dead|arrested|resigns?|fired|ousted|"
+    r"emergency landing|grounded|recall(ed|s)?|outage|hacked|breach|bankrupt\w*|fraud|raid(ed)?|indicted|"
+    r"evacuat\w+|derail\w*|collapse[ds]?|lawsuit|investigation|strike)\b", re.I)
+
+
+class StreamCollector:
+    """Background listeners for Bluesky (Jetstream) and Wikipedia edits."""
+
+    def __init__(self, names: dict[str, str], valid: set[str]):
+        self.q: queue.Queue = queue.Queue()
+        self.valid = valid
+        self.names = names
+        self.stop = threading.Event()
+        # free text: multi-word company names + the curated single-word list
+        phrases = {n: t for n, t in names.items() if " " in n and len(n) >= 8}
+        phrases.update(E.NAME_TO_TICKER)
+        self.phrases = phrases
+        keys = sorted(phrases, key=len, reverse=True)
+        self.phrase_re = re.compile(r"\b(" + "|".join(re.escape(k) for k in keys) + r")\b") if keys else None
+        self.wiki_editors: dict[str, dict[str, datetime]] = {}
+        self.stats = {"bluesky_events": 0, "bluesky_kept": 0, "wiki_events": 0, "wiki_kept": 0}
+
+    def start(self):
+        threading.Thread(target=self._run_bluesky, daemon=True).start()
+        threading.Thread(target=self._run_wiki, daemon=True).start()
+
+    def drain(self) -> list[E.Post]:
+        out = []
+        while True:
+            try:
+                out.append(self.q.get_nowait())
+            except queue.Empty:
+                return out
+
+    def match(self, text: str) -> list[str]:
+        tick = [t for t in CASHTAG.findall(text) if t in self.valid]
+        if not tick and self.phrase_re and CRISIS_WORDS.search(text):
+            tick = [self.phrases[m] for m in self.phrase_re.findall(text.lower()) if m in self.phrases]
+        return [t for t in dict.fromkeys(tick) if t in self.valid][:3]
+
+    def bluesky_event(self, m: dict) -> E.Post | None:
+        self.stats["bluesky_events"] += 1
+        c = m.get("commit") or {}
+        if c.get("operation") != "create":
+            return None
+        rec = c.get("record") or {}
+        text = rec.get("text") or ""
+        langs = rec.get("langs") or ["en"]
+        if not text or "en" not in langs:
+            return None
+        tick = self.match(text)
+        if not tick:
+            return None
+        self.stats["bluesky_kept"] += 1
+        did, rkey = m.get("did", ""), c.get("rkey", "")
+        return E.Post(id=f"bsky:{did}/{rkey}", source="bluesky",
+                      created_utc=E.to_utc(m.get("time_us", time.time() * 1e6) / 1e6),
+                      title=text[:200], body=text, url=f"https://bsky.app/profile/{did}/post/{rkey}", tickers=tick)
+
+    def wiki_event(self, d: dict) -> E.Post | None:
+        self.stats["wiki_events"] += 1
+        if d.get("wiki") != "enwiki" or d.get("namespace") != 0 or d.get("bot"):
+            return None
+        title = d.get("title", "")
+        t = self.names.get(norm_name(title))
+        if not t or t not in self.valid:
+            return None
+        user = d.get("user", "")
+        when = E.to_utc(d.get("timestamp", time.time()))
+        eds = self.wiki_editors.setdefault(t, {})
+        if user in eds and eds[user] > when - timedelta(hours=2):
+            return None  # one "post" per distinct editor per 2 hours
+        eds[user] = when
+        self.stats["wiki_kept"] += 1
+        return E.Post(id=f"wiki:{title}:{user}:{int(when.timestamp()) // 7200}", source="wikipedia", created_utc=when,
+                      title=f"Wikipedia edit: {title} - {(d.get('comment') or '')[:120]}", body=d.get("comment") or "",
+                      url=f"https://en.wikipedia.org/w/index.php?title={title.replace(' ', '_')}&action=history",
+                      tickers=[t])
+
+    def _run_bluesky(self):
+        import asyncio
+        import websockets
+
+        url = "wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post"
+
+        async def main():
+            while not self.stop.is_set():
+                try:
+                    async with websockets.connect(url, max_size=2 ** 22, ping_interval=30) as ws:
+                        while not self.stop.is_set():
+                            p = self.bluesky_event(json.loads(await ws.recv()))
+                            if p:
+                                self.q.put(p)
+                except Exception as e:
+                    log.warning("bluesky stream: %s (reconnecting)", e)
+                    await asyncio.sleep(10)
+
+        asyncio.run(main())
+
+    def _run_wiki(self):
+        import requests
+
+        while not self.stop.is_set():
+            try:
+                r = requests.get("https://stream.wikimedia.org/v2/stream/recentchange", stream=True, headers=UA, timeout=60)
+                for line in r.iter_lines():
+                    if self.stop.is_set():
+                        return
+                    if line.startswith(b"data:"):
+                        p = self.wiki_event(json.loads(line[5:]))
+                        if p:
+                            self.q.put(p)
+            except Exception as e:
+                log.warning("wikipedia stream: %s (reconnecting)", e)
+                time.sleep(10)
+
+
+# =========================================================== prices (timing only)
+class BulkBars:
+    """5-minute Alpaca bars for every watched ticker, fetched in bulk: about 12
+    days of history once per ticker per day (for the volume baseline), then
+    today's bars for all watched tickers in one batch per cycle. Live data on the
+    free plan is IEX only, so the whole series uses IEX for consistent volume."""
+
     def __init__(self):
-        self._valid = None
+        os.environ.setdefault("ALPACA_FEED", "iex")
+        self.day = None
+        self.hist: dict[str, pd.DataFrame] = {}
+        self.today: dict[str, pd.DataFrame] = {}
 
-    @property
-    def valid_set(self) -> set:
-        if self._valid is None:
-            self._valid = build_valid_set()
-        return self._valid
+    def prefetch(self, tickers: list[str], now: datetime) -> None:
+        sess = E.market_session_at(now)
+        if not sess or not tickers:
+            return
+        if self.day != sess[0]:
+            self.day, self.hist, self.today = sess[0], {}, {}
+        need = [t for t in tickers if t not in self.hist]
+        if need:
+            got = E.alpaca_bars_multi(need, sess[0] - timedelta(days=12), sess[0])
+            for t in need:
+                self.hist[t] = got.get(t, pd.DataFrame())
+        got = E.alpaca_bars_multi(sorted(set(tickers)), sess[0], now)
+        for t in tickers:
+            self.today[t] = got.get(t, self.today.get(t, pd.DataFrame()))
 
-    def extract_valid(self, text: str, limit: Optional[int] = None, allow_backfill: bool = True) -> List[str]:
-        # candidates from shapes
-        cands = extract_candidates(text)
-        # optionally add name->ticker hints for early chatter
-        if allow_backfill:
-            cands.extend(backfill_name_tickers(text))
-        # validate against exchange list
-        valid = [t for t in cands if t in self.valid_set]
-        if limit and limit > 0:
-            valid = valid[:limit]
-        return valid
+    def __call__(self, t: str) -> pd.DataFrame:
+        parts = [x for x in (self.hist.get(t), self.today.get(t)) if x is not None and not x.empty]
+        return pd.concat(parts).sort_index() if parts else pd.DataFrame()
 
-# ================================================
-# 2) SOURCE FETCHERS — Reddit, Stocktwits, RSSes
-# ================================================
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; AITradeDetector/1.0)"
-}
+def bars_5m(ticker: str) -> pd.DataFrame:
+    import yfinance as yf
 
-def fetch_reddit(subreddits: List[str], limit_per_sub: int = 25) -> List[Dict[str, Any]]:
-    items = []
-    for sub in subreddits:
-        url = f"https://www.reddit.com/r/{sub}/new.json?limit={limit_per_sub}"
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=20)
-            if r.status_code != 200:
-                logging.warning("Reddit %s status %s", sub, r.status_code)
-                continue
-            data = r.json()
-            for child in data.get("data", {}).get("children", []):
-                d = child.get("data", {})
-                items.append({
-                    "platform": "reddit",
-                    "source": f"Reddit/r/{sub}",
-                    "title": d.get("title") or "",
-                    "text": d.get("selftext") or "",
-                    "url": f"https://www.reddit.com{d.get('permalink')}" if d.get("permalink") else d.get("url"),
-                    "ups": d.get("ups") or 0,
-                    "num_comments": d.get("num_comments") or 0,
-                    "created_ts": datetime.utcfromtimestamp(d.get("created_utc")) if d.get("created_utc") else datetime.utcnow(),
-                })
-        except Exception as e:
-            logging.warning("Reddit fetch error for %s: %s", sub, e)
-    return items
+    df = yf.Ticker(ticker).history(period="7d", interval="5m", prepost=False, auto_adjust=False)
+    if df is None or df.empty:
+        return pd.DataFrame()
+    df.index = df.index.tz_convert("UTC")
+    return df[["Open", "High", "Low", "Close", "Volume"]]
 
-def fetch_stocktwits_trending(limit: int = 50) -> List[Dict[str, Any]]:
-    """
-    Public endpoint for trending streams. If unavailable, this will just skip.
-    """
-    url = "https://api.stocktwits.com/api/2/streams/trending.json"
-    items = []
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=20)
-        if r.status_code != 200:
-            return items
-        data = r.json()
-        for m in data.get("messages", [])[:limit]:
-            body = m.get("body") or ""
-            ts_str = m.get("created_at")
-            try:
-                created = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ") if ts_str else datetime.utcnow()
-            except Exception:
-                created = datetime.utcnow()
-            # Include any cashtags provided by Stocktwits
-            tags = [t.get("symbol") for t in (m.get("symbols") or []) if t.get("symbol")]
-            items.append({
-                "platform": "stocktwits",
-                "source": "Stocktwits/trending",
-                "title": body[:140],
-                "text": body,
-                "url": f"https://stocktwits.com/message/{m.get('id')}",
-                "ups": int(m.get("likes", {}).get("total", 0)),
-                "num_comments": 0,
-                "created_ts": created,
-                "cashtags_hint": tags,  # extra hint for tickers
-            })
-    except Exception as e:
-        logging.warning("Stocktwits fetch error: %s", e)
-    return items
 
-def fetch_rss(feed_url: str, label: str, limit: int = 40) -> List[Dict[str, Any]]:
-    """
-    Minimal RSS parser: title/description/link. Timestamps if pubDate exists.
-    """
-    items = []
-    try:
-        r = requests.get(feed_url, headers=HEADERS, timeout=20)
-        if r.status_code != 200:
-            return items
-        txt = r.text
-        for chunk in re.findall(r"<item\b.*?>.*?</item>", txt, flags=re.DOTALL | re.IGNORECASE)[:limit]:
-            title = re.search(r"<title>(.*?)</title>", chunk, flags=re.DOTALL | re.IGNORECASE)
-            link = re.search(r"<link>(.*?)</link>", chunk, flags=re.DOTALL | re.IGNORECASE)
-            desc = re.search(r"<description>(.*?)</description>", chunk, flags=re.DOTALL | re.IGNORECASE)
-            pub = re.search(r"<pubDate>(.*?)</pubDate>", chunk, flags=re.DOTALL | re.IGNORECASE)
+# =========================================================== discord
+def direction(f: dict) -> str:
+    s = float(f["sentiment_mean"])
+    return "Bullish" if s > 0.15 else "Bearish" if s < -0.15 else "Mixed"
 
-            title = html.unescape(title.group(1)).strip() if title else ""
-            title = re.sub(r"^<!\[CDATA\[|\]\]>$", "", title)
-            link = html.unescape(link.group(1)).strip() if link else ""
-            link = re.sub(r"^<!\[CDATA\[|\]\]>$", "", link)
-            description = html.unescape(desc.group(1)).strip() if desc else ""
-            description = re.sub(r"<.*?>", "", description)
-            try:
-                created = datetime.strptime(pub.group(1), "%a, %d %b %Y %H:%M:%S %Z") if pub else datetime.utcnow()
-            except Exception:
-                created = datetime.utcnow()
 
-            items.append({
-                "platform": label.lower(),
-                "source": label,
-                "title": title,
-                "text": description,
-                "url": link,
-                "ups": 0,
-                "num_comments": 0,
-                "created_ts": created,
-            })
-    except Exception as e:
-        logging.warning("RSS fetch error (%s): %s", label, e)
-    return items
+def track_record(metrics: dict) -> str:
+    """Replay of this exact rule (news -> price confirmation, first entries of the day)."""
+    full = metrics.get("entry_backtest_all_signals") or {}
+    bt = full.get("first_per_day") or full
+    n = int(bt.get("trades") or 0)
+    if not n:
+        return "not measured yet, treat as unproven."
+    txt = (f"{n} past entries: {bt['win_rate']:.0%} winners, average {bt['avg_r']:+.2f}R "
+           f"({full.get('period', '')}).")
+    return txt + (" Short history, treat as unproven." if full.get("trading_days", 0) < 60 else "")
 
-def load_sources() -> List[Dict[str, Any]]:
-    items: List[Dict[str, Any]] = []
 
-    # Reddit subs that surface early chatter
-    subs = ["stocks", "wallstreetbets", "StockMarket", "investing", "options", "pennystocks", "shortsqueeze"]
-    items += fetch_reddit(subs, limit_per_sub=25)
-
-    # Stocktwits trending (fastest pulse on cashtags)
-    items += fetch_stocktwits_trending(limit=60)
-
-    # Seeking Alpha Market Currents (news tickers in title/body often)
-    items += fetch_rss("https://seekingalpha.com/market_currents.xml", "SeekingAlpha/MarketCurrents", limit=40)
-
-    # PRNewswire (corporate PRs; look for recalls/reschedules/updates)
-    items += fetch_rss("https://www.prnewswire.com/rss/all-news-releases-news.rss", "PRNewswire", limit=40)
-
-    return items
-
-# ============================================
-# 3) SENTIMENT, EVENT WORDS & CONFIDENCE MATH
-# ============================================
-
-POSITIVE_WORDS = {
-    "beat","beats","beating","surpass","surpassed","record","upgrade","upgraded",
-    "raise","raised","raises","strong","bull","bullish","moat","profit","profits",
-    "profitable","guidance raise","surprise","outperform","outperformance","buy",
-    "accumulate","momentum","breakout","catalyst","expansion","growth","contract win",
-    "award","awarded","approval","fda approval","certified","secured","partnership",
-}
-
-NEGATIVE_WORDS = {
-    "miss","misses","missed","downgrade","downgraded","warning","warns","guide down",
-    "weak","bear","bearish","loss","losses","unprofitable","fraud","scandal","probe",
-    "investigation","lawsuit","recall","delist","halted","layoff","layoffs","bankruptcy",
-    "chapter 11","going concern","plunge","collapse","restatement","sec charges",
-    # Accident/Catastrophe additions:
-    "crash","plane crash","air crash","explosion","blast","fire","factory fire",
-    "accident","incident","fatal","fatalities","engine failure","grounded","grounding",
-    "emergency landing","mid-air","derailed","oil spill","leak","breach","data breach",
-}
-
-def sentiment_score(text: str) -> float:
-    if not text:
-        return 0.0
-    t = text.lower()
-    pos = sum(1 for w in POSITIVE_WORDS if w in t)
-    neg = sum(1 for w in NEGATIVE_WORDS if w in t)
-    if pos == 0 and neg == 0:
-        return 0.0
-    score = (pos - neg) / max(1, (pos + neg))
-    return float(np.clip(score, -1.0, 1.0))
-
-def hype_score(item: Dict[str, Any]) -> float:
-    ups = int(item.get("ups") or 0)
-    com = int(item.get("num_comments") or 0)
-    def squash(x): return 1.0 - math.exp(-x / 200.0)
-    return float(np.clip(squash(ups + 1.5 * com), 0.0, 1.0))
-
-def consensus_multiplier(num_sources: int, num_mentions: int) -> float:
-    """
-    Boost confidence when:
-      - same ticker appears across multiple distinct platforms
-      - there are multiple mentions in the window
-    """
-    src_boost = {1: 1.00, 2: 1.08, 3: 1.13}
-    src_mult = src_boost.get(min(num_sources, 3), 1.15)  # 4+ sources cap at 1.15
-    mention_mult = 1.0 + min(0.10, 0.03 * max(0, num_mentions - 1))
-    return src_mult * mention_mult
-
-def make_confidence_percent(sentiment: float, hype: float, num_sources: int, num_mentions: int) -> int:
-    base = 0.55 * abs(sentiment) + 0.35 * hype
-    base *= consensus_multiplier(num_sources, num_mentions)
-    return int(np.clip(round(base * 100), 20, 98))
-
-def label_from_sentiment(s: float) -> str:
-    if s > 0.06:
-        return "Positive"
-    elif s < -0.06:
-        return "Negative"
-    return "Mixed/Neutral"
-
-def short_reason(text: str, max_len: int = 220) -> str:
-    if not text:
-        return ""
-    t = re.sub(r"\s+", " ", text).strip()
-    return (t[: max_len - 1] + "…") if len(t) > max_len else t
-
-# ------------------------------------------------
-# 4) CROSS-SOURCE WINDOW AGGREGATION (45 minutes)
-# ------------------------------------------------
-
-WINDOW_MINUTES = 45
-
-def aggregate_cross_source(alert_rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """
-    Build a per-ticker aggregate over a short window to measure:
-      - how many sources referenced it
-      - how many total mentions
-      - most negative/positive sentiment seen (for direction)
-    Returns dict: ticker -> aggregate info
-    """
-    by_ticker: Dict[str, Dict[str, Any]] = {}
-    cutoff = datetime.utcnow() - timedelta(minutes=WINDOW_MINUTES)
-
-    for row in alert_rows:
-        ts = row["created_ts"]
-        if ts < cutoff:
-            continue
-        for tkr in row["tickers"]:
-            agg = by_ticker.setdefault(tkr, {
-                "sources": set(),
-                "mentions": 0,
-                "sentiments": [],
-            })
-            agg["sources"].add(row["platform"])
-            agg["mentions"] += 1
-            agg["sentiments"].append(row["sentiment"])
-
-    # finalize
-    for tkr, agg in by_ticker.items():
-        agg["num_sources"] = len(agg["sources"])
-        agg["num_mentions"] = agg["mentions"]
-        # representative sentiment = mean clipped [-1,1]
-        if agg["sentiments"]:
-            agg["rep_sentiment"] = float(np.clip(np.mean(agg["sentiments"]), -1.0, 1.0))
-        else:
-            agg["rep_sentiment"] = 0.0
-
-    return by_ticker
-
-# --------------------------
-# 5) DISCORD SENDER
-# --------------------------
-
-DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
-
-def discord_send(content: str, embeds: Optional[List[Dict[str, Any]]] = None):
-    if not DISCORD_WEBHOOK_URL:
-        logging.error("DISCORD_WEBHOOK_URL not set. Skipping Discord send.")
-        return
-    payload = {"content": content}
-    if embeds:
-        payload["embeds"] = embeds
-    try:
-        r = requests.post(DISCORD_WEBHOOK_URL, json=payload, timeout=15)
-        if r.status_code >= 300:
-            logging.error("Discord error %s: %s", r.status_code, r.text[:1000])
-    except Exception as e:
-        logging.error("Discord send exception: %s", e)
-
-def build_discord_embed(item: Dict[str, Any], tickers: List[str], label: str, confidence_pct: int) -> Dict[str, Any]:
-    color = 0x19A974  # green
-    if label.startswith("Negative"):
-        color = 0xE7040F  # red
-    elif label.startswith("Mixed"):
-        color = 0xFFBF00  # amber
-
-    title = item.get("title") or "(no title)"
-    url = item.get("url") or ""
-    source = item.get("source") or "unknown"
-    reason = short_reason(item.get("text") or item.get("title") or "")
-
-    desc_lines = [
-        f"**Sentiment:** {label}  |  **Confidence:** {confidence_pct}%",
-        f"**Tickers:** {', '.join(tickers)}",
-        f"**Source:** {source}",
+def watch_embed(f: dict, metrics: dict) -> dict:
+    cats = [k[4:].replace("_", " ") for k in E.CATALYSTS if int(f.get(k, 0))]
+    d = direction(f)
+    lines = [
+        f"**Direction:** {d} (sentiment {float(f['sentiment_mean']):+.2f})",
+        f"**Catalyst:** {', '.join(cats) if cats else 'none detected'}",
+        f"**Activity:** {f['n_posts']} posts from {f['sources'].replace('|', ', ')}, "
+        f"{float(f['baseline_ratio']):.0f}x this ticker's normal rate",
+        f"**Next:** watching price for up to {WATCH_MINUTES} min. An ENTRY message follows only if price confirms.",
     ]
-    if reason:
-        desc_lines.append(f"**Why:** {reason}")
+    hr = (metrics.get("what_the_data_says") or {}).get("overall_big_move_rate")
+    if hr is not None:
+        lines.append(f"**History:** {hr:.0%} of past signals moved {E.MOVE_THRESHOLD_PCT:g}%+ by the close.")
+    lines.append("")
+    lines += [f"[{t[:90]}]({u})" for t, u in zip(f["titles"].split(" || ")[:5], f["links"].split(" || ")[:5]) if u]
+    return {"title": f"WATCH {f['ticker']}: unusual {d.lower()} chatter", "description": "\n".join(lines)[:3900],
+            "color": 0xFFBF00, "timestamp": f["signal_utc"],
+            "footer": {"text": "EarlyNewsChecker | research signal, not financial advice"}}
 
-    embed = {
-        "title": title[:250],
-        "url": url,
-        "description": "\n".join(desc_lines)[:3900],
-        "color": color,
-        "footer": {"text": "AI Trade Detector • Validated tickers only"},
-        "timestamp": datetime.utcnow().replace(tzinfo=timezone.utc).isoformat(),
-    }
-    return embed
 
-# -------------------------------------------------
-# 6) MAIN PIPE: fetch → score → aggregate → alert
-# -------------------------------------------------
+def entry_embed(f: dict, s: T.Setup, side: int, metrics: dict) -> dict:
+    risk = abs(s.entry_price - s.stop)
+    lines = [
+        (f"**{'Long' if side > 0 else 'Short'} setup confirmed** by price after news: "
+         f"[{f['headline'][:150]}]({f.get('link') or ''})" if f.get("headline") else
+         f"**{'Long' if side > 0 else 'Short'} setup confirmed** by price after {f['n_posts']} posts of chatter."),
+        f"**Entry trigger:** {s.entry_price:.2f} (broke {'above' if side > 0 else 'below'} the pullback after the first push)",
+        f"**Stop:** {s.stop:.2f} ({risk / s.entry_price:.1%} away)",
+        f"**Exit plan:** out after 60 min unless at least {(s.entry_price + side * 0.5 * risk):.2f} (+0.5R); otherwise by the close.",
+        f"**Why:** volume {s.rvol:.1f}x normal and a {s.impulse_pct:.1f}% move.",
+        "**Size:** risk a fixed small amount per trade; most entries lose 1R and a few winners pay for them.",
+        f"**Track record:** {track_record(metrics)}",
+    ]
+    return {"title": f"ENTRY {f['ticker']} {'LONG' if side > 0 else 'SHORT'} @ {s.entry_price:.2f}",
+            "description": "\n".join(lines)[:3900], "color": 0x19A974 if side > 0 else 0xE7040F,
+            "timestamp": E.iso(s.entry_time),
+            "footer": {"text": "EarlyNewsChecker | research signal, not financial advice"}}
 
-def process_and_alert(items: List[Dict[str, Any]],
-                      tv: TickerValidator,
-                      min_abs_sentiment: float = 0.14,
-                      min_hype: float = 0.12,
-                      max_tickers_per_item: int = 3) -> int:
-    """
-    - Validates tickers (accepts BA and $BA)
-    - Scores sentiment & hype
-    - Aggregates cross-source to produce confidence %
-    - Sends Discord alert per qualifying item
-    """
-    # Step 1: compute per-item basics
-    candidate_rows: List[Dict[str, Any]] = []
-    for it in items:
+
+def send(payload: dict, dry_run: bool) -> bool:
+    title = (payload.get("embeds") or [{}])[0].get("title") or payload.get("content")
+    if dry_run:
+        log.info("[dry-run] %s", title)
+        return True
+    if not WEBHOOK:
+        log.error("DISCORD_WEBHOOK_URL not set; not sent: %s", title)
+        return False
+    import requests
+    r = requests.post(WEBHOOK, json=payload, timeout=20)
+    if r.status_code >= 300:
+        log.error("Discord HTTP %s: %s", r.status_code, r.text[:300])
+        return False
+    return True
+
+
+# =========================================================== scanner
+def update_history(state: dict, posts: list[E.Post], now: datetime) -> None:
+    m = state.setdefault("mentions", {})
+    cutoff = now - timedelta(days=HISTORY_DAYS)
+    for p in posts:
+        for t in p.tickers:
+            m.setdefault(t, {})[p.id] = E.iso(p.created_utc)
+    for t in list(m):
+        m[t] = {k: v for k, v in m[t].items() if E.to_utc(v) >= cutoff}
+        if not m[t]:
+            del m[t]
+
+
+class Scanner:
+    def __init__(self, dry_run: bool, stream: bool = True, valid: set[str] | None = None,
+                 names: dict[str, str] | None = None, bars_fn=None):
+        self.dry_run = dry_run
+        self.valid = valid if valid is not None else E.refresh_valid_tickers()
+        self.names = names if names is not None else company_names()
+        self.state = E.load_state()
+        self.model, self.metrics = E.load_model()
+        self.bars_fn = bars_fn or (BulkBars() if E.alpaca_headers() else bars_5m)
+        self.collector = StreamCollector(self.names, self.valid) if stream else None
+        if self.collector:
+            self.collector.start()
+        self.buffer: dict[str, E.Post] = {}
+        self.st_rates: dict[str, float] = {}
+        self.st_cursor = 0
+        self.paper = Paper(self.state, enabled=not dry_run)
+
+    def poll(self) -> list[E.Post]:
+        posts: list[E.Post] = []
         try:
-            text_join = " \n".join(filter(None, [it.get("title"), it.get("text")]))
-            # Accept bare ticker names (BA) and cashtags
-            tickers = tv.extract_valid(text_join, limit=max_tickers_per_item, allow_backfill=True)
-
-            # If Stocktwits provided cashtags, include them (will be validated)
-            for hint in it.get("cashtags_hint") or []:
-                if hint and hint.upper() not in tickers and hint.upper() in tv.valid_set:
-                    tickers.append(hint.upper())
-
-            # HARD GATE: must have at least one validated ticker
-            if not tickers:
-                continue
-
-            sent = sentiment_score(text_join)
-            hype = hype_score(it)
-            # Basic screen: either sentiment or hype needs to clear a bar
-            if abs(sent) < min_abs_sentiment and hype < min_hype:
-                continue
-
-            candidate_rows.append({
-                "platform": it.get("platform") or "unknown",
-                "source": it.get("source"),
-                "title": it.get("title"),
-                "text": it.get("text"),
-                "url": it.get("url"),
-                "created_ts": it.get("created_ts") or datetime.utcnow(),
-                "tickers": tickers,
-                "sentiment": sent,
-                "hype": hype,
-            })
+            trending = stocktwits_trending()
+            self.state["stocktwits_trending"] = trending[:30]
         except Exception as e:
-            logging.error("Item processing error: %s\n%s", e, traceback.format_exc())
+            log.warning("stocktwits trending: %s", e)
+            trending = self.state.get("stocktwits_trending", [])
+        watch = [s for s in self.state.get("watch", {})]
+        rest = [s for s in dict.fromkeys(trending) if s in self.valid and s not in watch]
+        n = STOCKTWITS_STREAMS_PER_CYCLE
+        pick = watch + [rest[(self.st_cursor + i) % len(rest)] for i in range(min(n, len(rest)))] if rest else watch
+        self.st_cursor += n
+        for s in dict.fromkeys(pick):
+            try:
+                ps, rate = stocktwits_stream(s)
+                posts += ps
+                if rate:
+                    self.st_rates[s] = rate
+            except Exception as e:
+                log.warning("stocktwits %s: %s", s, e)
+            time.sleep(0.5)
+        for src, url in RSS_FEEDS.items():
+            try:
+                fp = parse_feed(E.http_get(url, tries=2).text, src)
+                for p in fp:
+                    p.tickers = E.extract_tickers(p.text, self.valid)[:3]
+                posts += fp
+            except Exception as e:
+                log.warning("%s: %s", src, e)
+        try:
+            posts += sec_posts(E.http_get(SEC_FEED, headers={"User-Agent": SEC_UA}, tries=2).text, self.names)
+        except Exception as e:
+            log.warning("sec: %s", e)
+        if E.alpaca_headers():
+            try:
+                # catch up on everything since the last poll (overnight news on the first run)
+                now = E.utc_now()
+                since = max(E.to_utc(self.state.get("news_polled_utc") or E.iso(now - timedelta(hours=NEWS_CARRY_HOURS))),
+                            now - timedelta(hours=NEWS_CARRY_HOURS)) - timedelta(minutes=2)
+                for n in E.alpaca_news(since, now):
+                    syms = [x for x in (n.get("symbols") or []) if x in self.valid]
+                    if syms and len(n.get("symbols") or []) <= 2:
+                        posts.append(E.Post(id=f"news_{n['id']}", source=f"news/{(n.get('source') or 'alpaca').lower()}",
+                                            created_utc=E.to_utc(n["created_at"]), title=n.get("headline") or "",
+                                            body=n.get("summary") or "", url=n.get("url") or "", tickers=syms))
+                self.state["news_polled_utc"] = E.iso(now)
+            except Exception as e:
+                log.warning("alpaca news: %s", e)
+        if REDDIT_ID and REDDIT_SECRET:
+            for sub in SUBREDDITS:
+                try:
+                    rp = reddit_new(sub.strip())
+                    for p in rp:
+                        p.tickers = E.extract_tickers(p.text, self.valid)[:3]
+                    posts += rp
+                except Exception as e:
+                    log.warning("reddit r/%s: %s", sub, e)
+        if self.collector:
+            posts += self.collector.drain()
+        return posts
 
-    if not candidate_rows:
+    def cycle(self, now: datetime | None = None, posts: list[E.Post] | None = None) -> list[dict]:
+        now = E.to_utc(now or E.utc_now())
+        posts = self.poll() if posts is None else posts
+        for p in posts:
+            if p.tickers and now - timedelta(hours=24) <= p.created_utc <= now + timedelta(minutes=5):
+                self.buffer[p.id] = p
+        self.buffer = {k: p for k, p in self.buffer.items() if p.created_utc >= now - timedelta(hours=3)}
+        update_history(self.state, list(self.buffer.values()), now)
+        hist = {t: [E.to_utc(v) for v in d.values()] for t, d in self.state.get("mentions", {}).items()}
+        recent = [p for p in self.buffer.values() if p.created_utc >= now - timedelta(minutes=E.CLUSTER_WINDOW_MIN)]
+        clusters = E.build_clusters(recent)
+        open_now = E.is_market_open(now)
+        alerted = self.state.setdefault("alerted", {})
+        watch = self.state.setdefault("watch", {})
+        signals = self.handle_news(posts, now)
+        self.activate_pending(now)
+        for c in clusters:
+            base = E.baseline_rate(hist.get(c.ticker, []), c.first)
+            if any(p.source == "stocktwits" for p in c.posts) and c.ticker in self.st_rates:
+                base = max(base, self.st_rates[c.ticker])  # Stocktwits' own normal rate for this symbol
+            c.baseline_per_hour = base
+            c.rule = E.qualifies(c)
+            if not c.rule:
+                continue
+            f = E.cluster_features(c)
+            prob = E.score(self.model, f) if self.model else None
+            f.update(signal_id=c.signal_id, origin="live", is_synthetic=0,
+                     model_prob="" if prob is None else round(prob, 4), alerted=0)
+            d = direction(f)
+            prev = alerted.get(c.ticker)
+            fresh = (prev is None or E.to_utc(prev["at"]) < now - timedelta(minutes=ALERT_COOLDOWN_MIN)
+                     or prev.get("direction") != d)
+            if self.model:
+                strong = prob >= float(self.metrics.get("alert_threshold", 0.5))
+            else:
+                strong = (float(f["baseline_ratio"]) >= STRONG_RATIO and
+                          (int(f["n_sources"]) >= 2 or int(f["has_primary_source"]) or
+                           any(int(f[k]) for k in E.CATALYSTS)))
+            if open_now and fresh and c.ticker not in watch and len(watch) < MAX_WATCHING:
+                alerted[c.ticker] = {"at": E.iso(now), "signal_id": c.signal_id, "direction": d}
+                watch[c.ticker] = {"signal_id": c.signal_id, "since": E.iso(now), "side": 1 if d == "Bullish" else -1,
+                                   "strong": bool(strong),
+                                   "features": {k: f[k] for k in ("ticker", "n_posts", "sentiment_mean")}}
+                recent_msgs = [t for t in self.state.setdefault("watch_msgs", []) if E.to_utc(t) > now - timedelta(hours=1)]
+                self.state["watch_msgs"] = recent_msgs
+                if SEND_WATCH and strong and len(recent_msgs) < MAX_WATCH_MSGS_PER_HOUR:
+                    if send({"embeds": [watch_embed(f, self.metrics)]}, self.dry_run):
+                        f["alerted"] = 1
+                        recent_msgs.append(E.iso(now))
+            signals.append(f)
+        self.check_entries(now)
+        self.paper.manage(now, self.dry_run)
+        E.append_rows(E.SIGNALS_CSV, E.SIGNAL_FIELDS, signals, key="signal_id")
+        for t in list(alerted):
+            if E.to_utc(alerted[t]["at"]) < now - timedelta(days=2):
+                del alerted[t]
+        self.state["last_run_utc"] = E.iso(now)
+        if self.collector:
+            self.state["stream_stats"] = dict(self.collector.stats)
+        E.save_state(self.state)
+        log.info("new_posts=%d buffered=%d clusters=%d qualifying=%d watching=%s market_open=%s streams=%s",
+                 len(posts), len(self.buffer), len(clusters), len(signals), list(watch), open_now,
+                 self.collector.stats if self.collector else "-")
+        return signals
+
+    def handle_news(self, posts: list[E.Post], now: datetime) -> list[dict]:
+        """Company news about 1-2 stocks (Alpaca/Benzinga). Each ticker gets one
+        price watch per session: right away in market hours, or from the next
+        open for overnight / pre-market news (if within NEWS_CARRY_HOURS)."""
+        by_t: dict[str, list[E.Post]] = {}
+        starts: dict[datetime, datetime] = {}
+        for p in posts:
+            if not p.source.startswith("news/") or p.created_utc > now + timedelta(minutes=5):
+                continue
+            k = p.created_utc.replace(second=0, microsecond=0)
+            if k not in starts:
+                starts[k] = E.to_utc(E.next_session_open(k)[0])
+            st = max(starts[k], p.created_utc)
+            # too old for the next open, or its watch window already passed
+            if st - p.created_utc > timedelta(hours=NEWS_CARRY_HOURS) or st + timedelta(minutes=WATCH_MINUTES) < now:
+                continue
+            for t in p.tickers:
+                by_t.setdefault(t, []).append(p)
+        done = self.state.setdefault("news_days", {})
+        pending = self.state.setdefault("pending", {})
+        out = []
+        for t, ps in by_t.items():
+            first = min(p.created_utc for p in ps)
+            start = E.to_utc(E.next_session_open(first)[0])
+            day = start.astimezone(E.ET).date().isoformat()
+            if done.get(t) == day:
+                continue
+            done[t] = day
+            c = E.Cluster(t, ps, rule="news", trigger=first)
+            f = E.cluster_features(c)
+            prob = E.score(self.model, f) if self.model else None
+            f.update(signal_id="NEWS-" + c.signal_id, origin="live", is_synthetic=0,
+                     model_prob="" if prob is None else round(prob, 4), alerted=0)
+            out.append(f)
+            pending[t] = {"signal_id": f["signal_id"], "since": E.iso(max(start, first)), "side": 0, "strong": True,
+                          "features": {"ticker": t, "n_posts": f["n_posts"], "sentiment_mean": f["sentiment_mean"],
+                                       "headline": ps[0].title[:200], "link": ps[0].url}}
+        keep = (now - timedelta(days=3)).astimezone(E.ET).date().isoformat()
+        self.state["news_days"] = {t: d for t, d in done.items() if d >= keep}
+        return out
+
+    def activate_pending(self, now: datetime) -> None:
+        pending, watch = self.state.setdefault("pending", {}), self.state.setdefault("watch", {})
+        for t, w in list(pending.items()):
+            since = E.to_utc(w["since"])
+            if since + timedelta(minutes=WATCH_MINUTES) < now:
+                del pending[t]
+            elif since <= now and E.is_market_open(now):
+                if t not in watch and len(watch) < MAX_WATCHING:
+                    watch[t] = w
+                del pending[t]
+
+    def entries_today(self, now: datetime) -> dict:
+        day = now.astimezone(E.ET).date().isoformat()
+        e = self.state.get("entries_day")
+        if not e or e.get("day") != day:
+            e = self.state["entries_day"] = {"day": day, "n": 0}
+        return e
+
+    def check_entries(self, now: datetime):
+        watch = self.state.get("watch", {})
+        if self.entries_today(now)["n"] >= MAX_ENTRIES_PER_DAY:
+            if watch:
+                log.info("daily cap of %d entries reached; dropping %d watches", MAX_ENTRIES_PER_DAY, len(watch))
+                watch.clear()
+            return
+        if watch and hasattr(self.bars_fn, "prefetch"):
+            try:
+                self.bars_fn.prefetch(list(watch), now)
+            except Exception as e:
+                log.warning("bulk bars: %s", e)
+        open_now = E.is_market_open(now)
+        for t, w in list(watch.items()):
+            since = E.to_utc(w["since"])
+            if now > since + timedelta(minutes=WATCH_MINUTES) or not open_now:
+                log.info("watch %s expired without an entry", t)
+                del watch[t]
+                continue
+            try:
+                bars = self.bars_fn(t)
+            except Exception as e:
+                log.warning("bars %s: %s", t, e)
+                continue
+            if bars.empty:
+                continue
+            done = bars[bars.index + T.BAR <= pd.Timestamp(now)]
+            if "ref" not in w:  # price when the watch started = last completed bar's close
+                prior = done[done.index + T.BAR <= pd.Timestamp(since)]
+                if prior.empty:
+                    continue
+                w["ref"] = float(prior["Close"].iloc[-1])
+            s, side = T.evaluate_either(done, since, float(w["ref"]))
+            if s.stage == "entry":
+                w["side"] = side  # price picks the direction
+            if s.stage == "entry":
+                note = self.paper.open(t, int(w["side"]), s, w["signal_id"], now)
+                emb = entry_embed(w["features"], s, int(w["side"]), self.metrics)
+                if note:
+                    emb["description"] += f"\n**Alpaca paper:** {note} (fake money)."
+                sent = send({"embeds": [emb]}, self.dry_run)
+                log.info("ENTRY %s side=%s at %.2f stop %.2f sent=%s", t, w["side"], s.entry_price, s.stop, sent)
+                self.state.setdefault("entries", []).append(
+                    {"ticker": t, "signal_id": w["signal_id"], "side": w["side"], "entry_utc": E.iso(s.entry_time),
+                     "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "sent": sent})
+                del watch[t]
+                cap = self.entries_today(now)
+                cap["n"] += 1
+                if cap["n"] >= MAX_ENTRIES_PER_DAY:
+                    log.info("daily cap of %d entries reached", MAX_ENTRIES_PER_DAY)
+                    watch.clear()
+                    return
+            elif s.stage == "rejected" or side == 0:
+                log.info("watch %s ended without an entry: %s", t, s.reason)
+                del watch[t]
+
+
+class Paper:
+    """Places and manages Alpaca paper trades for ENTRY alerts, following the
+    alert's plan: market entry with a protective stop, out after 60 minutes if
+    not at least +0.5R, otherwise out at 15:55 ET. Only touches symbols it opened
+    itself (tracked in state['paper']); never holds overnight."""
+
+    def __init__(self, state: dict, enabled: bool):
+        self.state = state
+        self.enabled = bool(enabled and PAPER_TRADING and E.alpaca_headers())
+        self.pos = state.setdefault("paper", {})
+
+    def _req(self, method: str, path: str, **kw):
+        import requests
+
+        r = requests.request(method, PAPER_API + path, headers=E.alpaca_headers(), timeout=20, **kw)
+        if r.status_code >= 300:
+            raise RuntimeError(f"alpaca paper {method} {path}: HTTP {r.status_code} {r.text[:300]}")
+        return r.json() if r.text.strip() else {}
+
+    def open(self, t: str, side: int, s: T.Setup, signal_id: str, now: datetime) -> str:
+        if not self.enabled or t in self.pos:
+            return ""
+        try:
+            acct = self._req("GET", "/account")
+            if acct.get("trading_blocked") or acct.get("account_blocked"):
+                return "paper account blocked"
+            risk = abs(s.entry_price - s.stop)
+            cap = float(acct["equity"]) * PAPER_MAX_POSITION_PCT / 100 / s.entry_price
+            qty = int(min(PAPER_RISK_USD / risk, cap)) if risk > 0 else 0
+            if qty < 1:
+                return "position too small"
+            if side < 0:
+                a = self._req("GET", f"/assets/{t}")
+                if not (a.get("shortable") and a.get("easy_to_borrow")):
+                    return "not shortable on Alpaca"
+            o = self._req("POST", "/orders", json={
+                "symbol": t, "qty": str(qty), "side": "buy" if side > 0 else "sell", "type": "market",
+                "time_in_force": "day", "order_class": "oto",
+                "stop_loss": {"stop_price": f"{s.stop:.2f}"},
+                "client_order_id": f"enc-{signal_id}-{int(now.timestamp())}"[:48]})
+        except Exception as e:
+            log.warning("paper order %s: %s", t, e)
+            return "order failed"
+        self.pos[t] = {"order_id": o["id"], "signal_id": signal_id, "side": side, "qty": qty,
+                       "planned_entry": round(s.entry_price, 4), "stop": round(s.stop, 4),
+                       "risk": risk, "opened_utc": E.iso(now)}
+        log.info("PAPER %s %s %d @ market, stop %.2f", "BUY" if side > 0 else "SHORT", t, qty, s.stop)
+        return f"paper order placed: {qty} shares"
+
+    def _close(self, t: str, p: dict, reason: str) -> None:
+        if p.get("closing_id"):
+            return
+        for leg in p.get("stop_ids", []):
+            try:
+                self._req("DELETE", f"/orders/{leg}")
+            except Exception:
+                pass
+        try:
+            o = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]),
+                                                   "side": "sell" if p["side"] > 0 else "buy",
+                                                   "type": "market", "time_in_force": "day"})
+            p["closing_id"], p["exit_reason"] = o["id"], reason
+        except Exception as e:  # stop cancel may still be pending; next cycle retries
+            log.warning("paper close %s: %s", t, e)
+
+    def _record(self, t: str, p: dict, exit_fill: float, reason: str, at: str, dry_run: bool) -> None:
+        entry = float(p["entry_fill"])
+        r = (exit_fill - entry) * p["side"] / p["risk"] if p["risk"] else 0.0
+        row = {"signal_id": p["signal_id"], "ticker": t, "side": p["side"], "qty": p["filled_qty"],
+               "opened_utc": p["opened_utc"], "planned_entry": p["planned_entry"], "entry_fill": entry,
+               "stop": p["stop"], "closed_utc": at, "exit_fill": exit_fill, "exit_reason": reason,
+               "r": round(r, 3), "pnl_usd": round((exit_fill - entry) * p["side"] * p["filled_qty"], 2)}
+        E.append_rows(PAPER_TRADES_CSV, PAPER_FIELDS, [row], key="signal_id")
+        send({"content": f"PAPER EXIT {t}: {reason}, {row['r']:+.2f}R (${row['pnl_usd']:+,.2f}) "
+                         f"- fake-money test trade, not financial advice."}, dry_run)
+        log.info("PAPER EXIT %s %s r=%.2f", t, reason, r)
+
+    def manage(self, now: datetime, dry_run: bool) -> None:
+        if not self.enabled or not self.pos:
+            return
+        et = now.astimezone(E.ET)
+        sess = E.market_session_at(now)
+        late = sess is None or now >= sess[1] - timedelta(minutes=5)
+        for t, p in list(self.pos.items()):
+            try:
+                o = self._req("GET", f"/orders/{p['order_id']}", params={"nested": "true"})
+                if "entry_fill" not in p:
+                    if o["status"] in ("canceled", "expired", "rejected"):
+                        log.info("paper %s entry %s", t, o["status"])
+                        del self.pos[t]
+                        continue
+                    if not o.get("filled_avg_price"):
+                        continue
+                    p["entry_fill"], p["filled_qty"] = float(o["filled_avg_price"]), int(float(o["filled_qty"]))
+                    p["risk"] = abs(p["entry_fill"] - p["stop"]) or p["risk"]
+                p["stop_ids"] = [l["id"] for l in (o.get("legs") or [])]
+                stop_fill = next((l for l in (o.get("legs") or []) if l["status"] == "filled"), None)
+                if stop_fill:
+                    self._record(t, p, float(stop_fill["filled_avg_price"]), "stop", stop_fill["filled_at"], dry_run)
+                    del self.pos[t]
+                    continue
+                if p.get("closing_id"):
+                    c = self._req("GET", f"/orders/{p['closing_id']}")
+                    if c.get("filled_avg_price"):
+                        self._record(t, p, float(c["filled_avg_price"]), p["exit_reason"], c["filled_at"], dry_run)
+                        del self.pos[t]
+                    elif c["status"] in ("canceled", "expired", "rejected"):
+                        p.pop("closing_id")
+                    continue
+                opened_day = E.to_utc(p["opened_utc"]).astimezone(E.ET).date()
+                if late or opened_day != et.date():
+                    self._close(t, p, "close of day")
+                elif now >= E.to_utc(p["opened_utc"]) + timedelta(minutes=60) and not p.get("time_checked"):
+                    p["time_checked"] = True
+                    pos = self._req("GET", f"/positions/{t}")
+                    r = (float(pos["current_price"]) - p["entry_fill"]) * p["side"] / p["risk"]
+                    if r < 0.5:
+                        self._close(t, p, "60-minute time stop")
+            except Exception as e:
+                log.warning("paper manage %s: %s", t, e)
+
+
+def commit_dataset() -> None:
+    """Used by --loop on GitHub Actions to save progress during the day."""
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        return
+    branch = os.getenv("GITHUB_REF_NAME", "main")
+    cmds = [["git", "add", "dataset/"], ["git", "commit", "-qm", "scan: dataset update [skip ci]"],
+            ["git", "pull", "-q", "--rebase", "origin", branch], ["git", "push", "-q", "origin", f"HEAD:{branch}"]]
+    for c in cmds:
+        r = subprocess.run(c, capture_output=True, text=True)
+        if r.returncode and c[1] != "commit":
+            log.error("%s failed: %s", " ".join(c), r.stderr[-300:])
+            return
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--once", action="store_true")
+    ap.add_argument("--loop", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--test-alert", action="store_true")
+    ap.add_argument("--max-minutes", type=float, default=345)
+    ap.add_argument("--commit-every", type=float, default=30)
+    a = ap.parse_args()
+    if a.test_alert:
+        return 0 if send({"content": "EarlyNewsChecker TEST message - not a trading alert."}, dry_run=False) else 1
+    sc = Scanner(a.dry_run, stream=a.loop)
+    if not a.loop:
+        sc.cycle()
         return 0
-
-    # Step 2: cross-source window aggregation
-    by_ticker = aggregate_cross_source(candidate_rows)
-
-    # Step 3: send an alert per candidate, using aggregated confidence
-    alerts = 0
-    for row in candidate_rows:
+    t0 = last_commit = time.time()
+    while time.time() - t0 < a.max_minutes * 60:
+        now = E.utc_now()
+        nxt_open, close = E.next_session_open(now)  # current session if open
+        if nxt_open - now > timedelta(hours=2.5) or now > close + timedelta(minutes=15):
+            log.info("outside pre-market/regular hours (next open %s); stopping", E.iso(nxt_open))
+            break
         try:
-            # Combine info for this item's best ticker group
-            # Use the first ticker (post is already filtered to top few)
-            tkr = row["tickers"][0]
-            agg = by_ticker.get(tkr, {"num_sources": 1, "num_mentions": 1, "rep_sentiment": row["sentiment"]})
-
-            conf = make_confidence_percent(
-                sentiment = row["sentiment"] if abs(row["sentiment"]) >= abs(agg.get("rep_sentiment", 0.0)) else agg.get("rep_sentiment", 0.0),
-                hype = row["hype"],
-                num_sources = agg.get("num_sources", 1),
-                num_mentions = agg.get("num_mentions", 1)
-            )
-
-            label = label_from_sentiment(row["sentiment"])
-            embed = build_discord_embed(row, row["tickers"], label, conf)
-            content = f"**{label}** alert for **{', '.join(row['tickers'])}** — Confidence **{conf}%**"
-            discord_send(content, embeds=[embed])
-            alerts += 1
+            sc.cycle(now)
         except Exception as e:
-            logging.error("Alert send error: %s\n%s", e, traceback.format_exc())
+            log.exception("cycle failed: %s", e)
+        if time.time() - last_commit > a.commit_every * 60:
+            commit_dataset()
+            last_commit = time.time()
+        time.sleep(POLL_SECONDS)
+    if sc.collector:
+        sc.collector.stop.set()
+    return 0
 
-    return alerts
-
-def run_once():
-    tv = TickerValidator()
-    items = load_sources()
-    n = process_and_alert(items, tv)
-    logging.info("Run complete. Alerts sent: %d", n)
 
 if __name__ == "__main__":
-    run_once()
+    sys.exit(main())

@@ -1,0 +1,98 @@
+name: learn
+
+# Daily after the close: fill price outcomes for logged signals, retrain, commit.
+# Manual run can also backfill real historical Reddit data first.
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "train = outcomes + train; backfill = historical Reddit backfill, then outcomes + train"
+        type: choice
+        options: [train, backfill]
+        default: backfill
+      start:
+        description: "Backfill start date YYYY-MM-DD (blank = use days)"
+        required: false
+        default: ""
+      end:
+        description: "Backfill end date YYYY-MM-DD, exclusive (blank = 2 days ago)"
+        required: false
+        default: ""
+      days:
+        description: "Backfill length in days when start is blank"
+        required: false
+        default: "30"
+      subs:
+        description: "Subreddits, comma separated"
+        required: false
+        default: "wallstreetbets,stocks,StockMarket,investing,options,pennystocks,shortsqueeze"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Backfill historical Reddit
+        if: ${{ inputs.mode == 'backfill' }}
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          DAYS: ${{ inputs.days }}
+          SUBS: ${{ inputs.subs }}
+        run: |
+          set -euo pipefail
+          args=(--subs "$SUBS" --days "$DAYS")
+          [ -n "$START" ] && args+=(--start "$START")
+          [ -n "$END" ] && args+=(--end "$END")
+          python backfill.py "${args[@]}"
+
+      - name: Fill outcomes
+        if: ${{ inputs.mode != 'backfill' }}
+        run: python backfill.py --outcomes-only
+
+      - name: Train
+        run: python train.py
+
+      - name: Summary
+        run: |
+          {
+            echo "### Dataset"
+            echo "signals rows: $(($(wc -l < dataset/signals.csv) - 1))"
+            echo ""
+            echo '```json'
+            cat model/metrics.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit dataset and model
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dataset/ model/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "learn: ${{ inputs.mode || 'train' }} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::push failed after 3 attempts"; exit 1

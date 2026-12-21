@@ -1,145 +1,345 @@
-# train.py  — robust to tiny datasets
-import os, json, joblib, pandas as pd
-from sklearn.linear_model import LogisticRegression
-from sklearn.dummy import DummyClassifier
-from sklearn.metrics import roc_auc_score, precision_recall_fscore_support
-from sklearn.model_selection import train_test_split
-from feature_utils import MODEL_FEATURES
+#!/usr/bin/env python3
+"""
+train.py - learn which online-activity patterns precede real price moves.
 
-DATA_DIR = "dataset"
-SIGNALS_CSV = os.path.join(DATA_DIR, "signals.csv")   # from scanner logging
-OUTCOMES = "outcomes.csv"                             # from scanner follow-ups
-LABELS_CSV = os.path.join(DATA_DIR, "labels.csv")     # optional manual labels
-MODEL_DIR = "model"
-MODEL_PATH = os.path.join(MODEL_DIR, "model.pkl")
-METRICS_PATH = os.path.join(MODEL_DIR, "metrics.json")
+Data: dataset/signals.csv joined to dataset/outcomes.csv on signal_id.
+  - Only REAL rows (is_synthetic == 0) unless --include-synthetic is passed.
+  - Only outcomes with status 'ok'; missing prices are excluded, never 0.
+Target: up / down / flat at LABEL_HORIZON (default: entry -> same-day close),
+        threshold MOVE_THRESHOLD_PCT (default 3%).
+Split: chronological. Oldest 60% train, next 20% validation (picks the alert
+       threshold), newest 20% test (reported). A 1-day gap between parts
+       stops overlapping events leaking across the split.
 
-def _ensure_dirs():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    os.makedirs(MODEL_DIR, exist_ok=True)
+The model is marked "trusted" only if on the untouched test set it beats the
+"alert on everything" baseline. The scanner ignores an untrusted model.
 
-def _load_df(path):
-    return pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
+Also writes model/metrics.json with what the data says: hit rates by post
+count, engagement, sentiment, catalyst and subreddit, and how often the
+chatter's sentiment pointed the right way.
+"""
+from __future__ import annotations
 
-def _merge_targets(signals: pd.DataFrame, outcomes: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
-    df = signals.copy()
+import argparse
+import json
+import logging
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+from datetime import timedelta
+
+import engine as E
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("train")
+
+MIN_TEST = 60          # test rows needed before a model can be trusted
+MIN_TEST_MOVES = 15    # big moves needed in the test set
+LIFT_NEEDED = 1.2      # precision must beat the base rate by 20%
+ENTRIES_PER_DAY = 5    # live cap on ENTRY alerts (scanner MAX_ENTRIES_PER_DAY)
+OPEN_PICKS = 5         # overnight news names watched at each open
+ALERTS_PER_DAY = 5     # target in-hours alerts per trading day when picking the threshold
+
+
+def load(include_synthetic: bool = False) -> pd.DataFrame:
+    s = E.read_csv(E.SIGNALS_CSV, E.SIGNAL_FIELDS)
+    o = E.read_csv(E.OUTCOMES_CSV, E.OUTCOME_FIELDS)
+    if s.empty or o.empty:
+        return pd.DataFrame()
+    if not include_synthetic:
+        s = s[s["is_synthetic"].astype(str) != "1"]
+    o = o[o["status"] == "ok"]
+    df = s.merge(o[["signal_id", "entry_utc", "price_resolution", "ret_60m", "ret_eod", "ret_1d",
+                    "max_up_1d", "max_down_1d"]], on="signal_id", how="inner")
+    df["ret"] = pd.to_numeric(df[E.LABEL_HORIZON], errors="coerce")
+    df = df.dropna(subset=["ret"])
+    df["label"] = df["ret"].map(E.label_from_return)
+    df["big"] = (df["label"] != "flat").astype(int)
+    df["t"] = pd.to_datetime(df["signal_utc"], utc=True)
+    return df.sort_values("t").reset_index(drop=True)
+
+
+def chrono_split(df: pd.DataFrame, gap_days: int = 1):
+    n = len(df)
+    i1, i2 = int(n * 0.6), int(n * 0.8)
+    tr, va, te = df.iloc[:i1], df.iloc[i1:i2], df.iloc[i2:]
+    gap = pd.Timedelta(days=gap_days)
+    if len(tr) and len(va):
+        va = va[va["t"] > tr["t"].max() + gap]
+    if len(va) and len(te):
+        te = te[te["t"] > va["t"].max() + gap]
+    return tr, va, te
+
+
+def fit(tr: pd.DataFrame):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced", C=0.5))
+    clf.fit(E.feature_matrix(tr).values, tr["label"].values)
+    return clf
+
+
+def p_big(clf, df: pd.DataFrame) -> np.ndarray:
+    proba = clf.predict_proba(E.feature_matrix(df).values)
+    classes = list(clf.classes_)
+    return 1.0 - (proba[:, classes.index("flat")] if "flat" in classes else 0.0)
+
+
+def pr_at(y, p, thr):
+    pred = p >= thr
+    tp = int((pred & (y == 1)).sum())
+    fp = int((pred & (y == 0)).sum())
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / int((y == 1).sum()) if (y == 1).sum() else 0.0
+    return prec, rec, tp, fp
+
+
+def describe(df: pd.DataFrame) -> dict:
+    """Plain hit rates the person can read, independent of the model."""
+    out = {}
     if df.empty:
-        return df
-    df["y"] = 0
+        return out
+    out["overall_big_move_rate"] = round(float(df["big"].mean()), 3)
 
-    # Auto target from +60m follow-up: |return| >= 3% => positive
-    if not outcomes.empty:
-        o = outcomes[outcomes.get("label","")=="t+60m"].copy()
-        if not o.empty:
-            o["auto_y"] = (pd.to_numeric(o["ret_pct"], errors="coerce").abs() >= 3.0).astype(int)
-            if "id" in df.columns and "id" in o.columns:
-                df = df.merge(o[["id","auto_y"]], on="id", how="left")
-                df["auto_y"].fillna(0, inplace=True)
-                df["y"] = df[["y","auto_y"]].max(axis=1)
+    def rate(g):
+        return {str(k): {"n": int(len(v)), "big_move_rate": round(float(v["big"].mean()), 3)} for k, v in g}
 
-    # Human labels: ticker, iso_time, window_min, y (1 or 0)
-    if not labels.empty:
-        labels["iso_time"] = pd.to_datetime(labels["iso_time"], errors="coerce", utc=True)
-        labels["window_min"] = pd.to_numeric(labels.get("window_min", 90), errors="coerce").fillna(90)
-        sig_ts = pd.to_datetime(df["signal_iso"], errors="coerce", utc=True)
-        for _, row in labels.iterrows():
-            t = str(row.get("ticker","")).upper()
-            yv = int(row.get("y",1))
-            ts = row["iso_time"]; win = int(row["window_min"])
-            if pd.isna(ts) or not t: continue
-            lo = ts - pd.Timedelta(minutes=win)
-            hi = ts + pd.Timedelta(minutes=win)
-            mask = (df["ticker"]==t) & (sig_ts.between(lo, hi))
-            df.loc[mask, "y"] = yv
-    return df
+    out["by_post_count"] = rate(df.groupby(pd.cut(pd.to_numeric(df["n_posts"]), [0, 1, 2, 3, 5, 10, 1e9]), observed=True))
+    out["by_score_max"] = rate(df.groupby(pd.cut(pd.to_numeric(df["score_max"]), [-1, 10, 50, 200, 1000, 1e9]), observed=True))
+    sent = pd.to_numeric(df["sentiment_mean"])
+    out["by_sentiment"] = rate(df.groupby(np.where(sent > 0.15, "bullish", np.where(sent < -0.15, "bearish", "mixed"))))
+    out["by_catalyst"] = {k: {"n": int(df[k].astype(int).sum()),
+                              "big_move_rate": round(float(df.loc[df[k].astype(int) == 1, "big"].mean()), 3) if df[k].astype(int).sum() else None}
+                          for k in E.CATALYSTS}
+    subs = df.assign(sub=df["sources"].str.split("|")).explode("sub")
+    out["by_source"] = rate(subs.groupby("sub"))
+    moved = df[df["big"] == 1]
+    if len(moved):
+        polar = moved[sent.loc[moved.index].abs() > 0.15]
+        agree = ((pd.to_numeric(polar["sentiment_mean"]) > 0) == (polar["ret"] > 0)).mean() if len(polar) else None
+        out["sentiment_direction_hit_rate"] = None if agree is None else round(float(agree), 3)
+        out["opposite_direction_moves"] = int(len(polar) - round((agree or 0) * len(polar)))
+    out["median_minutes_first_post_to_entry"] = float(
+        ((pd.to_datetime(df["entry_utc"], utc=True) - pd.to_datetime(df["first_post_utc"], utc=True)).dt.total_seconds() / 60).median())
+    return out
 
-def _fit_with_fallback(X, y):
-    """
-    Returns (model_dict, metrics_dict)
-    model_dict has keys: clf, features, default_threshold
-    """
-    n = len(y)
-    pos = int(y.sum())
-    neg = int(n - pos)
 
-    # Not enough data or single-class -> fallback to DummyClassifier
-    if n < 4 or pos == 0 or neg == 0:
-        clf = DummyClassifier(strategy="prior")  # predicts class probas by class frequency
-        clf.fit(X, y)
-        pos_rate = float(pos / n) if n else 0.0
-        metrics = {
-            "mode": "fallback_dummy",
-            "auc": None,
-            "best_threshold": 0.60,   # keep scanner gate sane
-            "precision_at_best": None,
-            "recall_at_best": None,
-            "f1_at_best": None,
-            "n_rows": int(n),
-            "pos_rate": pos_rate,
-            "features": MODEL_FEATURES
-        }
-        model = {"clf": clf, "features": MODEL_FEATURES, "default_threshold": 0.60}
-        return model, metrics
+def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
+    """Replay the live WATCH -> ENTRY logic on real signals (rows of signals.csv
+    with a 't' column). Price picks the direction (timing.evaluate_either),
+    exactly as the live scanner does. One setup per ticker per day."""
+    import timing as Tm
 
-    # Regular path: train/test split
-    strat = y if (pos and neg) else None
-    # ensure the test set has at least 1 sample and train set >=1
-    test_size = 0.25 if n >= 8 else max(1 / n, 0.2)
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=test_size, random_state=42, stratify=strat)
+    sig = sig.copy()
+    inh = sig["in_market_hours"].astype(str) == "1"
+    sig["when"] = np.where(inh, "in_hours", "at_open")
+    # overnight / pre-market news: the live scanner holds it and watches from the
+    # next open. Only news within 18 hours of that open counts (no weekend carry).
+    opens: dict = {}
+    starts = []
+    for t, ih in zip(sig["t"], inh):
+        if ih:
+            starts.append(t)
+            continue
+        k = t.floor("h")
+        if k not in opens:
+            opens[k] = pd.Timestamp(E.next_session_open(k.to_pydatetime())[0])
+        o = opens[k]
+        starts.append(o if o >= t and o - t <= pd.Timedelta(hours=18) else pd.NaT)
+    sig["t"] = pd.to_datetime(pd.Series(starts, index=sig.index), utc=True)
+    sig = sig[sig["t"].notna()].sort_values("t")
+    if sig.empty:
+        return {"trades": 0}
+    if bars_fn is None and E.alpaca_headers():
+        import backfill as B
+        ab = B.AlpacaBarCache(sig["t"].min().to_pydatetime() - timedelta(days=10), E.utc_now())
+        bars_fn = lambda t: ab(t)
+    if bars_fn is None:
+        cache: dict = {}
 
-    clf = LogisticRegression(max_iter=200, class_weight="balanced")
-    clf.fit(Xtr, ytr)
+        def bars_fn(t):
+            if t not in cache:
+                try:
+                    import yfinance as yf
+                    df = yf.Ticker(t).history(period="60d", interval="5m", prepost=False, auto_adjust=False)
+                    df.index = df.index.tz_convert("UTC")
+                    cache[t] = df[["Open", "High", "Low", "Close", "Volume"]]
+                except Exception:
+                    cache[t] = pd.DataFrame()
+            return cache[t]
 
-    # Evaluate + choose threshold (favor precision)
-    proba = clf.predict_proba(Xte)[:,1]
-    auc = float(roc_auc_score(yte, proba)) if len(set(yte))>1 else None
+    trades, funnel, seen = [], {}, set()
+    for _, r in sig.iterrows():
+        key = (r["ticker"], r["t"].date())
+        if key in seen:
+            continue
+        seen.add(key)
+        b = bars_fn(r["ticker"])
+        if b is None or b.empty:
+            funnel["no_bars"] = funnel.get("no_bars", 0) + 1
+            continue
+        win = b[(b.index >= r["t"] - pd.Timedelta(days=8)) & (b.index <= r["t"] + pd.Timedelta(hours=9))]
+        prior = win[win.index + Tm.BAR <= r["t"]]
+        if prior.empty:
+            funnel["no_prior_bars"] = funnel.get("no_prior_bars", 0) + 1
+            continue
+        ref = float(prior["Close"].iloc[-1])
+        upto = win[win.index + Tm.BAR <= r["t"] + pd.Timedelta(minutes=60)]
+        st, side = Tm.evaluate_either(upto, r["t"].to_pydatetime(), ref)
+        if st.stage == "entry" and side:
+            sess = E.market_session_at(st.entry_time)
+            ex = Tm.simulate_exit(win, st, side, sess[1] if sess else st.entry_time)
+            trades.append({"ticker": r["ticker"], "signal_id": r["signal_id"], "side": side, "when": r["when"],
+                           "sentiment": float(r.get("sentiment_mean") or 0),
+                           "entry_utc": E.iso(st.entry_time), "entry": round(st.entry_price, 4),
+                           "stop": round(st.stop, 4), **ex})
+            funnel["entry"] = funnel.get("entry", 0) + 1
+        else:
+            k = st.reason or "no_entry_within_60m"
+            funnel[k] = funnel.get(k, 0) + 1
 
-    best = (0.6, 0, 0, 0)  # thr, prec, rec, f1
-    for thr in [i/100 for i in range(30, 91, 5)]:
-        pred = (proba >= thr).astype(int)
-        prec, rec, f1, _ = precision_recall_fscore_support(yte, pred, average="binary", zero_division=0)
-        if prec >= best[1] and f1 >= best[3]:
-            best = (thr, float(prec), float(rec), float(f1))
+    def summ(ts):
+        rs = [t["r"] for t in ts if t["r"] is not None]
+        if not rs:
+            return {"trades": 0}
+        return {"trades": len(rs), "win_rate": round(sum(x > 0 for x in rs) / len(rs), 3),
+                "avg_r": round(float(np.mean(rs)), 3), "median_r": round(float(np.median(rs)), 3),
+                "total_r": round(float(np.sum(rs)), 1),
+                "exits": pd.Series([t["exit"] for t in ts]).value_counts().to_dict()}
 
+    res = {"period": f"{sig['t'].min().date()} to {sig['t'].max().date()}", "watches_replayed": len(seen),
+           "funnel": funnel, **summ(trades),
+           "by_side": {"long": summ([t for t in trades if t["side"] > 0]), "short": summ([t for t in trades if t["side"] < 0])},
+           "by_when": {w: summ([t for t in trades if t["when"] == w]) for w in ("in_hours", "at_open")},
+           "trading_days": int(len({t["entry_utc"][:10] for t in trades})),
+           "first_per_day": summ([t for t in sorted(trades, key=lambda t: t["entry_utc"])
+                                  if sum(1 for u in trades if u["entry_utc"][:10] == t["entry_utc"][:10]
+                                         and u["entry_utc"] < t["entry_utc"]) < ENTRIES_PER_DAY]),
+           "examples": trades[-8:]}
+    try:
+        pd.DataFrame(trades).to_csv(os.path.join(E.DATA_DIR, "entry_backtest_trades.csv"), index=False)
+    except Exception:
+        pass
+    return res
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--include-synthetic", action="store_true", help="for testing only")
+    a = ap.parse_args()
+    os.makedirs(E.MODEL_DIR, exist_ok=True)
+
+    df = load(a.include_synthetic)
     metrics = {
-        "mode": "logreg",
-        "auc": auc,
-        "best_threshold": best[0],
-        "precision_at_best": best[1],
-        "recall_at_best": best[2],
-        "f1_at_best": best[3],
-        "n_rows": int(n),
-        "pos_rate": float(pos / n),
-        "features": MODEL_FEATURES
+        "trained_utc": E.iso(E.utc_now()), "label_horizon": E.LABEL_HORIZON,
+        "move_threshold_pct": E.MOVE_THRESHOLD_PCT, "n_real_labelled": int(len(df)),
+        "includes_synthetic": bool(a.include_synthetic), "trusted": False,
+        "features": E.MODEL_FEATURES,
     }
-    model = {"clf": clf, "features": MODEL_FEATURES, "default_threshold": best[0]}
-    return model, metrics
+    if len(df):
+        metrics["label_counts"] = df["label"].value_counts().to_dict()
+        metrics["price_resolution_counts"] = df["price_resolution"].value_counts().to_dict()
+        metrics["what_the_data_says"] = describe(df)
 
-def main():
-    _ensure_dirs()
-    signals  = _load_df(SIGNALS_CSV)
-    outcomes = _load_df(OUTCOMES)
-    labels   = _load_df(LABELS_CSV)
+    tr, va, te = chrono_split(df) if len(df) else (df, df, df)
+    if len(tr) < 50 or tr["label"].nunique() < 2 or len(va) < 10 or len(te) < 10:
+        metrics["status"] = f"not enough real labelled signals to train ({len(df)}); scanner runs rules-only"
+        _write(metrics, None)
+        log.info(metrics["status"])
+        return 0
 
-    if signals.empty:
-        print("No signals to train on yet.")
-        return
+    clf = fit(tr)
+    from sklearn.metrics import roc_auc_score
 
-    df = _merge_targets(signals, outcomes, labels)
-    if df.empty:
-        print("No merged rows to train on yet.")
-        return
+    pv, pt = p_big(clf, va), p_big(clf, te)
+    yv, yt = va["big"].values, te["big"].values
+    base_v = yv.mean()
+    # threshold: Chase wants a few calls a day, not hundreds a week. Live alerts
+    # only go out in market hours, so budget on in-hours validation signals:
+    # the lowest threshold that keeps them at or under ALERTS_PER_DAY.
+    inh_v = (va["in_market_hours"].astype(str) == "1").values
+    days_v = max((va["t"].max() - va["t"].min()).days * 5 / 7, 1)
+    thr = 0.95
+    for cand in np.arange(0.30, 0.995, 0.005):
+        if ((pv >= cand) & inh_v).sum() / days_v <= ALERTS_PER_DAY:
+            thr = float(cand)
+            break
+    prec, rec, tp, fp = pr_at(yt, pt, thr)
+    weeks = max((te["t"].max() - te["t"].min()).days / 7, 1 / 7)
+    base_t = float(yt.mean())
+    auc = float(roc_auc_score(yt, pt)) if 0 < yt.sum() < len(yt) else None
+    dir_ok = None
+    if tp:
+        hit = te[(pt >= thr) & (yt == 1)]
+        proba = clf.predict_proba(E.feature_matrix(hit).values)
+        cls = list(clf.classes_)
+        pred_dir = np.where(proba[:, cls.index("up")] >= proba[:, cls.index("down")], "up", "down") if {"up", "down"} <= set(cls) else None
+        dir_ok = None if pred_dir is None else round(float((pred_dir == hit["label"].values).mean()), 3)
 
-    X = df[MODEL_FEATURES].astype(float).values
-    y = df["y"].astype(int).values
+    trusted = bool(len(te) >= MIN_TEST and yt.sum() >= MIN_TEST_MOVES and auc is not None
+                   and auc >= 0.55 and prec >= base_t * LIFT_NEEDED and tp >= 5)
+    metrics.update({
+        "status": "trained",
+        "trusted": trusted,
+        "split": {"train": [str(tr["t"].min()), str(tr["t"].max()), len(tr)],
+                  "validation": [str(va["t"].min()), str(va["t"].max()), len(va)],
+                  "test": [str(te["t"].min()), str(te["t"].max()), len(te)]},
+        "alert_threshold": round(thr, 3),
+        "test_n": int(len(te)), "test_big_moves": int(yt.sum()),
+        "test_base_rate": round(base_t, 3),
+        "test_auc": None if auc is None else round(auc, 3),
+        "test_precision": round(prec, 3), "test_recall": round(rec, 3),
+        "test_alerts": tp + fp, "test_false_alerts": fp,
+        "test_false_alerts_per_week": round(fp / weeks, 2),
+        "test_direction_accuracy_on_hits": dir_ok,
+        "validation_base_rate": round(float(base_v), 3),
+    })
+    te = te.assign(p=pt)
+    try:
+        inh_te = te["in_market_hours"].astype(str) == "1"
+        # live rule: in hours, alert when p >= thr; overnight news is ranked at the
+        # open and only the top OPEN_PICKS of that night are watched.
+        night = te[~inh_te].assign(k=(te.loc[~inh_te, "t"].dt.tz_convert("America/New_York")
+                                      + pd.Timedelta(hours=8)).dt.date)
+        top_open = night.sort_values("p", ascending=False).groupby("k").head(OPEN_PICKS)
+        flagged = pd.concat([te[inh_te & (te["p"] >= thr)], top_open.drop(columns="k")])
+        # what alerts would have done: model-flagged signals in the untouched test period
+        metrics["entry_backtest"] = entry_backtest(flagged)
+        metrics["entry_backtest_all_signals"] = {k: v for k, v in entry_backtest(te).items() if k != "examples"}
+    except Exception as e:
+        log.warning("entry backtest failed: %s", e)
+        metrics["entry_backtest"] = {"trades": 0, "error": str(e)}
+    days_t = max((te["t"].max() - te["t"].min()).days * 5 / 7, 1)
+    inh_t = te["in_market_hours"].astype(str) == "1"
+    metrics["test_flagged_per_trading_day"] = round(len(te[te["p"] >= thr]) / days_t, 1)
+    metrics["test_flagged_in_hours_per_trading_day"] = round(len(te[(te["p"] >= thr) & inh_t]) / days_t, 1)
+    fi = te[(te["p"] >= thr) & inh_t]
+    metrics["test_in_hours_precision"] = round(float(fi["big"].mean()), 3) if len(fi) else None
+    metrics["test_in_hours_base_rate"] = round(float(te[inh_t]["big"].mean()), 3) if inh_t.any() else None
+    coefs = clf[-1].coef_
+    metrics["feature_weights"] = {c: {f: round(float(w), 3) for f, w in zip(E.MODEL_FEATURES, coefs[i])}
+                                  for i, c in enumerate(clf.classes_)}
+    # refit on everything for live use, keeping the test-chosen threshold
+    final = fit(df)
+    _write(metrics, {"clf": final, "features": E.MODEL_FEATURES})
+    log.info("trained: trusted=%s auc=%s precision=%.3f base=%.3f", trusted, metrics["test_auc"], prec, base_t)
+    return 0
 
-    model, metrics = _fit_with_fallback(X, y)
 
-    joblib.dump(model, MODEL_PATH)
-    with open(METRICS_PATH, "w") as f:
-        json.dump(metrics, f, indent=2)
+def _write(metrics: dict, model) -> None:
+    import joblib
 
-    print("Training complete:", json.dumps(metrics, indent=2))
+    if model is not None:
+        joblib.dump(model, E.MODEL_PKL)
+    elif os.path.exists(E.MODEL_PKL):
+        os.remove(E.MODEL_PKL)
+    with open(E.METRICS_JSON, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2, default=str)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

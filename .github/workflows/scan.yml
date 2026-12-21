@@ -1,69 +1,67 @@
-name: Market Hype Scan
+name: scan
 
+# Live scanner. One long run per weekday covers pre-market through the close:
+# the 11:30 UTC run loops for ~5h45m, the 17:00 UTC run queues behind it and
+# continues until 15 minutes after the close. scanner.py only sends Discord
+# messages while the NYSE is open (holidays and early closes included).
 on:
-  workflow_dispatch: {}
   schedule:
-    # every 10 minutes, Mon–Fri (UTC). Your script already gates by market hours.
-    - cron: "*/10 * * * 1-5"
+    - cron: "30 11 * * 1-5"
+    - cron: "0 17 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "loop = live day, dry_run = live day without Discord, once = one cycle, test_alert = one marked test message"
+        type: choice
+        options: [loop, dry_run, once, test_alert]
+        default: dry_run
 
 permissions:
   contents: write
 
+concurrency:
+  group: live-scan
+  cancel-in-progress: false
+
 jobs:
   scan:
     runs-on: ubuntu-latest
-
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+    timeout-minutes: 355
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
+          cache: pip
+      - run: pip install -r requirements.txt
       - name: Run scanner
         env:
-          # 🔔 set this Secret in GitHub: Settings → Secrets and variables → Actions → New repository secret
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-
-          # --- Watchlist news thresholds (lowered so it fires more) ---
-          SINGLE_POST_MIN_SCORE: "20"
-          SINGLE_POST_MIN_COMMENTS: "10"
-          REQUIRED_MATCHES: "2"
-          CLUSTER_WINDOW_MIN: "60"
-          COOLDOWN_MIN_NEWS: "9"
-
-          # --- Cross-platform hype scan (Reddit + non-Reddit RSS) ---
-          HYPE_SCAN_ENABLED: "1"
-          HYPE_MIN_HITS: "2"
-          HYPE_MIN_Z: "1.5"
-          HYPE_SEND_DISCORD: "1"
-
-          # Add more non-Reddit RSS feeds here (comma-separated)
-          EXTRA_RSS: "https://fortune.com/feed/,https://www.technologyreview.com/feed/,https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
-
-          # Price spikes on watchlist (silent CSV logging)
-          PRICE_SPIKES_ENABLED: "1"
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          MODE: ${{ inputs.mode || 'loop' }}
         run: |
-          python scanner.py
-
-      - name: Commit results (alerts/outcomes/signals/state)
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: scanner run [skip ci]"
-          file_pattern: |
-            alerts.csv
-            outcomes.csv
-            signals.csv
-            spikes.csv
-            labels.csv
-            state.json
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          case "$MODE" in
+            loop)       python scanner.py --loop ;;
+            dry_run)    python scanner.py --loop --dry-run ;;
+            once)       python scanner.py --once --dry-run ;;
+            test_alert) python scanner.py --test-alert ;;
+          esac
+      - name: Commit dataset
+        if: ${{ always() && (inputs.mode || 'loop') != 'test_alert' }}
+        run: |
+          set -euo pipefail
+          git add dataset/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -qm "scan: dataset update [skip ci]"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::push failed after 3 attempts"; exit 1
