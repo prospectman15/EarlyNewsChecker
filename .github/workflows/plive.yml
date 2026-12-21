@@ -5,27 +5,40 @@ on:
 permissions:
   contents: write
 jobs:
-  news:
+  train:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
-        with: { ref: rebuild }
+        with: { ref: rebuild, fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Alpaca news history (120 days) + outcomes on Alpaca 5-minute bars
+      - name: Merge news history with Reddit/Stocktwits signals
+        run: |
+          git fetch -q origin data-news
+          mkdir -p /tmp/news
+          git show origin/data-news:dataset/signals.csv > /tmp/news/signals.csv
+          git show origin/data-news:dataset/outcomes.csv > /tmp/news/outcomes.csv
+          python - <<'PY'
+          import pandas as pd
+          for f in ["signals", "outcomes"]:
+              a = pd.read_csv(f"dataset/{f}.csv", dtype=str)
+              b = pd.read_csv(f"/tmp/news/{f}.csv", dtype=str)
+              m = pd.concat([a, b]).drop_duplicates("signal_id", keep="first")
+              m.to_csv(f"dataset/{f}.csv", index=False)
+              print(f, len(a), "+", len(b), "->", len(m))
+          PY
+      - name: Train + entry backtest
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: |
-          rm -f dataset/signals.csv dataset/outcomes.csv
-          python backfill.py --source news --days 120
-      - name: Save to data-news branch
+        run: python train.py
+      - name: Save to data-train branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b data-news
-          git add -f dataset/ && git commit -qm "alpaca news history [skip ci]" || true
-          git push -q -f origin data-news
+          git checkout -q -b data-train
+          git add -f dataset/ model/ && git commit -qm "train on merged history [skip ci]" || true
+          git push -q -f origin data-train
