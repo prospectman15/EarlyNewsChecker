@@ -1,10 +1,11 @@
 name: longterm
 
-# Long-term growth picks (longterm.py). Separate from the live scanner: it places
-# no orders and only writes to dataset/longterm/.
+# Long-term growth picks (longterm.py). Separate from the live scanner: it only
+# writes to dataset/longterm/ and only trades in its own Alpaca paper account
+# (ALPACA_LT_* secrets; without them the portfolio is simulated).
 #   Tue-Sat 10:30 UTC  update the simulated portfolio, read new insider filings
 #   Sunday  21:00 UTC  weekly picks for Monday's open
-# Manual runs never post to Discord unless "post" is ticked.
+# Manual runs never post to Discord or place orders unless "post" is ticked.
 on:
   schedule:
     - cron: "30 10 * * 2-6"
@@ -17,7 +18,7 @@ on:
         options: [weekly, daily, backtest]
         default: weekly
       post:
-        description: "Post to Discord"
+        description: "Post to Discord and place paper orders"
         type: boolean
         default: false
 
@@ -35,6 +36,8 @@ jobs:
     env:
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      ALPACA_LT_API_KEY: ${{ secrets.ALPACA_LT_API_KEY }}
+      ALPACA_LT_SECRET_KEY: ${{ secrets.ALPACA_LT_SECRET_KEY }}
       MODE: ${{ inputs.mode || (github.event.schedule == '0 21 * * 0' && 'weekly') || 'daily' }}
     steps:
       - uses: actions/checkout@v4

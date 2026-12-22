@@ -22,6 +22,19 @@ so the track record is measured on real fills.
 
 Research and paper trading only. Not financial advice.
 
+## Long-term picks (`longterm.py`)
+Separate from the day-trading scanner.
+
+- **Sundays:** scores every liquid NYSE/Nasdaq company on 12 checks (sales growth, profit,
+  free cash flow, dilution, debt, trend, valuation) using free SEC filings and Alpaca prices,
+  then posts buy, trim and sell ideas with reasons. Banks, insurers, REITs and foreign
+  companies that don't file quarterly with the SEC are left out.
+- **Tue-Sat mornings:** updates the portfolio and reads every new SEC Form 4. Alerts when
+  3+ officers or directors bought their own stock on the open market within 30 days.
+- **Tracking:** a simulated $10,000 portfolio of up to 12 stocks against the S&P 500, in
+  `dataset/longterm/`. With `ALPACA_LT_API_KEY` and `ALPACA_LT_SECRET_KEY` set, the same
+  portfolio is also bought in its own Alpaca paper account, never the scanner's.
+
 ## Files
 | File | What it does |
 | --- | --- |
@@ -30,6 +43,8 @@ Research and paper trading only. Not financial advice.
 | `scanner.py` | Live loop, Discord alerts, Alpaca paper orders (`--loop`, `--once`, `--dry-run`, `--test-alert`) |
 | `backfill.py` | History: Alpaca news (`--source news`), Stocktwits, Reddit archives; outcomes |
 | `train.py` | Chronological train/validation/test, alert threshold, entry replay |
+| `longterm.py` | Long-term growth picks, insider buying, tracking (`weekly`, `daily`, `backtest`) |
+| `.github/workflows/longterm.yml` | Sunday picks, Tue-Sat portfolio and insider update |
 | `.github/workflows/scan.yml` | Weekdays from 6:30 ET through the close |
 | `.github/workflows/learn.yml` | Daily outcomes + retrain; manual backfill |
 

@@ -2,8 +2,11 @@
 """
 longterm.py - long-term growth picks. Separate from the day-trading scanner.
 
-It never places orders. It posts ideas and keeps a simulated $10,000 tracking
-portfolio (dataset/longterm/), so the picks can be judged against the S&P 500.
+It posts ideas and keeps a simulated $10,000 tracking portfolio (dataset/longterm/),
+so the picks can be judged against the S&P 500. With ALPACA_LT_API_KEY and
+ALPACA_LT_SECRET_KEY set, it also mirrors that portfolio with fake-money orders in
+its own Alpaca paper account. It refuses to trade in the scanner's account, where
+the two could buy and short the same stock against each other.
 
   Growth checklist   12 yes/no checks from free SEC financials (companyfacts) and
                      Alpaca daily prices. Same code live and in the backtest, using
@@ -500,6 +503,69 @@ def performance(equity: pd.Series, bench: pd.Series | None = None) -> dict:
     return out
 
 
+# ================================================================ Alpaca paper account
+PAPER_API = "https://paper-api.alpaca.markets/v2"      # fake money only; there is no live-trading path
+
+
+class Broker:
+    """Mirrors the simulated portfolio in a paper account used for nothing else."""
+
+    def __init__(self):
+        k, s = (os.getenv(n, "").strip() for n in ("ALPACA_LT_API_KEY", "ALPACA_LT_SECRET_KEY"))
+        self.headers = {"APCA-API-KEY-ID": k, "APCA-API-SECRET-KEY": s} if k and s else None
+
+    def __bool__(self):
+        return self.headers is not None
+
+    def req(self, method: str, path: str, headers: dict | None = None, **kw):
+        r = requests.request(method, PAPER_API + path, headers=headers or self.headers, timeout=20, **kw)
+        if r.status_code >= 300:
+            raise RuntimeError(f"Alpaca {method} {path}: HTTP {r.status_code} {r.text[:200]}")
+        return r.json()
+
+    def equity(self) -> float:
+        return float(self.req("GET", "/account")["equity"])
+
+    def sync(self, day: date, pf: Portfolio, prices: pd.Series, state: dict, dry_run: bool) -> list[str]:
+        """Place this week's orders. Compares holdings rather than replaying orders, so
+        a rejected order, or an account connected later, catches up by itself.
+        Orders sent while the market is closed fill at the next open."""
+        acct = self.req("GET", "/account")
+        scanner = E.alpaca_headers()
+        if scanner and self.req("GET", "/account", scanner)["id"] == acct["id"]:
+            raise RuntimeError("ALPACA_LT keys belong to the scanner's account; no long-term orders placed")
+        mine = state.setdefault("alpaca", {"start": day.isoformat(), "start_equity": float(acct["equity"]), "bought": []})
+        held = {p["symbol"]: float(p["qty"]) for p in self.req("GET", "/positions")}
+        leaving = {o["ticker"] for o in pf.pending if o["side"] == "sell"}
+        want = [t for t in pf.pos if t not in leaving] + [o["ticker"] for o in pf.pending if o["side"] == "buy"]
+        orders = [(t, "sell", {"qty": str(held[t])}) for t in mine["bought"] if t in held and t not in want]
+        orders += [(o["ticker"], "sell", {"qty": f"{held[o['ticker']] * o['fraction']:.6f}"})
+                   for o in pf.pending if o["side"] == "trim" and o["ticker"] in held]
+        for t in want:
+            if t not in held:
+                orders.append((t, "buy", {"notional": f"{float(acct['equity']) / MAX_POSITIONS:.2f}"}))
+        lines = []
+        for t, side, size in orders:
+            if dry_run:
+                lines.append(f"{side} {t} (dry run)")
+                continue
+            try:
+                if "notional" in size and not self.req("GET", f"/assets/{t}").get("fractionable"):
+                    size = {"qty": str(int(float(size["notional"]) / float(prices[t])))}
+                self.req("POST", "/orders", json={"symbol": t, "side": side, "type": "market", "time_in_force": "day",
+                                                  "client_order_id": f"lt-{day}-{side}-{t}", **size})
+                lines.append(f"{side} {t}")
+            except RuntimeError as e:
+                if "client_order_id must be unique" in str(e):      # a re-run of the same week
+                    continue
+                log.error("%s", e)
+                lines.append(f"{side} {t} was REJECTED")
+                continue
+            if side == "buy" and t not in mine["bought"]:
+                mine["bought"].append(t)
+        return lines
+
+
 # ================================================================ backtest
 def backtest(start: date) -> dict:
     comp = companies()
@@ -676,6 +742,19 @@ def versus(eq: pd.DataFrame) -> str:
     return txt + (f" Sharpe {p['sharpe']} vs {s['sharpe']}." if "sharpe" in p and "sharpe" in s else "")
 
 
+def alpaca_lines(broker: Broker, state: dict, placed: list[str]) -> list[str]:
+    if not broker or "alpaca" not in state:
+        return placed
+    a, spy = state["alpaca"], equity_frame()["sp500"].loc[date.fromisoformat(state["alpaca"]["start"]):]
+    try:
+        now = broker.equity()
+    except (RuntimeError, requests.RequestException):
+        return placed
+    out = [f"${now:,.0f}, {now / a['start_equity'] - 1:+.1%} since {a['start']}"
+           + (f" (S&P 500 {spy.iloc[-1] / spy.iloc[0] - 1:+.1%})" if len(spy) > 1 else "")]
+    return out + ([f"Orders for the next open: {', '.join(placed)}"] if placed else [])
+
+
 def backtest_line() -> str:
     try:
         with open(BACKTEST_JSON, encoding="utf-8") as f:
@@ -703,7 +782,7 @@ def post(title: str, sections: list[tuple[str, list[str]]], dry_run: bool) -> bo
         return False
     r = requests.post(hook, timeout=20, json={"allowed_mentions": {"parse": []}, "embeds": [{
         "title": title, "description": body, "color": 0x2B6CB0,
-        "footer": {"text": "Long-term ideas | simulated portfolio, no orders placed | not financial advice"}}]})
+        "footer": {"text": "Long-term ideas | fake money only | not financial advice"}}]})
     if r.status_code >= 300:
         log.error("Discord HTTP %s: %s", r.status_code, r.text[:300])
     return r.status_code < 300
@@ -801,6 +880,13 @@ def weekly(dry_run: bool) -> None:
     if len(scored) < 500:
         raise SystemExit(f"only {len(scored)} stocks could be scored; data problem, nothing posted")
     pf.pending = decide(day, scored, pf, scorer)
+    broker, placed = Broker(), []
+    if broker:
+        try:
+            placed = broker.sync(day, pf, scored["close"], state, dry_run)
+        except (RuntimeError, requests.RequestException) as e:
+            log.error("Alpaca: %s", e)
+            placed = ["Alpaca could not be reached or refused, so nothing was ordered. See the run log."]
     cl = clusters(today)
     insiders = {c["ticker"]: c for c in cl}
 
@@ -824,6 +910,7 @@ def weekly(dry_run: bool) -> None:
         ("Insider buying", [cluster_line(c) for c in tradable(cl, today)[:3]]),
         ("Tracking portfolio vs S&P 500", [versus(equity_frame()) if len(equity_frame()) > 1
                                            else "Starts with these picks: $10,000 simulated."]),
+        ("Alpaca paper account", alpaca_lines(broker, state, placed)),
         ("How much to trust this", [backtest_line()]),
     ], dry_run)
     if not ok:
