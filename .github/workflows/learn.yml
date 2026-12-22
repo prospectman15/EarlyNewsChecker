@@ -11,7 +11,7 @@ on:
         description: "train = outcomes + train; backfill = historical Reddit backfill, then outcomes + train"
         type: choice
         options: [train, backfill]
-        default: backfill
+        default: train
       start:
         description: "Backfill start date YYYY-MM-DD (blank = use days)"
         required: false
