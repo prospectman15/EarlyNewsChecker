@@ -315,6 +315,8 @@ def news_is_about(ticker: str, text: str, names: dict[str, list[str]]) -> bool:
     if re.search(r"(\$|\(|\b(?:nyse|nasdaq|amex|nyse american|otc|cboe)\s*:\s*)" + re.escape(ticker) + r"\b",
                  text or "", re.I):
         return True
+    if len(ticker) >= 3 and re.search(r"(?<![A-Za-z])" + re.escape(ticker) + r"(?![A-Za-z])", text or ""):
+        return True  # written as a word in capitals: "IBM Enters...", "UBS Recovery Plan"
     t = _norm_text(text)
     # whole words; long names may also start a longer word (UnitedHealth -> UnitedHealthcare)
     return any(f" {k} " in t or (len(k) >= 6 and f" {k}" in t) for k in keys)
