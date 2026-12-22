@@ -246,26 +246,30 @@ industries systems solutions services health healthcare medical communications e
 investment investors north south west east pacific atlantic us usa china world one digital data""".split())
 _NAME_ALIASES = {"GOOGL": ["google"], "GOOG": ["google"], "META": ["facebook", "instagram"], "BRK.B": ["berkshire"],
                  "XOM": ["exxon"], "JPM": ["jpmorgan", "jp morgan"], "LLY": ["lilly"], "UNH": ["unitedhealth"],
-                 "TSM": ["tsmc"], "WMT": ["walmart"], "HD": ["home depot"], "KO": ["coca cola", "coke"]}
+                 "TSM": ["tsmc"], "WMT": ["walmart"], "HD": ["home depot"], "KO": ["coca cola", "coke"],
+                 "SMCI": ["supermicro"], "SPCX": ["spacex"]}
+_SECURITY_TAIL = re.compile(r"\s+(-\s+.*|american depositary.*|ordinary shares.*|common stock.*|common shares.*|"
+                            r"class [a-c]\b.*|units?\b.*|warrants?\b.*|depositary.*|shares of beneficial.*|sponsored ads.*)$", re.I)
 
 
 def _norm_text(s: str) -> str:
     import unicodedata
 
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
-    s = re.sub(r"[^a-z0-9]+", " ", s.replace("'", "").replace("&", " and "))
+    s = re.sub(r"'s\b", "", s).replace("'", "").replace("&", " and ")
+    s = re.sub(r"[^a-z0-9]+", " ", s)
     return " " + re.sub(r"\s+", " ", s).strip() + " "
 
 
 def _name_keys(title: str) -> list[str]:
     """Words that must appear for news to be about this company, e.g. 'apple',
     'or royalties' (two words when the first is short or generic)."""
-    w = [x for x in _norm_text(re.sub(r"\s+-\s+.*$", "", title)).split()
+    w = [x for x in _norm_text(_SECURITY_TAIL.sub("", title)).split()
          if x not in ("inc", "corp", "corporation", "co", "ltd", "plc", "the", "class", "a", "b", "common", "stock")]
     if not w:
         return []
     keys = [" ".join(w[:2]), " ".join(w[:3])] if len(w) > 1 else []
-    if len(w[0]) >= 4 and w[0] not in _NAME_GENERIC:
+    if (len(w[0]) >= 4 or len(w) == 1) and w[0] not in _NAME_GENERIC and len(w[0]) >= 3:
         keys.insert(0, w[0])
     return [k for k in dict.fromkeys(keys) if k]
 
@@ -312,7 +316,8 @@ def news_is_about(ticker: str, text: str, names: dict[str, list[str]]) -> bool:
                  text or "", re.I):
         return True
     t = _norm_text(text)
-    return any(f" {k} " in t for k in keys)
+    # whole words; long names may also start a longer word (UnitedHealth -> UnitedHealthcare)
+    return any(f" {k} " in t or (len(k) >= 6 and f" {k}" in t) for k in keys)
 
 
 def refresh_valid_tickers(max_age_days: float = 7) -> set[str]:
