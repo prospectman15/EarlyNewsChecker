@@ -12,7 +12,8 @@ the two could buy and short the same stock against each other.
                      Alpaca daily prices. Same code live and in the backtest, using
                      only filings already public on the date being scored.
   Insider buying     every Form 4 from SEC's daily index; a cluster is 3+ insiders
-                     buying on the open market within 30 days.
+                     buying on the open market within 30 days. Information only:
+                     tested on 2016-2026 filings, it did not work as a buy signal.
   Weekly summary     buy / trim / sell ideas with reasons, and results vs SPY.
 
 The checklist idea follows growth screens such as xang1234/stock-screener, the
@@ -865,7 +866,7 @@ def daily(dry_run: bool) -> None:
     new = [c for c in clusters(today) if c["ticker"] not in told]
     if new and not first_scan:           # the first scan's backlog waits for the weekly summary
         new = new[:3]
-        if not post("Insider buying", [("Several insiders bought their own stock", [cluster_line(c) for c in new])], dry_run):
+        if not post("Insider buying", [("Information only, not a buy signal", [cluster_line(c) for c in new])], dry_run):
             raise SystemExit("Discord post failed")
     told.update({c["ticker"]: today.isoformat() for c in new})
     state["cluster_alerts"] = told
@@ -902,7 +903,7 @@ def weekly(dry_run: bool) -> None:
         return f"**{t}** ({comp.at[scorer.cik[t], 'name'].title()})"
 
     buys = [f"{name(o['ticker'])} {scored.at[o['ticker'], 'score']}/12, near ${scored.at[o['ticker'], 'close']:.2f}: "
-            f"{reasons(scored.loc[o['ticker']])}" + (". Insiders are buying too" if o["ticker"] in insiders else "")
+            f"{reasons(scored.loc[o['ticker']])}"
             for o in pf.pending if o["side"] == "buy"]
     cuts = [f"{o['side'].title()} **{o['ticker']}**" + (f" by {o['fraction']:.0%}" if o["side"] == "trim" else "")
             + f": {o['why']}" for o in pf.pending if o["side"] != "buy"]
@@ -915,7 +916,7 @@ def weekly(dry_run: bool) -> None:
         ("Trim or sell", cuts or ["Nothing to change."]),
         ("Holding", [", ".join(held)] if held else []),
         ("Next on the watchlist", [", ".join(f"{t} {scored.at[t, 'score']}/12" for t in top[:8])] if top else []),
-        ("Insider buying", [cluster_line(c) for c in cl[:3]]),
+        ("Insider buying (information only, not a buy signal)", [cluster_line(c) for c in cl[:3]]),
         ("Tracking portfolio vs S&P 500", [versus(equity_frame()) if len(equity_frame()) > 1
                                            else "Starts with these picks: $10,000 simulated."]),
         ("Alpaca paper account", alpaca_lines(broker, state, placed)),
