@@ -1,0 +1,2 @@
+signal_id,ticker,side,qty,opened_utc,planned_entry,entry_fill,stop,closed_utc,exit_fill,exit_reason,r,pnl_usd
+MP-1797952194,MP,-1,251,2026-12-22T16:16:35Z,39.8166,39.6,40.1606,2026-12-22T16:25:17.371894838Z,40.180996,stop,-1.036,-145.83
