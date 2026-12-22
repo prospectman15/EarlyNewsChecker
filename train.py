@@ -260,7 +260,10 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
            "trading_days": int(len({t["entry_utc"][:10] for t in trades})),
            "slippage_pct_each_way": SLIPPAGE_PCT,
            "avg_r_by_slippage": sens(trades),
-           "first_per_day_with_loss_limit": summ(loss_limited(trades, ENTRIES_PER_DAY, DAILY_LOSS_LIMIT_R)),
+           # a $1,000 account can't short: what the long side alone did, first 5 setups a day
+           "first_per_day_long_only": summ(loss_limited([t for t in trades if t["side"] > 0], ENTRIES_PER_DAY, 1e9)),
+           "avg_usd_per_trade_at_150_position": round(float(np.mean(
+               [t["r"] * 150 * abs(t["entry"] - t["stop"]) / t["entry"] for t in trades if t["r"] is not None] or [0])), 3),
            "first_per_day": summ([t for t in sorted(trades, key=lambda t: t["entry_utc"])
                                   if sum(1 for u in trades if u["entry_utc"][:10] == t["entry_utc"][:10]
                                          and u["entry_utc"] < t["entry_utc"]) < ENTRIES_PER_DAY]),
@@ -306,7 +309,8 @@ def live_stats() -> dict:
             out.update(paper_trades=int(len(j)), win_rate=round(float((j["r"] > 0).mean()), 3),
                        avg_r=round(float(j["r"].mean()), 3), total_r=round(float(j["r"].sum()), 2),
                        pnl_usd=round(float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2),
-                       days=int(j["opened_utc"].str[:10].nunique()))
+                       days=int(j["opened_utc"].str[:10].nunique()),
+                       practice_account_usd=round(1000 + float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2))
             g = j.groupby(j["first_source"].replace("", "unknown"))
             out["by_first_source"] = {k: {"n": int(len(v)), "avg_r": round(float(v["r"].mean()), 3),
                                           "median_lead_min": float(pd.to_numeric(v["lead_min"], errors="coerce").median())
