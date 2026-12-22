@@ -238,6 +238,90 @@ def _parse_nasdaq(text: str, col: str) -> list[str]:
     return df[col].dropna().str.strip().str.upper().tolist()
 
 
+TICKER_NAMES_JSON = os.path.join(DATA_DIR, "ticker_names.json")
+_NAME_GENERIC = set("""the first american america national international global united general new great bank
+capital financial group holdings trust royalty royalties energy resources technologies technology therapeutics
+pharmaceuticals pharma bio biosciences inc corp company fund income acquisition partners realty properties
+industries systems solutions services health healthcare medical communications entertainment brands enterprises
+investment investors north south west east pacific atlantic us usa china world one digital data""".split())
+_NAME_ALIASES = {"GOOGL": ["google"], "GOOG": ["google"], "META": ["facebook", "instagram"], "BRK.B": ["berkshire"],
+                 "XOM": ["exxon"], "JPM": ["jpmorgan", "jp morgan"], "LLY": ["lilly"], "UNH": ["unitedhealth"],
+                 "TSM": ["tsmc"], "WMT": ["walmart"], "HD": ["home depot"], "KO": ["coca cola", "coke"],
+                 "SMCI": ["supermicro"], "SPCX": ["spacex"]}
+_SECURITY_TAIL = re.compile(r"\s+(-\s+.*|american depositary.*|ordinary shares.*|common stock.*|common shares.*|"
+                            r"class [a-c]\b.*|units?\b.*|warrants?\b.*|depositary.*|shares of beneficial.*|sponsored ads.*)$", re.I)
+
+
+def _norm_text(s: str) -> str:
+    import unicodedata
+
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"'s\b", "", s).replace("'", "").replace("&", " and ")
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return " " + re.sub(r"\s+", " ", s).strip() + " "
+
+
+def _name_keys(title: str) -> list[str]:
+    """Words that must appear for news to be about this company, e.g. 'apple',
+    'or royalties' (two words when the first is short or generic)."""
+    w = [x for x in _norm_text(_SECURITY_TAIL.sub("", title)).split()
+         if x not in ("inc", "corp", "corporation", "co", "ltd", "plc", "the", "class", "a", "b", "common", "stock")]
+    if not w:
+        return []
+    keys = [" ".join(w[:2]), " ".join(w[:3])] if len(w) > 1 else []
+    if (len(w[0]) >= 4 or len(w) == 1) and w[0] not in _NAME_GENERIC and len(w[0]) >= 3:
+        keys.insert(0, w[0])
+    return [k for k in dict.fromkeys(keys) if k]
+
+
+def ticker_names(max_age_days: float = 7) -> dict[str, list[str]]:
+    """ticker -> name keys, from SEC's list (NASDAQ lists as fallback). Cached."""
+    if os.path.exists(TICKER_NAMES_JSON) and time.time() - os.path.getmtime(TICKER_NAMES_JSON) < max_age_days * 86400:
+        with open(TICKER_NAMES_JSON, encoding="utf-8") as f:
+            return json.load(f)
+    titles: dict[str, list[str]] = {}
+    try:
+        data = http_get(SEC_TICKERS, headers={"User-Agent": "EarlyNewsChecker research admin@example.invalid"}).json()
+        for v in data.values():
+            titles.setdefault(v["ticker"].upper().replace("-", "."), []).append(v["title"])
+    except Exception as e:
+        log.warning("SEC names: %s", e)
+    try:
+        for url, col in ((NASDAQ_LISTED, "Symbol"), (OTHER_LISTED, "ACT Symbol")):
+            df = pd.read_csv(io.StringIO(http_get(url).text), sep="|", dtype=str).dropna(subset=[col])
+            for t, n in zip(df[col], df["Security Name"]):
+                titles.setdefault(t.upper(), []).append(str(n))
+    except Exception as e:
+        log.warning("NASDAQ names: %s", e)
+    out = {t: list(dict.fromkeys(k for n in ns for k in _name_keys(n))) + _NAME_ALIASES.get(t, [])
+           for t, ns in titles.items()}
+    if out:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(TICKER_NAMES_JSON, "w", encoding="utf-8") as f:
+            json.dump(out, f)
+    elif os.path.exists(TICKER_NAMES_JSON):
+        with open(TICKER_NAMES_JSON, encoding="utf-8") as f:
+            return json.load(f)
+    return out
+
+
+def news_is_about(ticker: str, text: str, names: dict[str, list[str]]) -> bool:
+    """News feeds sometimes tag the wrong symbol (L'Oreal news on OR, Power Probe
+    PLC on PWR). Keep a symbol only if the text names the company or the ticker
+    ($T, (T), NYSE: T). Tickers we have no name for are kept."""
+    keys = names.get(ticker)
+    if not keys:
+        return True
+    if re.search(r"(\$|\(|\b(?:nyse|nasdaq|amex|nyse american|otc|cboe)\s*:\s*)" + re.escape(ticker) + r"\b",
+                 text or "", re.I):
+        return True
+    if len(ticker) >= 3 and re.search(r"(?<![A-Za-z])" + re.escape(ticker) + r"(?![A-Za-z])", text or ""):
+        return True  # written as a word in capitals: "IBM Enters...", "UBS Recovery Plan"
+    t = _norm_text(text)
+    # whole words; long names may also start a longer word (UnitedHealth -> UnitedHealthcare)
+    return any(f" {k} " in t or (len(k) >= 6 and f" {k}" in t) for k in keys)
+
+
 def refresh_valid_tickers(max_age_days: float = 7) -> set[str]:
     """Listed US common stocks, cached in dataset/valid_tickers.csv."""
     if os.path.exists(TICKERS_CSV):
