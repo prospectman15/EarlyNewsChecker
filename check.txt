@@ -1,0 +1,19 @@
+2026-12-22 15:46:38,251 INFO PAPER BUY F 1 sh ($13) @ market, stop 12.26
+2026-12-22 15:46:46,436 INFO [dry-run] PAPER EXIT F: test round trip, $-0.01 (-0.04R). Paper balance: $99,999.99 of $100,000. Fake money, not financial advice.
+2026-12-22 15:46:46,436 INFO PAPER EXIT F test round trip $-0.01 r=-0.04
+2026-12-22 15:46:47,554 INFO PAPER SHORT T 1 sh ($24) @ market, stop 24.31
+2026-12-22 15:46:55,258 INFO [dry-run] PAPER EXIT T: test round trip, $-0.01 (-0.02R). Paper balance: $99,999.98 of $100,000. Fake money, not financial advice.
+2026-12-22 15:46:55,258 INFO PAPER EXIT T test round trip $-0.01 r=-0.02
+F open: bought 1 shares (about $13), stop 12.26, about $0 at risk
+F filled 12.51 qty 1 stop_id 611e5561-2a5c-42e3-bc3c-78c20328859b
+F stop order: sell stop 12.26 new
+F closed: True stop now: canceled
+T open: shorted 1 shares (about $24), stop 24.31, about $0 at risk
+T filled 23.83 qty 1 stop_id 62979d8a-24d7-4352-87b9-4105d15807fd
+T stop order: buy stop 24.31 new
+T closed: True stop now: canceled
+open positions F/T: []
+signal_id,ticker,side,qty,opened_utc,planned_entry,entry_fill,stop,closed_utc,exit_fill,exit_reason,r,pnl_usd
+TEST-F,F,1,1.0,2026-12-22T15:46:37Z,12.51,12.51,12.26,2026-12-22T15:46:43.761797206Z,12.5,test round trip,-0.04,-0.01
+TEST-T,T,-1,1.0,2026-12-22T15:46:46Z,23.835,23.83,24.31,2026-12-22T15:46:52.757328279Z,23.84,test round trip,-0.021,-0.01
+
