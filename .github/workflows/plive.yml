@@ -10,21 +10,31 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { ref: next }
+        with: { ref: fix-news }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Train on real data + recap preview (no Discord)
-        env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      - name: Re-check the replay trades and news history with the name filter
         run: |
-          set +e
-          ( time python backfill.py --outcomes-only ) > check.txt 2>&1
-          ( time python train.py ) >> check.txt 2>&1
-          python -c "import json;m=json.load(open('model/metrics.json'));print(json.dumps({k:m.get(k) for k in ['status','trusted','source_stats','source_weights','live']},indent=1))" >> check.txt 2>&1
-          python -c "import scanner as S;e=S.recap(True);print(e['description'] if e else 'no recap')" >> check.txt 2>&1
-          exit 0
+          python - <<'PY' > check.txt 2>&1
+          import pandas as pd, engine as E
+          names = E.ticker_names()
+          print("tickers with names:", len(names))
+          sig = pd.read_csv("dataset/signals.csv", dtype=str, keep_default_na=False)
+          news = sig[sig.signal_id.str.startswith("NEWS-")].copy()
+          news["ok"] = [E.news_is_about(t, x, names) for t, x in zip(news.ticker, news.titles.str.replace(" || ", " "))]
+          print(f"news events: {len(news)}, kept {news.ok.mean():.1%}, dropped {(~news.ok).sum()}")
+          print("sample dropped:"); [print("  ", r.ticker, "|", r.titles[:110]) for r in news[~news.ok].sample(25, random_state=1).itertuples()]
+          print("sample kept:"); [print("  ", r.ticker, "|", r.titles[:110]) for r in news[news.ok].sample(10, random_state=1).itertuples()]
+          tr = pd.read_csv("dataset/entry_backtest_trades.csv").dropna(subset=["r"]).merge(news[["signal_id", "ok", "titles"]], on="signal_id", how="left")
+          tr["ok"] = tr.ok.fillna(True).astype(bool)
+          print(f"\nreplay trades: {len(tr)}, dropped {(~tr.ok).sum()}")
+          for r in tr[~tr.ok].itertuples(): print(f"   {r.ticker:6} r={r.r:+.2f} | {r.titles[:100]}")
+          def summ(x): return f"n={len(x)} win={(x.r>0).mean():.1%} avgR={x.r.mean():+.3f} totR={x.r.sum():+.1f}"
+          print("before:", summ(tr)); print("after: ", summ(tr[tr.ok]))
+          k = tr[tr.ok].sort_values("entry_utc"); k = k.groupby(k.entry_utc.str[:10]).head(5); print("after, first 5/day:", summ(k))
+          PY
+          cat check.txt
       - name: Save
         if: always()
         run: |
