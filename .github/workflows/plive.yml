@@ -29,7 +29,7 @@ jobs:
           tr = pd.read_csv("dataset/entry_backtest_trades.csv").dropna(subset=["r"]).merge(news[["signal_id", "ok", "titles"]], on="signal_id", how="left")
           tr["ok"] = tr.ok.fillna(True).astype(bool)
           print(f"\nreplay trades: {len(tr)}, dropped {(~tr.ok).sum()}")
-          for r in tr[~tr.ok].itertuples(): print(f"   {r.ticker:6} r={r.r:+.2f} | {r.titles[:100]}")
+          for r in tr[~tr.ok].itertuples(): print(f"   {r.ticker:6} r={r.r:+.2f} {names.get(r.ticker)} | {r.titles[:90]}")
           def summ(x): return f"n={len(x)} win={(x.r>0).mean():.1%} avgR={x.r.mean():+.3f} totR={x.r.sum():+.1f}"
           print("before:", summ(tr)); print("after: ", summ(tr[tr.ok]))
           k = tr[tr.ok].sort_values("entry_utc"); k = k.groupby(k.entry_utc.str[:10]).head(5); print("after, first 5/day:", summ(k))
