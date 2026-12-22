@@ -1,5 +1,10 @@
 # EarlyNewsChecker
 
+> **Disclaimer:** This project is for education and research only. It is **not financial advice**
+> and not a recommendation to buy or sell any security. Its alerts can be wrong, backtests don't
+> guarantee future results, and trading can lose money. If you use this code or its alerts, you do
+> so at your own risk. The code is provided "as is", without warranty (see [LICENSE](LICENSE)).
+
 Tells you **what to trade and when**, and paper-trades every call on Alpaca (fake money)
 so the track record is measured on real fills.
 
@@ -38,3 +43,6 @@ Research and paper trading only. Not financial advice.
 `PAPER_MAX_POSITION_PCT` (10), `SEND_WATCH` (0 = no WATCH messages), `WATCH_MINUTES` (60).
 
 Secrets: `DISCORD_WEBHOOK_URL`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` (paper account).
+
+## License
+MIT, see [LICENSE](LICENSE). Entry timing adapted from [AskElira/newswave](https://github.com/AskElira/newswave) (MIT); its copyright notice is kept in LICENSE.
