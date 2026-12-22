@@ -1,0 +1,23 @@
+dataset files ['.gitattributes', 'README.md', 'VideoConviction.csv']
+VideoConviction.csv (760, 38) ['id', 'derived_inner_id', 'video_id', 'start', 'end', 'action', 'action_source', 'conviction_score', 'ticker_name', 'action_date', 'price', 'quantity', 'video_title', 'annotation_id', 'is_rec_present', 'original_inner_id', 'original_video_title', 'publishedAt', 'channelId', 'channelTitle', 'videoDescription', 'tags', 'defaultAudioLanguage', 'duration', 'isCaptionAvailable', 'viewCount', 'likeCount', 'favoriteCount', 'commentCount', 'comments', 'channelDescription', 'channelViewCount', 'channelSubscriberCount', 'videoCount', 'channelCategory', 'transcript', 'youtube_video_url', 'segment_transcript']
+rows 760 actions {'Buy': 479, 'Unclear': 159, nan: 73, "Don't buy": 30, 'Hold': 11, 'Sell': 7, 'Short sell': 1} videos 288 channels 22
+STOPPED wallstreetbets DD 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+wallstreetbets DD posts 0 pitches kept 0
+STOPPED stocks Company Analysis 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+stocks Company Analysis posts 0 pitches kept 0
+STOPPED ValueInvesting Stock Analysis 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+ValueInvesting Stock Analysis posts 0 pitches kept 0
+STOPPED smallstreetbets Epic DD Analysis 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+smallstreetbets Epic DD Analysis posts 0 pitches kept 0
+STOPPED pennystocks DD 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+pennystocks DD posts 0 pitches kept 0
+STOPPED StockMarket Fundamentals/DD 2019-01-01 00:00:00+00:00 GET https://arctic-shift.photon-reddit.com/api/posts/search failed: HTTP 500: {"data": null, "error": "Technical difficulties"}
+StockMarket Fundamentals/DD posts 0 pitches kept 0
+source   posted
+youtube  2018       32
+         2019       67
+         2020      106
+         2021       81
+         2022       50
+         2023       74
+         2024       68
