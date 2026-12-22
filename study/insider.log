@@ -1,54 +1,130 @@
-2016 1 form 4 buys by officers/directors: 4263
-2016 2 form 4 buys by officers/directors: 3471
-2016 3 form 4 buys by officers/directors: 2865
-2016 4 form 4 buys by officers/directors: 3111
-2017 1 form 4 buys by officers/directors: 2648
-2017 2 form 4 buys by officers/directors: 3237
-2017 3 form 4 buys by officers/directors: 3106
-2017 4 form 4 buys by officers/directors: 2993
-2018 1 form 4 buys by officers/directors: 2907
-2018 2 form 4 buys by officers/directors: 2993
-2018 3 form 4 buys by officers/directors: 2841
-2018 4 form 4 buys by officers/directors: 4603
-2019 1 form 4 buys by officers/directors: 2763
-2019 2 form 4 buys by officers/directors: 3526
-2019 3 form 4 buys by officers/directors: 3595
-2019 4 form 4 buys by officers/directors: 2785
-2020 1 form 4 buys by officers/directors: 6086
-2020 2 form 4 buys by officers/directors: 3563
-2020 3 form 4 buys by officers/directors: 3217
-2020 4 form 4 buys by officers/directors: 2680
-2021 1 form 4 buys by officers/directors: 2428
-2021 2 form 4 buys by officers/directors: 2653
-2021 3 form 4 buys by officers/directors: 3204
-2021 4 form 4 buys by officers/directors: 3602
-2022 1 form 4 buys by officers/directors: 3229
-2022 2 form 4 buys by officers/directors: 4127
-2022 3 form 4 buys by officers/directors: 3118
-2022 4 form 4 buys by officers/directors: 3285
-2023 1 form 4 buys by officers/directors: 2855
-2023 2 form 4 buys by officers/directors: 3879
-2023 3 form 4 buys by officers/directors: 2740
-2023 4 form 4 buys by officers/directors: 2831
-2024 1 form 4 buys by officers/directors: 2226
-2024 2 form 4 buys by officers/directors: 2661
-2024 3 form 4 buys by officers/directors: 2259
-2024 4 form 4 buys by officers/directors: 2306
-2025 1 form 4 buys by officers/directors: 2330
-2025 2 form 4 buys by officers/directors: 2606
-2025 3 form 4 buys by officers/directors: 2260
-2025 4 form 4 buys by officers/directors: 2551
-2026 1 form 4 buys by officers/directors: 2275
-2026 2 form 4 buys by officers/directors: 2657
-2026 3 form 4 buys by officers/directors: 2375
 insider events 99547
 2016Q1 3200 events, priced 2930
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2016Q2 2478 events, priced 2178
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2016Q3 1958 events, priced 1696
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2016Q4 2173 events, priced 1936
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2017Q1 1796 events, priced 1583
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2017Q2 2291 events, priced 2048
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2017Q3 2238 events, priced 2004
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2017Q4 2175 events, priced 1928
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2018Q1 2113 events, priced 1859
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
 2018Q2 2165 events, priced 1923
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2018Q3 2012 events, priced 1793
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2018Q4 3640 events, priced 3393
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2019Q1 1829 events, priced 1653
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2019Q2 2724 events, priced 2552
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2019Q3 2763 events, priced 2552
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2019Q4 2010 events, priced 1798
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2020Q1 5125 events, priced 4915
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2020Q2 2712 events, priced 2532
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2020Q3 2373 events, priced 2157
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2020Q4 1918 events, priced 1686
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2021Q1 1659 events, priced 1454
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2021Q2 1992 events, priced 1775
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2021Q3 2480 events, priced 2245
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2021Q4 2864 events, priced 2619
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2022Q1 2497 events, priced 2286
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2022Q2 3281 events, priced 3043
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2022Q3 2394 events, priced 2199
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2022Q4 2530 events, priced 2353
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2023Q1 2183 events, priced 1972
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2023Q2 2975 events, priced 2710
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2023Q3 2045 events, priced 1856
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2023Q4 2116 events, priced 1931
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2024Q1 1643 events, priced 1460
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2024Q2 2030 events, priced 1826
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2024Q3 1717 events, priced 1531
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2024Q4 1756 events, priced 1522
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2025Q1 1850 events, priced 1643
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2025Q2 2061 events, priced 1904
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2025Q3 1786 events, priced 1597
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2025Q4 2090 events, priced 1880
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2026Q1 1831 events, priced 1662
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2026Q2 2204 events, priced 2052
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
+2026Q3 1870 events, priced 1692
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py:189: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  pd.concat(done).round(5).to_csv(save, index=False)
