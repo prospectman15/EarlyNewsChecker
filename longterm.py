@@ -75,6 +75,7 @@ CLUSTER_DAYS = 30
 CLUSTER_INSIDERS = 3
 CLUSTER_MIN_EACH = 10_000
 CLUSTER_MIN_TOTAL = 250_000
+CLUSTER_MIN_DOLLAR_VOLUME = 2e6
 
 
 # ================================================================ SEC financials
@@ -693,13 +694,26 @@ def scan_insiders(state: dict, today: date) -> int:
 
 
 def clusters(today: date) -> list[dict]:
+    """Stocks with a cluster of insider buying, biggest first, leaving out those too thin to trade."""
     df = E.read_csv(INSIDER_CSV, INSIDER_FIELDS)
     if df.empty:
         return []
     df["usd"], df["price"] = df["usd"].astype(float), df["price"].astype(float)
     df = df[(df["traded"] >= (today - timedelta(days=CLUSTER_DAYS)).isoformat()) & (df["traded"] <= today.isoformat())]
+    # Several people from one fund can each report the same purchase.
+    df = df.drop_duplicates(["ticker", "traded", "usd"])
+    groups = {t: g for t, g in df.groupby("ticker") if g["owner_cik"].nunique() >= CLUSTER_INSIDERS}
+    if not groups:
+        return []
+    b = daily_bars(list(groups), today - timedelta(days=45), today)
+    closes, dollars = b["close"].ffill().iloc[-1], (b["close"] * b["volume"]).mean()
     out = []
-    for t, g in df.groupby("ticker"):
+    for t, g in groups.items():
+        close = closes.get(t, 0)
+        if not (close >= MIN_PRICE and dollars.get(t, 0) >= CLUSTER_MIN_DOLLAR_VOLUME):
+            continue
+        # Some filers enter a total, or a foreign currency, as the share price.
+        g = g[g["price"].between(close / 2, close * 2)]
         by = g.groupby("owner_cik")["usd"].sum()
         by = by[by >= CLUSTER_MIN_EACH]
         g = g[g["owner_cik"].isin(by.index)]
@@ -709,8 +723,9 @@ def clusters(today: date) -> list[dict]:
         if g["price"].round(2).nunique() == 1:
             continue
         top = g.sort_values("usd", ascending=False).drop_duplicates("owner_cik")
+        roles = top["role"].str.replace(r"(?i)^see remarks?.*", "Officer", regex=True).str[:30]
         out.append({"ticker": t, "company": g["company"].iloc[-1], "insiders": len(by), "usd": by.sum(),
-                    "last": g["traded"].max(), "roles": list(dict.fromkeys(top["role"].str[:30]))[:3]})
+                    "last": g["traded"].max(), "roles": list(dict.fromkeys(roles))[:3]})
     return sorted(out, key=lambda c: -c["usd"])
 
 
@@ -847,21 +862,12 @@ def daily(dry_run: bool) -> None:
             if (today - date.fromisoformat(d)).days < CLUSTER_DAYS}
     new = [c for c in clusters(today) if c["ticker"] not in told]
     if new and not first_scan:           # the first scan's backlog waits for the weekly summary
-        new = tradable(new, today)[:3]
-        if new and not post("Insider buying", [("Several insiders bought their own stock", [cluster_line(c) for c in new])], dry_run):
+        new = new[:3]
+        if not post("Insider buying", [("Several insiders bought their own stock", [cluster_line(c) for c in new])], dry_run):
             raise SystemExit("Discord post failed")
     told.update({c["ticker"]: today.isoformat() for c in new})
     state["cluster_alerts"] = told
     save(state)
-
-
-def tradable(cl: list[dict], today: date) -> list[dict]:
-    """Leave out stocks too thin to trade: under $5 or under $2M a day."""
-    if not cl:
-        return []
-    b = daily_bars([c["ticker"] for c in cl], today - timedelta(days=45), today)
-    price, dollars = b["close"].ffill().iloc[-1], (b["close"] * b["volume"]).mean()
-    return [c for c in cl if price.get(c["ticker"], 0) >= MIN_PRICE and dollars.get(c["ticker"], 0) >= 2e6]
 
 
 def weekly(dry_run: bool) -> None:
@@ -907,7 +913,7 @@ def weekly(dry_run: bool) -> None:
         ("Trim or sell", cuts or ["Nothing to change."]),
         ("Holding", [", ".join(held)] if held else []),
         ("Next on the watchlist", [", ".join(f"{t} {scored.at[t, 'score']}/12" for t in top[:8])] if top else []),
-        ("Insider buying", [cluster_line(c) for c in tradable(cl, today)[:3]]),
+        ("Insider buying", [cluster_line(c) for c in cl[:3]]),
         ("Tracking portfolio vs S&P 500", [versus(equity_frame()) if len(equity_frame()) > 1
                                            else "Starts with these picks: $10,000 simulated."]),
         ("Alpaca paper account", alpaca_lines(broker, state, placed)),
