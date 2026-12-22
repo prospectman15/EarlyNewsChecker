@@ -70,7 +70,26 @@ def parse_ptr(txt):
     return out
 
 
-def house():
+def parse_options(txt):
+    """Option purchases with their description line."""
+    lines, out = txt.replace("\x00", "").splitlines(), []
+    for i, ln in enumerate(lines):
+        m = ROW.match(ln)
+        if not m or m.group(2) != "P":
+            continue
+        block = []
+        for nxt in lines[i + 1:i + 9]:
+            if ROW.match(nxt):
+                break
+            block.append(nxt.strip())
+        text = m.group(1) + " " + " ".join(block)
+        t = re.search(r"\(([A-Z]{1,5}(?:[.\-/][A-Z])?)\)\s*\[(\w\w)\]", text)
+        if t and (t.group(2) == "OP" or re.search(r"call option|put option", text, re.I)):
+            out.append((t.group(1).replace("-", ".").replace("/", "."), m.group(3), int(m.group(5).replace(",", "")), re.sub(r"\s+", " ", " ".join(block))[:260]))
+    return out
+
+
+def house(options=False):
     jobs = []
     for y in range(2015, TODAY.year + 1):
         z = zipfile.ZipFile(io.BytesIO(E.http_get(f"https://disclosures-clerk.house.gov/public_disc/financial-pdfs/{y}FD.zip", headers=WEB_UA, timeout=90).content))
@@ -87,7 +106,8 @@ def house():
             txt = subprocess.run(["pdftotext", "-layout", "-", "-"], input=r.content, capture_output=True, timeout=60).stdout.decode("utf8", "replace")
         except Exception as e:
             return "failed", []
-        return ("scan" if len(txt.strip()) < 100 else "text"), [dict(id=f"H{doc}", filed=filed, traded=d, ticker=t, who=who, usd=u) for t, d, u in parse_ptr(txt)]
+        return ("scan" if len(txt.strip()) < 100 else "text"), [
+            dict(zip(("ticker", "traded", "usd", "note"), x), id=f"H{doc}", filed=filed, who=who) for x in (parse_options(txt) if options else parse_ptr(txt))]
     with ThreadPoolExecutor(5) as ex:
         res = list(ex.map(one, jobs))
     print("house pdfs:", pd.Series([r[0] for r in res]).value_counts().to_dict(), flush=True)
@@ -197,7 +217,7 @@ def main():
     elif what == "insider":
         ev = insiders()
     else:
-        h, s = house(), senate(sys.argv[2])
+        h, s = house(what == "options"), senate(sys.argv[2]) if what == "politician" else pd.DataFrame()
         print("house buys", len(h), "senate buys", len(s), flush=True)
         ev = pd.concat([h, s])
         for c in ("filed", "traded"):

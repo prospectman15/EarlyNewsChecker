@@ -19,3 +19,15 @@ Politician rules: any | >=50k | 2+ members in 30 days | quiet (<50M) and >=15k |
 Pass = net return above SPY in BOTH 2016-2021 and 2022-2026, month-clustered t >= 2 in each,
 above IWM in both, and still positive with the best 1% of trades removed.
 With this many rules and holds, a few will look good by luck, so one half alone never counts.
+
+# Addendum: follow only proven winners (Chase's idea, 2026-12-22; fixed before results)
+
+No hindsight: on each filing date a person is judged only on their earlier buys whose 120-trading-day
+result was already finished by then, measured as a copier would have earned it (open after filing,
+slippage included, against SPY). Politicians need 10+ finished buys, insiders 3+.
+- Winner: average result above SPY by 2%+ and more than half of the buys ahead of SPY.
+- Top 10 (politicians): the ten best averages among eligible members that day, if positive.
+Holds 60, 120, 250 days; same pass test as above. The mirror group (losers so far) is shown too:
+if past record matters, winners must beat losers.
+Pelosi alone is a hindsight pick, shown for information only. Option purchases are listed separately
+and treated as buying the underlying stock, because no option price history before 2024 is available.
