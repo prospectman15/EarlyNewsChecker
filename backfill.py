@@ -232,9 +232,11 @@ def backfill_news(days: int, max_symbols_per_item: int = 2) -> dict:
         items += got
         log.info("news %s: %d items", day.date(), len(got))
         day += timedelta(days=1)
+    names = E.ticker_names()
     posts = []
     for n in items:
-        syms = [s for s in (n.get("symbols") or []) if s in valid]
+        text = f"{n.get('headline') or ''} {n.get('summary') or ''}"
+        syms = [s for s in (n.get("symbols") or []) if s in valid and E.news_is_about(s, text, names)]
         if not syms or len(n.get("symbols") or []) > max_symbols_per_item:
             continue
         posts.append(E.Post(id=f"news_{n['id']}", source=f"news/{(n.get('source') or 'alpaca').lower()}",

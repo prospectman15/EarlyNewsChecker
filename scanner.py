@@ -478,6 +478,7 @@ class Scanner:
         self.dry_run = dry_run
         self.valid = valid if valid is not None else E.refresh_valid_tickers()
         self.names = names if names is not None else company_names()
+        self.tnames = E.ticker_names() if valid is None else {}  # for checking news symbols
         self.state = E.load_state()
         self.model, self.metrics = E.load_model()
         self.bars_fn = bars_fn or (BulkBars() if E.alpaca_headers() else bars_5m)
@@ -530,7 +531,8 @@ class Scanner:
                 since = max(E.to_utc(self.state.get("news_polled_utc") or E.iso(now - timedelta(hours=NEWS_CARRY_HOURS))),
                             now - timedelta(hours=NEWS_CARRY_HOURS)) - timedelta(minutes=2)
                 for n in E.alpaca_news(since, now):
-                    syms = [x for x in (n.get("symbols") or []) if x in self.valid]
+                    text = f"{n.get('headline') or ''} {n.get('summary') or ''}"
+                    syms = [x for x in (n.get("symbols") or []) if x in self.valid and E.news_is_about(x, text, self.tnames)]
                     if syms and len(n.get("symbols") or []) <= 2:
                         posts.append(E.Post(id=f"news_{n['id']}", source=f"news/{(n.get('source') or 'alpaca').lower()}",
                                             created_utc=E.to_utc(n["created_at"]), title=n.get("headline") or "",
