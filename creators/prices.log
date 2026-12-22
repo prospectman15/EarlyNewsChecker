@@ -1,0 +1,33 @@
+2018Q1 10 picks, priced 7
+2018Q2 5 picks, priced 4
+2018Q3 3 picks, priced 3
+2018Q4 14 picks, priced 14
+2019Q1 27 picks, priced 24
+2019Q2 6 picks, priced 6
+2019Q3 5 picks, priced 5
+2019Q4 29 picks, priced 29
+2020Q1 9 picks, priced 9
+2020Q2 34 picks, priced 33
+2020Q3 16 picks, priced 12
+2020Q4 47 picks, priced 46
+2021Q1 31 picks, priced 28
+2021Q2 16 picks, priced 16
+2021Q3 26 picks, priced 24
+2021Q4 8 picks, priced 8
+2022Q1 17 picks, priced 17
+2022Q2 12 picks, priced 11
+2022Q3 15 picks, priced 15
+2022Q4 6 picks, priced 6
+2023Q1 18 picks, priced 18
+2023Q2 17 picks, priced 17
+2023Q3 29 picks, priced 26
+2023Q4 10 picks, priced 10
+2024Q1 37 picks, priced 35
+2024Q2 23 picks, priced 23
+2024Q3 8 picks, priced 8
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/creators/collect.py:196: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  d.round(5).to_csv(OUT, index=False)
+5997 listed now; 19120 inactive assets; 322 departed companies matched
+/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/creators/collect.py:198: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  d.round(5).to_csv(OUT, index=False)
+company data for 268 of 454 priced
