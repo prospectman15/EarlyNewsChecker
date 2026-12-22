@@ -310,7 +310,7 @@ def live_stats() -> dict:
                        avg_r=round(float(j["r"].mean()), 3), total_r=round(float(j["r"].sum()), 2),
                        pnl_usd=round(float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2),
                        days=int(j["opened_utc"].str[:10].nunique()),
-                       practice_account_usd=round(1000 + float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2))
+                       paper_balance_usd=round(100000 + float(pd.to_numeric(j["pnl_usd"], errors="coerce").sum()), 2))
             g = j.groupby(j["first_source"].replace("", "unknown"))
             out["by_first_source"] = {k: {"n": int(len(v)), "avg_r": round(float(v["r"].mean()), 3),
                                           "median_lead_min": float(pd.to_numeric(v["lead_min"], errors="coerce").median())

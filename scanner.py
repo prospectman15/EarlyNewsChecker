@@ -70,13 +70,13 @@ MAX_WATCH_MSGS_PER_HOUR = int(E.env_float("MAX_WATCH_MSGS_PER_HOUR", 3))
 STRONG_RATIO = E.env_float("STRONG_RATIO", 5.0)   # used while the model is not trusted
 MAX_WATCHING = int(E.env_float("MAX_WATCHING", 600))   # prices come in bulk, so many watches are cheap
 MAX_ENTRIES_PER_DAY = int(E.env_float("MAX_ENTRIES_PER_DAY", 5))
-# Paper trades are sized as if the account held $1,000 (Chase's planned real budget).
-ACCOUNT_USD = E.env_float("ACCOUNT_USD", 1000)
-MIN_POSITION_USD = E.env_float("MIN_POSITION_USD", 50)     # weakest setups
-MAX_POSITION_USD = E.env_float("MAX_POSITION_USD", 250)    # strongest hype spikes
-DAILY_LOSS_LIMIT_USD = E.env_float("DAILY_LOSS_LIMIT_USD", 50)  # closed losses + open risk; no new entries past it
-# A $1,000 account can't short (Alpaca needs $2,000+ equity, and fractional shares can't be sold short).
-ALLOW_SHORT = os.getenv("ALLOW_SHORT", "0") == "1"
+# Paper sizing: Chase's $1,000 plan ($50-$250 positions, $50 daily loss limit) scaled 100x to the
+# $100,000 paper account so shorts work too (a real $1,000 account couldn't short: Alpaca needs $2,000+).
+ACCOUNT_USD = E.env_float("ACCOUNT_USD", 100000)
+MIN_POSITION_USD = E.env_float("MIN_POSITION_USD", 5000)     # weakest setups
+MAX_POSITION_USD = E.env_float("MAX_POSITION_USD", 25000)    # strongest hype spikes
+DAILY_LOSS_LIMIT_USD = E.env_float("DAILY_LOSS_LIMIT_USD", 5000)  # closed losses + open risk; no new entries past it
+ALLOW_SHORT = os.getenv("ALLOW_SHORT", "1") == "1"
 NEWS_CARRY_HOURS = 18
 # Alpaca PAPER trading (fake money). The URL is fixed to the paper endpoint on purpose.
 PAPER_API = "https://paper-api.alpaca.markets/v2"
@@ -875,35 +875,42 @@ class Paper:
     @staticmethod
     def open_risk_usd(p: dict) -> float:
         if p.get("filled_qty"):
-            return max(0.0, (float(p["entry_fill"]) - float(p["stop"])) * float(p["filled_qty"]))
+            return max(0.0, (float(p["entry_fill"]) - float(p["stop"])) * p["side"] * float(p["filled_qty"]))
         return float(p.get("notional", 0)) * float(p.get("stop_pct", 0))
 
     def open(self, t: str, side: int, s: T.Setup, signal_id: str, now: datetime, confidence: float = 0.0) -> str:
-        """Fractional market buy sized like a $1,000 account: $50 for the weakest
-        setup up to $250 for the strongest hype spike. The stop is a separate
-        order once filled (Alpaca has no stop brackets on fractional orders)."""
+        """Market order in whole shares: $5,000 for the weakest setup up to $25,000
+        for the strongest hype spike. The stop is a separate order once filled."""
         if not self.enabled or t in self.pos:
             return ""
         if side < 0 and not ALLOW_SHORT:
-            return "no paper trade: shorting needs $2,000+ in the account, so a $1,000 account can't take this one"
-        notional = round(MIN_POSITION_USD + (MAX_POSITION_USD - MIN_POSITION_USD) * max(0.0, min(confidence, 1.0)), 2)
+            return "no paper trade: shorting is switched off"
+        notional = MIN_POSITION_USD + (MAX_POSITION_USD - MIN_POSITION_USD) * max(0.0, min(confidence, 1.0))
+        qty = int(notional / s.entry_price)
+        if qty < 1:
+            return "no paper trade: one share costs more than the position size"
         stop_pct = abs(s.entry_price - s.stop) / s.entry_price
         try:
             acct = self._req("GET", "/account")
             if acct.get("trading_blocked") or acct.get("account_blocked"):
                 return "paper account blocked"
+            if side < 0:
+                a = self._req("GET", f"/assets/{t}")
+                if not (a.get("shortable") and a.get("easy_to_borrow")):
+                    return "no paper trade: not available to short on Alpaca"
             o = self._req("POST", "/orders", json={
-                "symbol": t, "notional": f"{notional:.2f}", "side": "buy", "type": "market", "time_in_force": "day",
-                "client_order_id": f"enc-{signal_id}-{int(now.timestamp())}"[:48]})
+                "symbol": t, "qty": str(qty), "side": "buy" if side > 0 else "sell", "type": "market",
+                "time_in_force": "day", "client_order_id": f"enc-{signal_id}-{int(now.timestamp())}"[:48]})
         except Exception as e:
             log.warning("paper order %s: %s", t, e)
             return "order failed"
-        self.pos[t] = {"order_id": o["id"], "signal_id": signal_id, "side": 1, "notional": notional,
+        notional = qty * s.entry_price
+        self.pos[t] = {"order_id": o["id"], "signal_id": signal_id, "side": side, "notional": round(notional, 2),
                        "stop_pct": round(stop_pct, 5), "planned_entry": round(s.entry_price, 4),
                        "stop": round(s.stop, 2), "risk": abs(s.entry_price - s.stop), "opened_utc": E.iso(now)}
-        log.info("PAPER BUY %s $%.2f @ market, stop %.2f", t, notional, s.stop)
-        return f"bought ${notional:,.0f} (sized for a ${ACCOUNT_USD:,.0f} account), stop {s.stop:.2f}, " \
-               f"about ${notional * stop_pct:,.2f} at risk"
+        log.info("PAPER %s %s %d sh ($%.0f) @ market, stop %.2f", "BUY" if side > 0 else "SHORT", t, qty, notional, s.stop)
+        return (f"{'bought' if side > 0 else 'shorted'} {qty} shares (about ${notional:,.0f}), stop {s.stop:.2f}, "
+                f"about ${notional * stop_pct:,.0f} at risk")
 
     def _close(self, t: str, p: dict, reason: str) -> None:
         if p.get("closing_id"):
@@ -914,24 +921,25 @@ class Paper:
             except Exception:
                 pass
         try:
-            o = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]), "side": "sell",
+            o = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]),
+                                                   "side": "sell" if p["side"] > 0 else "buy",
                                                    "type": "market", "time_in_force": "day"})
             p["closing_id"], p["exit_reason"] = o["id"], reason
         except Exception as e:  # the stop cancel may still be pending; next cycle retries
             log.warning("paper close %s: %s", t, e)
 
     def _record(self, t: str, p: dict, exit_fill: float, reason: str, at: str, dry_run: bool) -> None:
-        entry, qty = float(p["entry_fill"]), float(p["filled_qty"])
-        r = (exit_fill - entry) / p["risk"] if p["risk"] else 0.0
-        row = {"signal_id": p["signal_id"], "ticker": t, "side": 1, "qty": qty,
+        entry, qty, side = float(p["entry_fill"]), float(p["filled_qty"]), p["side"]
+        r = (exit_fill - entry) * side / p["risk"] if p["risk"] else 0.0
+        row = {"signal_id": p["signal_id"], "ticker": t, "side": side, "qty": qty,
                "opened_utc": p["opened_utc"], "planned_entry": p["planned_entry"], "entry_fill": entry,
                "stop": p["stop"], "closed_utc": at, "exit_fill": exit_fill, "exit_reason": reason,
-               "r": round(r, 3), "pnl_usd": round((exit_fill - entry) * qty, 2)}
+               "r": round(r, 3), "pnl_usd": round((exit_fill - entry) * side * qty, 2)}
         E.append_rows(PAPER_TRADES_CSV, PAPER_FIELDS, [row], key="signal_id")
         pap = E.read_csv(PAPER_TRADES_CSV, PAPER_FIELDS)
         bal = ACCOUNT_USD + float(pd.to_numeric(pap["pnl_usd"], errors="coerce").sum())
         send({"content": f"PAPER EXIT {t}: {reason}, ${row['pnl_usd']:+,.2f} ({row['r']:+.2f}R). "
-                         f"Practice account: ${bal:,.2f} of ${ACCOUNT_USD:,.0f}. Fake money, not financial advice."},
+                         f"Paper balance: ${bal:,.2f} of ${ACCOUNT_USD:,.0f}. Fake money, not financial advice."},
              dry_run)
         log.info("PAPER EXIT %s %s $%.2f r=%.2f", t, reason, row["pnl_usd"], r)
 
@@ -951,13 +959,14 @@ class Paper:
                         continue
                     if o["status"] != "filled":
                         continue
-                    p["entry_fill"], p["filled_qty"] = float(o["filled_avg_price"]), float(o["filled_qty"])
+                    p["entry_fill"], p["filled_qty"] = float(o["filled_avg_price"]), int(float(o["filled_qty"]))
                     p["risk"] = abs(p["entry_fill"] - p["stop"]) or p["risk"]
                 if not p.get("stop_id") and not p.get("closing_id"):
-                    if p["entry_fill"] <= p["stop"]:
-                        self._close(t, p, "filled below the stop")
+                    if (p["entry_fill"] - p["stop"]) * p["side"] <= 0:
+                        self._close(t, p, "filled past the stop")
                     else:
-                        st = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]), "side": "sell",
+                        st = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]),
+                                                                "side": "sell" if p["side"] > 0 else "buy",
                                                                 "type": "stop", "stop_price": f"{p['stop']:.2f}",
                                                                 "time_in_force": "day"})
                         p["stop_id"] = st["id"]
@@ -982,7 +991,7 @@ class Paper:
                 elif now >= E.to_utc(p["opened_utc"]) + timedelta(minutes=60) and not p.get("time_checked"):
                     p["time_checked"] = True
                     pos = self._req("GET", f"/positions/{t}")
-                    if (float(pos["current_price"]) - p["entry_fill"]) / p["risk"] < 0.5:
+                    if (float(pos["current_price"]) - p["entry_fill"]) * p["side"] / p["risk"] < 0.5:
                         self._close(t, p, "60-minute time stop")
             except Exception as e:
                 log.warning("paper manage %s: %s", t, e)
