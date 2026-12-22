@@ -32,3 +32,10 @@ Known before writing this: the dataset's authors report that these YouTube buys 
 and that high conviction did better than low.
 Limits: "solid company" is a mechanical stand-in for Chase's own research. Company data is missing more
 often for companies that later vanished, which flatters groups 5 and 6.
+
+# Result (2026-12-22): FAILED on YouTube; Reddit not tested
+Both Reddit archives were down (Arctic Shift HTTP 500, PullPush timeouts), so the Reddit half never ran.
+YouTube, group 6 held 60 sessions: 51 picks, 3.5% behind the S&P 500 on average, 37% beat it. No group and hold passed.
+Checked afterwards, not in the plan: "solid company" held 250 sessions averaged 11.5% ahead, but 1.3% ahead without
+its two best stocks and the median pick trailed. Picks that had already run up trailed calm ones at 60, 120 and
+250 sessions when each result is capped at +/-100%.
