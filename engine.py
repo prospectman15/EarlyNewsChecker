@@ -255,7 +255,8 @@ _SECURITY_TAIL = re.compile(r"\s+(-\s+.*|american depositary.*|ordinary shares.*
 def _norm_text(s: str) -> str:
     import unicodedata
 
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c))
+    s = re.sub(r"[^\x00-\x7f]", " ", s).lower()  # dashes etc. become spaces, accents are dropped
     s = re.sub(r"'s\b", "", s).replace("'", "").replace("&", " and ")
     s = re.sub(r"[^a-z0-9]+", " ", s)
     return " " + re.sub(r"\s+", " ", s).strip() + " "
