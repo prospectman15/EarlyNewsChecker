@@ -24,17 +24,30 @@ for h in HOLDS:
 # What was known about each person on each filing date: only buys whose 120-day result had finished.
 d["known"] = pd.to_datetime(d.entry_day) + pd.offsets.BDay(125)
 n, avg, beat = np.zeros(len(d)), np.full(len(d), np.nan), np.full(len(d), np.nan)
+names, ex2 = np.zeros(len(d)), np.full(len(d), np.nan)
+
+
+def without_best(t, x, k=2):
+    """Average result after dropping the k stocks that added the most."""
+    tot = pd.Series(x).groupby(np.asarray(t)).agg(["sum", "count"]).sort_values("sum", ascending=False).iloc[k:]
+    return tot["sum"].sum() / tot["count"].sum() if len(tot) else np.nan
+
+
 for _, g in d.groupby("who"):
     if len(g) <= MIN: continue
-    kd, x = g.known.values, g.x120.values
+    kd, x, tk = g.known.values, g.x120.values, g.ticker.values
     for i, f in zip(g.index, g.filed.values):
-        past = x[(kd < f) & ~np.isnan(x)]
+        m = (kd < f) & ~np.isnan(x)
+        past = x[m]
+        if what == "politician" and len(past) >= MIN:
+            names[i], ex2[i] = len(set(tk[m])), without_best(tk[m], past)
         n[i] = len(past)
         if len(past): avg[i], beat[i] = past.mean(), (past > 0).mean()
 d["n"], d["avg"], d["beat"] = n, avg, beat
 elig = d.n >= MIN
 R = {"everyone with a record": elig, "winners": elig & (d.avg >= .02) & (d.beat > .5), "losers so far": elig & (d.avg < 0)}
 if what == "politician":
+    R["diversified winners"] = R["winners"] & (names >= 10) & (ex2 >= .02)
     top, recs = [], {w: g[["known", "x120"]].dropna() for w, g in d.groupby("who")}
     for f in d.filed.unique():
         s = {w: r.x120[r.known < f] for w, r in recs.items()}
@@ -85,6 +98,22 @@ if what == "politician":
     print("\nHINDSIGHT picks named by press rankings (copying their disclosed stock buys, above SPY):")
     for w in ("PELOSI", "ROUZER", "WYDEN", "SESSIONS"):
         p = d[d.who.str.contains(w)]
+        for h in HOLDS[1:]:
+            z = p[p[f"x{h}"].notna()]
+            print(f"{w:9}{h}d: {z.ticker.nunique()} different stocks, avg {z[f'x{h}'].mean()*100:.1f}, without best two {without_best(z.ticker, z[f'x{h}'].values)*100:.1f}; best:", (z.groupby("ticker")[f"x{h}"].sum() / z[f"x{h}"].sum()).loc[z.groupby("ticker")[f"x{h}"].sum().nlargest(2).index].mul(100).round(0).to_dict(), "% of total")
         for lab, q in (("all", p), ("to 2021", p[p.filed < "2022"]), ("2022 on", p[p.filed >= "2022"])):
             print(f"{w:9}{lab:8} buys {len(q):4} last filed {q.filed.max():%Y-%m-%d}" if len(q) else f"{w:9}{lab:8} no buys",
                   *(f"| {h}d n={q[f'x{h}'].count()} avg {q[f'x{h}'].mean()*100:.1f} median {q[f'x{h}'].median()*100:.1f} beat {(q[f'x{h}'].dropna()>0).mean()*100:.0f}%" for h in HOLDS if len(q)))
+
+    print("\nHINDSIGHT: everyone with 10+ different stocks, ranked by average without their two best stocks (120d):")
+    t = []
+    for w, g in d[d.x120.notna()].groupby("who"):
+        if g.ticker.nunique() >= 10:
+            y = g.groupby(g.filed.dt.year).x120.mean()
+            g2 = g[g.x250.notna()]
+            t.append(dict(who=w, stocks=g.ticker.nunique(), buys=len(g), avg120=g.x120.mean() * 100, ex2_120=without_best(g.ticker, g.x120.values) * 100, avg250=g2.x250.mean() * 100,
+                          ex2_250=without_best(g2.ticker, g2.x250.values) * 100, years_ahead=f"{(y > 0).sum()}/{len(y)}", first=g.filed.min().year, last=g.filed.max().year))
+    t = pd.DataFrame(t).sort_values("ex2_120", ascending=False)
+    t.round(2).to_csv("study/politician_list.csv", index=False)
+    print(len(t), "members;", (t.ex2_120 > 0).sum(), "still ahead without their best two")
+    print(t.head(15).round(1).to_string(index=False))

@@ -31,3 +31,7 @@ Holds 60, 120, 250 days; same pass test as above. The mirror group (losers so fa
 if past record matters, winners must beat losers.
 Pelosi alone is a hindsight pick, shown for information only. Option purchases are listed separately
 and treated as buying the underlying stock, because no option price history before 2024 is available.
+
+Diversity check (Chase, 2026-12-22, added after seeing the politician winners table but before this result):
+"Diversified winners" also need 10+ different stocks (insiders: not applicable, they buy their own company)
+and an average that stays 2%+ above SPY after removing their two best stocks, again using only finished results.
