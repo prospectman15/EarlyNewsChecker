@@ -12,30 +12,48 @@ politician events 15107
 2017Q4 244 events, priced 217
 2018Q1 192 events, priced 186
 2018Q2 201 events, priced 201
+2018Q3 337 events, priced 320
+2018Q4 222 events, priced 220
+2019Q1 329 events, priced 315
+2019Q2 270 events, priced 263
+2019Q3 177 events, priced 175
+2019Q4 267 events, priced 255
+2020Q1 362 events, priced 359
+2020Q2 551 events, priced 534
+2020Q3 400 events, priced 399
+2020Q4 340 events, priced 339
+2021Q1 284 events, priced 281
+2021Q2 266 events, priced 262
+2021Q3 416 events, priced 404
+2021Q4 236 events, priced 235
+2022Q1 191 events, priced 181
+2022Q2 250 events, priced 243
+2022Q3 487 events, priced 474
+2022Q4 283 events, priced 277
+2023Q1 343 events, priced 283
+2023Q2 474 events, priced 447
+2023Q3 271 events, priced 261
+2023Q4 246 events, priced 234
+2024Q1 216 events, priced 208
+2024Q2 152 events, priced 142
+2024Q3 485 events, priced 480
+2024Q4 225 events, priced 214
+2025Q1 521 events, priced 512
+2025Q2 860 events, priced 831
+2025Q3 1220 events, priced 1205
 Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc
-    return self._engine.get_loc(casted_key)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
-  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
-  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
-  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
-KeyError: 'PCLN'
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 208, in <module>
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 211, in <module>
     main()
-  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 204, in main
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 207, in main
     outcomes(ev).round(5).to_csv(f"study/{what}.csv.gz", index=False)
     ^^^^^^^^^^^^
-  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 166, in outcomes
-    x["px"], x["dv"] = rc[r.ticker].iloc[k], dv[r.ticker].iloc[k]
-                       ~~^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/frame.py", line 4330, in __getitem__
-    indexer = self.columns.get_loc(key)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
-    raise KeyError(key) from err
-KeyError: 'PCLN'
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 151, in outcomes
+    adj = bars(syms, a - timedelta(days=130), min(z + timedelta(days=385), last), "all", min(z, last))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 120, in bars
+    js = E.http_get(f"{E.ALPACA_DATA}/v2/stocks/bars", params=p, headers=E.alpaca_headers(), tries=6).json()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/engine.py", line 920, in http_get
+    raise RuntimeError(f"GET {url} failed: {last}")
+RuntimeError: GET https://data.alpaca.markets/v2/stocks/bars failed: HTTP 403: {"message":"subscription does not permit querying recent SIP data"}
+
