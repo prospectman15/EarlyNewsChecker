@@ -1,0 +1,71 @@
+2016 1 form 4 buys by officers/directors: 4263
+2016 2 form 4 buys by officers/directors: 3471
+2016 3 form 4 buys by officers/directors: 2865
+2016 4 form 4 buys by officers/directors: 3111
+2017 1 form 4 buys by officers/directors: 2648
+2017 2 form 4 buys by officers/directors: 3237
+2017 3 form 4 buys by officers/directors: 3106
+2017 4 form 4 buys by officers/directors: 2993
+2018 1 form 4 buys by officers/directors: 2907
+2018 2 form 4 buys by officers/directors: 2993
+2018 3 form 4 buys by officers/directors: 2841
+2018 4 form 4 buys by officers/directors: 4603
+2019 1 form 4 buys by officers/directors: 2763
+2019 2 form 4 buys by officers/directors: 3526
+2019 3 form 4 buys by officers/directors: 3595
+2019 4 form 4 buys by officers/directors: 2785
+2020 1 form 4 buys by officers/directors: 6086
+2020 2 form 4 buys by officers/directors: 3563
+2020 3 form 4 buys by officers/directors: 3217
+2020 4 form 4 buys by officers/directors: 2680
+2021 1 form 4 buys by officers/directors: 2428
+2021 2 form 4 buys by officers/directors: 2653
+2021 3 form 4 buys by officers/directors: 3204
+2021 4 form 4 buys by officers/directors: 3602
+2022 1 form 4 buys by officers/directors: 3229
+2022 2 form 4 buys by officers/directors: 4127
+2022 3 form 4 buys by officers/directors: 3118
+2022 4 form 4 buys by officers/directors: 3285
+2023 1 form 4 buys by officers/directors: 2855
+2023 2 form 4 buys by officers/directors: 3879
+2023 3 form 4 buys by officers/directors: 2740
+2023 4 form 4 buys by officers/directors: 2831
+2024 1 form 4 buys by officers/directors: 2226
+2024 2 form 4 buys by officers/directors: 2661
+2024 3 form 4 buys by officers/directors: 2259
+2024 4 form 4 buys by officers/directors: 2306
+2025 1 form 4 buys by officers/directors: 2330
+2025 2 form 4 buys by officers/directors: 2606
+2025 3 form 4 buys by officers/directors: 2260
+2025 4 form 4 buys by officers/directors: 2551
+2026 1 form 4 buys by officers/directors: 2275
+2026 2 form 4 buys by officers/directors: 2657
+2026 3 form 4 buys by officers/directors: 2375
+insider events 99547
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'OMNT'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 208, in <module>
+    main()
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 204, in main
+    outcomes(ev).round(5).to_csv(f"study/{what}.csv.gz", index=False)
+    ^^^^^^^^^^^^
+  File "/home/runner/work/EarlyNewsChecker/EarlyNewsChecker/study/collect.py", line 166, in outcomes
+    x["px"], x["dv"] = rc[r.ticker].iloc[k], dv[r.ticker].iloc[k]
+                       ~~^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/frame.py", line 4330, in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
+    raise KeyError(key) from err
+KeyError: 'OMNT'
