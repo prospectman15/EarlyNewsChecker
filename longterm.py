@@ -800,7 +800,7 @@ def load() -> dict:
 def save(state: dict) -> None:
     os.makedirs(OUT, exist_ok=True)
     with open(PORTFOLIO_JSON, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=1, sort_keys=True)
+        json.dump(state, f, indent=1, sort_keys=True, default=float)
 
 
 def equity_frame() -> pd.DataFrame:
@@ -934,8 +934,8 @@ def main() -> None:
         res = backtest(date.fromisoformat(a.start))
         os.makedirs(OUT, exist_ok=True)
         with open(BACKTEST_JSON, "w", encoding="utf-8") as f:
-            json.dump(res, f, indent=1)
-        print(json.dumps({k: v for k, v in res.items() if k != "trades"}, indent=1))
+            json.dump(res, f, indent=1, default=float)
+        print(json.dumps({k: v for k, v in res.items() if k != "trades"}, indent=1, default=float))
     elif a.mode == "weekly":
         weekly(a.dry_run)
     else:
