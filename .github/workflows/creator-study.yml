@@ -3,14 +3,19 @@ name: creator-study
 on:
   push:
     branches: [claude/project-thread-4qa2wm]
-    paths: [creators/collect.py, creators/STEP]
+    paths: [creators/collect.py, creators/STEP, creators/probe.py]
 permissions:
   contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        step: [prices, probe]
     env:
+      STEP: ${{ matrix.step }}
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
     steps:
@@ -23,7 +28,7 @@ jobs:
           set -o pipefail
           git show origin/claude/project-thread-cmgci1:longterm.py > longterm.py
           git show 912f39341a83ac9af2539ca10eef309c2955271b:research.py > research.py
-          STEP=$(cat creators/STEP)
+          if [ "$STEP" = probe ]; then python -u creators/probe.py 2>&1 | tee creators/probe.log; exit 0; fi
           python -u creators/collect.py "$STEP" 2>&1 | tee "creators/$STEP.log"
       - if: always()
         run: |
