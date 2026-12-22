@@ -6,8 +6,14 @@ name: scan
 # messages while the NYSE is open (holidays and early closes included).
 on:
   schedule:
+    # GitHub sometimes skips scheduled runs (it skipped 11:30 UTC on 2026-12-22), so there are
+    # backups. Runs queue behind the live loop (concurrency below) and exit at once after the close.
     - cron: "30 11 * * 1-5"
+    - cron: "5 13 * * 1-5"
+    - cron: "40 13 * * 1-5"
+    - cron: "10 15 * * 1-5"
     - cron: "0 17 * * 1-5"
+    - cron: "40 18 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
