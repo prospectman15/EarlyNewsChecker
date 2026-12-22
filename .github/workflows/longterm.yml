@@ -1,0 +1,68 @@
+name: longterm
+
+# Long-term growth picks (longterm.py). Separate from the live scanner: it only
+# writes to dataset/longterm/ and only trades in its own Alpaca paper account
+# (ALPACA_LT_* secrets; without them the portfolio is simulated).
+#   Tue-Sat 10:30 UTC  update the simulated portfolio, read new insider filings
+#   Sunday  21:00 UTC  weekly picks for Monday's open
+# Manual runs never post to Discord or place orders unless "post" is ticked.
+on:
+  schedule:
+    - cron: "30 10 * * 2-6"
+    - cron: "0 21 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "weekly = picks, daily = portfolio + insider filings, backtest = replay since 2018"
+        type: choice
+        options: [weekly, daily, backtest]
+        default: weekly
+      post:
+        description: "Post to Discord and place paper orders"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: longterm
+  cancel-in-progress: false
+
+jobs:
+  longterm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      ALPACA_LT_API_KEY: ${{ secrets.ALPACA_LT_API_KEY }}
+      ALPACA_LT_SECRET_KEY: ${{ secrets.ALPACA_LT_SECRET_KEY }}
+      MODE: ${{ inputs.mode || (github.event.schedule == '0 21 * * 0' && 'weekly') || 'daily' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run
+        env:
+          DISCORD_WEBHOOK_URL: ${{ (github.event_name == 'schedule' || inputs.post) && secrets.DISCORD_WEBHOOK_URL || '' }}
+          DRY: ${{ (github.event_name == 'schedule' || inputs.post) && '' || '--dry-run' }}
+        run: python longterm.py "$MODE" $DRY
+      - name: Commit results
+        # A manual dry run must not change the live portfolio.
+        if: ${{ github.event_name == 'schedule' || inputs.post || inputs.mode == 'backtest' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dataset/longterm/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -qm "longterm: $MODE [skip ci]"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::push failed after 3 attempts"; exit 1

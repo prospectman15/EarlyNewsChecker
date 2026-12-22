@@ -1,0 +1,104 @@
+{
+ "run_utc": "2026-12-22T01:30:21Z",
+ "start": "2018-01-02",
+ "end": "2026-12-18",
+ "results": {
+  "picks": {
+   "total_pct": 103.6,
+   "max_drawdown_pct": -43.2,
+   "per_year_pct": 8.3,
+   "volatility_pct": 31.2,
+   "sharpe": 0.41,
+   "beta": 1.16
+  },
+  "sp500": {
+   "total_pct": 208.7,
+   "max_drawdown_pct": -33.8,
+   "per_year_pct": 13.4,
+   "volatility_pct": 18.8,
+   "sharpe": 0.76,
+   "beta": 1.0
+  },
+  "nasdaq100": {
+   "total_pct": 353.7,
+   "max_drawdown_pct": -35.0,
+   "per_year_pct": 18.4,
+   "volatility_pct": 24.1,
+   "sharpe": 0.82,
+   "beta": 1.2
+  },
+  "average_stock": {
+   "total_pct": 151.6,
+   "max_drawdown_pct": -41.9,
+   "per_year_pct": 10.8,
+   "volatility_pct": 22.5,
+   "sharpe": 0.57,
+   "beta": 1.1
+  }
+ },
+ "by_year": {
+  "picks": {
+   "2018": -16.2,
+   "2019": 21.6,
+   "2020": 38.1,
+   "2021": 14.4,
+   "2022": -27.6,
+   "2023": 13.7,
+   "2024": 22.4,
+   "2025": 10.0,
+   "2026": 14.0
+  },
+  "sp500": {
+   "2018": -5.6,
+   "2019": 31.1,
+   "2020": 18.5,
+   "2021": 28.6,
+   "2022": -18.2,
+   "2023": 26.2,
+   "2024": 24.9,
+   "2025": 17.7,
+   "2026": 7.9
+  },
+  "nasdaq100": {
+   "2018": -1.9,
+   "2019": 39.0,
+   "2020": 48.6,
+   "2021": 27.4,
+   "2022": -32.5,
+   "2023": 54.9,
+   "2024": 25.6,
+   "2025": 20.8,
+   "2026": 10.7
+  },
+  "average_stock": {
+   "2018": -10.4,
+   "2019": 29.1,
+   "2020": 23.8,
+   "2021": 25.9,
+   "2022": -18.5,
+   "2023": 21.0,
+   "2024": 12.6,
+   "2025": 10.4,
+   "2026": 13.8
+  }
+ },
+ "buys": 206,
+ "sells": 194,
+ "winning_sells_pct": 37.1,
+ "average_stock_note": "equal weight of every stock the checklist could score that week",
+ "limits": "Only companies still listed today are included, which flatters all stock lists (picks and average_stock) against the index.",
+ "open_positions": [
+  "AVPT",
+  "CDNA",
+  "HPE",
+  "INCY",
+  "KVYO",
+  "LFST",
+  "LLY",
+  "P",
+  "SEZL",
+  "TEAM",
+  "VCEL",
+  "ZBRA"
+ ]
+}
