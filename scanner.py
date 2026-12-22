@@ -70,6 +70,7 @@ MAX_WATCH_MSGS_PER_HOUR = int(E.env_float("MAX_WATCH_MSGS_PER_HOUR", 3))
 STRONG_RATIO = E.env_float("STRONG_RATIO", 5.0)   # used while the model is not trusted
 MAX_WATCHING = int(E.env_float("MAX_WATCHING", 600))   # prices come in bulk, so many watches are cheap
 MAX_ENTRIES_PER_DAY = int(E.env_float("MAX_ENTRIES_PER_DAY", 5))
+DAILY_LOSS_LIMIT_R = E.env_float("DAILY_LOSS_LIMIT_R", 4)   # stop new entries at this loss (realized + open risk)
 NEWS_CARRY_HOURS = 18
 # Alpaca PAPER trading (fake money). The URL is fixed to the paper endpoint on purpose.
 PAPER_API = "https://paper-api.alpaca.markets/v2"
@@ -400,8 +401,9 @@ def track_record(metrics: dict) -> str:
     n = int(bt.get("trades") or 0)
     if not n:
         return "not measured yet, treat as unproven."
-    txt = (f"{n} past entries: {bt['win_rate']:.0%} winners, average {bt['avg_r']:+.2f}R "
-           f"({full.get('period', '')}).")
+    slip = full.get("slippage_pct_each_way")
+    txt = (f"{n} past entries: {bt['win_rate']:.0%} winners, average {bt['avg_r']:+.2f}R"
+           + (f" after {slip:g}% slippage each way" if slip else "") + f" ({full.get('period', '')}).")
     txt += " Short history, treat as unproven." if full.get("trading_days", 0) < 60 else ""
     live = metrics.get("live") or {}
     if live.get("paper_trades"):
@@ -738,8 +740,29 @@ class Scanner:
         for d in [d for d in wr if d < (now - timedelta(days=3)).astimezone(E.ET).date().isoformat()]:
             del wr[d]
 
+    def loss_limit_hit(self, now: datetime) -> bool:
+        """Today's closed paper trades plus -1R for each open one (its stop)."""
+        day = E.iso(now)[:10]
+        pap = E.read_csv(PAPER_TRADES_CSV, PAPER_FIELDS)
+        done = pd.to_numeric(pap.loc[pap["opened_utc"].str[:10] == day, "r"], errors="coerce").sum() if not pap.empty else 0.0
+        at_risk = float(done) - len(self.state.get("paper", {}))
+        if at_risk <= -DAILY_LOSS_LIMIT_R:
+            e = self.entries_today(now)
+            if not e.get("loss_limit"):
+                e["loss_limit"] = True
+                send({"content": f"Daily loss limit reached ({float(done):+.1f}R closed, {len(self.state.get('paper', {}))} "
+                                 f"trade(s) still open). No new entries today. Paper trading only."}, self.dry_run)
+                log.info("daily loss limit hit: closed %.2fR, open %d", done, len(self.state.get("paper", {})))
+            return True
+        return False
+
     def check_entries(self, now: datetime):
         watch = self.state.get("watch", {})
+        if watch and self.loss_limit_hit(now):
+            for t in watch:
+                self.note_watch(now, t, "daily loss limit")
+            watch.clear()
+            return
         if self.entries_today(now)["n"] >= MAX_ENTRIES_PER_DAY:
             if watch:
                 log.info("daily cap of %d entries reached; dropping %d watches", MAX_ENTRIES_PER_DAY, len(watch))
@@ -794,6 +817,11 @@ class Scanner:
                    "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "rvol": round(s.rvol or 0, 2),
                    "impulse_pct": round(s.impulse_pct or 0, 2), "watch_since": w["since"],
                    "headline": (w["features"].get("headline") or "")[:200], **h}
+            if self.paper.enabled and self.loss_limit_hit(now):
+                row.update(sent=0, paper="", skipped="daily loss limit")
+                self.note_watch(now, t, "daily loss limit")
+                E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
+                continue
             if cap["n"] >= MAX_ENTRIES_PER_DAY:
                 row.update(sent=0, paper="", skipped="daily cap reached")
                 self.note_watch(now, t, "daily cap reached")

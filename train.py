@@ -38,6 +38,8 @@ log = logging.getLogger("train")
 MIN_TEST = 60          # test rows needed before a model can be trusted
 MIN_TEST_MOVES = 15    # big moves needed in the test set
 LIFT_NEEDED = 1.2      # precision must beat the base rate by 20%
+SLIPPAGE_PCT = float(os.getenv("SLIPPAGE_PCT", "0.1"))   # per fill, applied to every replayed trade
+DAILY_LOSS_LIMIT_R = float(os.getenv("DAILY_LOSS_LIMIT_R", "4"))  # same as the scanner's
 ENTRIES_PER_DAY = 5    # live cap on ENTRY alerts (scanner MAX_ENTRIES_PER_DAY)
 OPEN_PICKS = 5         # overnight news names watched at each open
 ALERTS_PER_DAY = 5     # target in-hours alerts per trading day when picking the threshold
@@ -58,6 +60,14 @@ def load(include_synthetic: bool = False) -> pd.DataFrame:
     df["label"] = df["ret"].map(E.label_from_return)
     df["big"] = (df["label"] != "flat").astype(int)
     df["t"] = pd.to_datetime(df["signal_utc"], utc=True)
+    # drop news the feed tagged with the wrong company (same check the scanner uses live)
+    names = E.ticker_names()
+    if names:
+        news = df["signal_id"].str.startswith("NEWS-")
+        bad = news & ~pd.Series([E.news_is_about(t, x.replace(" || ", " "), names)
+                                 for t, x in zip(df["ticker"], df["titles"].fillna(""))], index=df.index)
+        log.info("dropping %d news signals about a different company", int(bad.sum()))
+        df = df[~bad]
     return df.sort_values("t").reset_index(drop=True)
 
 
@@ -125,6 +135,27 @@ def describe(df: pd.DataFrame) -> dict:
         out["opposite_direction_moves"] = int(len(polar) - round((agree or 0) * len(polar)))
     out["median_minutes_first_post_to_entry"] = float(
         ((pd.to_datetime(df["entry_utc"], utc=True) - pd.to_datetime(df["first_post_utc"], utc=True)).dt.total_seconds() / 60).median())
+    return out
+
+
+def slip_cost(t: dict, pct: float) -> float:
+    """R lost to slippage of `pct` percent on both the entry and the exit fill."""
+    risk = abs(float(t["entry"]) - float(t["stop"]))
+    px = float(t["entry"]) + float(t["exit_price"] if t.get("exit_price") is not None else t["entry"])
+    return px * pct / 100 / risk if risk else 0.0
+
+
+def loss_limited(trades: list[dict], per_day: int, limit_r: float) -> list[dict]:
+    """The live rule: no new entry once the day's results so far plus 1R for each
+    still-open trade reach -limit_r. Exit times aren't replayed, so earlier trades
+    count at their final result (an approximation)."""
+    out, by_day = [], {}
+    for t in sorted((t for t in trades if t["r"] is not None), key=lambda t: t["entry_utc"]):
+        d = by_day.setdefault(t["entry_utc"][:10], [])
+        if len(d) >= per_day or sum(x["r"] for x in d) <= -limit_r:
+            continue
+        d.append(t)
+        out.append(t)
     return out
 
 
@@ -197,10 +228,21 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
                            "sentiment": float(r.get("sentiment_mean") or 0),
                            "entry_utc": E.iso(st.entry_time), "entry": round(st.entry_price, 4),
                            "stop": round(st.stop, 4), **ex})
+            t = trades[-1]
+            if t["r"] is not None:  # fills a bit worse than planned, on the way in and out
+                t["r_gross"] = t["r"]
+                t["r"] = round(t["r_gross"] - slip_cost(t, SLIPPAGE_PCT), 3)
             funnel["entry"] = funnel.get("entry", 0) + 1
         else:
             k = st.reason or "no_entry_within_60m"
             funnel[k] = funnel.get(k, 0) + 1
+
+    def sens(ts):
+        out = {}
+        for pct in (0.0, 0.05, 0.1, 0.2, 0.3):
+            rs = [t["r_gross"] - slip_cost(t, pct) for t in ts if t.get("r_gross") is not None]
+            out[f"{pct:g}%"] = round(float(np.mean(rs)), 3) if rs else None
+        return out
 
     def summ(ts):
         rs = [t["r"] for t in ts if t["r"] is not None]
@@ -216,6 +258,9 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
            "by_side": {"long": summ([t for t in trades if t["side"] > 0]), "short": summ([t for t in trades if t["side"] < 0])},
            "by_when": {w: summ([t for t in trades if t["when"] == w]) for w in ("in_hours", "at_open")},
            "trading_days": int(len({t["entry_utc"][:10] for t in trades})),
+           "slippage_pct_each_way": SLIPPAGE_PCT,
+           "avg_r_by_slippage": sens(trades),
+           "first_per_day_with_loss_limit": summ(loss_limited(trades, ENTRIES_PER_DAY, DAILY_LOSS_LIMIT_R)),
            "first_per_day": summ([t for t in sorted(trades, key=lambda t: t["entry_utc"])
                                   if sum(1 for u in trades if u["entry_utc"][:10] == t["entry_utc"][:10]
                                          and u["entry_utc"] < t["entry_utc"]) < ENTRIES_PER_DAY]),
