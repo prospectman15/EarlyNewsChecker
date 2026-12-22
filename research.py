@@ -79,10 +79,11 @@ def weekly_tables(sc, px, days):
     return out
 
 def simulate(cfg, tabs, sc, px, start, end):
-    rank, n, exit_rule, liq = cfg
+    rank, n, exit_rule, liq, crash = cfg
+    spy_up = px.close['SPY'] > px.ma200['SPY']
     L.MAX_POSITIONS = n
     days = [d for d in px.close.index if start <= d <= end]
-    pf, eq, cash = L.Portfolio(), {}, []
+    pf, eq, cash, why = L.Portfolio(), {}, [], {}
     cap_ind, new_wk = max(4, n // 5), max(3, n // 4)
     for i, d in enumerate(days):
         if i: pf.step(d, days[i - 1], px.open, px.close)
@@ -91,8 +92,11 @@ def simulate(cfg, tabs, sc, px, start, end):
         if s is None: continue
         busy = {o["ticker"] for o in pf.pending}; orders = []
         total = pf.total()
+        risk_off = crash == "to_cash" and not spy_up[d]       # market below its 200-day average
+        if risk_off: pf.pending = [o for o in pf.pending if o["side"] != "buy"]
         for t, p in pf.pos.items():
             if t in busy: continue
+            if risk_off: orders.append({"ticker": t, "side": "sell", "why": "market"}); continue
             if t not in s.index: orders.append({"ticker": t, "side": "sell", "why": "gone"}); continue
             r = s.loc[t]; q = r["sales_q"]
             if r["score"] <= 5 or q is None or not q >= 0.05: orders.append({"ticker": t, "side": "sell", "why": "business"})
@@ -100,13 +104,14 @@ def simulate(cfg, tabs, sc, px, start, end):
             elif p["value"] > (0.2 if n <= 12 else 0.1) * total:
                 orders.append({"ticker": t, "side": "trim", "fraction": 1 - (0.12 if n <= 12 else 0.05) * total / p["value"], "why": "size"})
         out = {o["ticker"] for o in orders if o["side"] == "sell"}
+        why.update({o['ticker']: o['why'] for o in orders if o['side'] == 'sell'})
         keep = [t for t in pf.pos if t not in out]; ind = [sc.sic(t) // 100 for t in keep]
         slots = min(new_wk, n - len(keep) - sum(o["side"] == "buy" for o in pf.pending))
         c = s[(s["score"] >= 9) & s["up"] & s["g"] & (s["dollars"] >= liq * 1e6)].sort_values("r_" + rank, ascending=False)
         for t in c.index:
-            if slots <= 0: break
+            if slots <= 0 or risk_off: break
             last = pf.sold.get(t)
-            if t in pf.pos or t in busy or (last and (d - date.fromisoformat(last)).days < 56): continue
+            if t in pf.pos or t in busy or (last and why.get(t) != 'market' and (d - date.fromisoformat(last)).days < 56): continue
             k = sc.sic(t)
             if 6000 <= k < 6800 or ind.count(k // 100) >= cap_ind: continue
             orders.append({"ticker": t, "side": "buy", "why": rank}); ind.append(k // 100); slots -= 1
@@ -134,7 +139,7 @@ def main():
     for t in sorted({t for s in tabs.values() for t in s.index[(s["score"] >= 9) & s["up"] & s["g"]]}): sc.sic(t)
     json.dump({int(k): v for k, v in sc.sic_cache.items()}, open("cache/sic.json", "w"))
     global CTX; CTX = (tabs, sc, px)
-    cfgs = list(itertools.product(["original", "momentum", "growth_value", "quality"], [12, 30], ["trend", "business"], [20, 100]))
+    cfgs = list(itertools.product(["original", "momentum", "growth_value", "quality"], [12, 30], ["trend", "business"], [20, 100], ["stay", "to_cash"]))
     with multiprocessing.get_context("fork").Pool(os.cpu_count()) as pool:
         for cfg, (eq, cash) in zip(cfgs, pool.imap(dev, cfgs)):
             res[cfg] = show(f"{cfg} cash {cash:.0%}", eq, span(DEV))
@@ -143,7 +148,7 @@ def main():
     smooth = {c: np.mean([sh[c]] + [sh[o] for o in sh if sum(a != b for a, b in zip(c, o)) == 1 and o[0] == c[0]]) for c in sh}
     best = max(smooth, key=smooth.get)
     print("\nCHOSEN on 2017-2022:", best, "smoothed sharpe", round(smooth[best], 2))
-    base = ("original", 12, "trend", 20)
+    base = ("original", 12, "trend", 20, "stay")
     print("\nHELD-OUT 2023-2026")
     for name, cfg in (("chosen", best), ("original rules", base)):
         eq, pf = simulate(cfg, tabs, sc, px, *HOLD); show(name, eq, span(HOLD))
