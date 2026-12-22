@@ -490,6 +490,8 @@ class Portfolio:
 
 def performance(equity: pd.Series, bench: pd.Series | None = None) -> dict:
     """The core numbers of a QuantStats report."""
+    equity = equity.astype(float)
+    bench = None if bench is None else bench.astype(float)
     r = equity.pct_change().dropna()
     years = max((equity.index[-1] - equity.index[0]).days / 365.25, 1e-9)
     out = {"total_pct": round((equity.iloc[-1] / equity.iloc[0] - 1) * 100, 1),
