@@ -138,7 +138,7 @@ def bars(symbols, start, end, adj, asof):
     return {k: df[k].unstack().sort_index() for k in "ocv"}
 
 
-def outcomes(ev):
+def outcomes(ev, save=None):
     ev = ev.reset_index(drop=True)
     ev["q"] = ev.filed.dt.to_period("Q")
     done = []
@@ -146,7 +146,7 @@ def outcomes(ev):
         a, z = q.start_time.date(), q.end_time.date()
         if a < date(2016, 1, 1):
             continue
-        last = TODAY - timedelta(days=1)
+        last = TODAY - timedelta(days=3)         # the free plan refuses very recent prices
         syms = set(e.ticker) | {"SPY", "IWM"}
         adj = bars(syms, a - timedelta(days=130), min(z + timedelta(days=385), last), "all", min(z, last))
         raw = bars(syms, a - timedelta(days=75), min(z + timedelta(days=3), last), "raw", min(z, last))
@@ -185,6 +185,8 @@ def outcomes(ev):
         d = pd.concat([e.drop(columns="q").reset_index(drop=True), pd.DataFrame(rows)], axis=1)
         print(q, len(e), "events, priced", d.r5.notna().sum() if "r5" in d else 0, flush=True)
         done.append(d)
+        if save:                                    # keep what is finished if a later quarter fails
+            pd.concat(done).round(5).to_csv(save, index=False)
     return pd.concat(done)
 
 
@@ -204,7 +206,7 @@ def main():
     ev = ev[ev.filed >= "2016-01-01"]
     ev.to_csv(f"study/{what}_events.csv.gz", index=False)
     print(what, "events", len(ev), flush=True)
-    outcomes(ev).round(5).to_csv(f"study/{what}.csv.gz", index=False)
+    outcomes(ev, f"study/{what}.csv.gz")
 
 
 if __name__ == "__main__":
