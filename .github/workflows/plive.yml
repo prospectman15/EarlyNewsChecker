@@ -5,26 +5,56 @@ on:
 permissions:
   contents: write
 jobs:
-  check:
+  orders:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with: { ref: next }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Retrain + replay with slippage and loss limit
+      - name: Paper order round trip with the real Paper class (1 share long, 1 share short)
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: |
           set +e
-          python train.py > check.txt 2>&1
-          python -c "import json;m=json.load(open('model/metrics.json'));b=m.get('entry_backtest_all_signals',{});print(json.dumps({k:b.get(k) for k in ['period','trades','win_rate','avg_r','total_r','trading_days','slippage_pct_each_way','avg_r_by_slippage','first_per_day','first_per_day_with_loss_limit','by_side']},indent=1));print('test_auc',m.get('test_auc'),'source_weights',m.get('source_weights'))" >> check.txt 2>&1
-          exit 0
+          python - <<'PY' > check.txt 2>&1
+          import time, requests, scanner as S, engine as E, timing as T
+          from datetime import timedelta
+          def last(sym):
+              r = requests.get(f"{E.ALPACA_DATA}/v2/stocks/{sym}/trades/latest", params={"feed": "iex"}, headers=E.alpaca_headers(), timeout=20).json()
+              return float(r["trade"]["p"])
+          st = {}
+          pp = S.Paper(st, True)
+          for sym, side in (("F", 1), ("T", -1)):
+              px = last(sym)
+              S.MIN_POSITION_USD = S.MAX_POSITION_USD = px * 1.5   # exactly 1 share
+              stop = px * (0.98 if side > 0 else 1.02)
+              now = E.utc_now()
+              note = pp.open(sym, side, T.Setup(stage="entry", entry_price=px, stop=stop, entry_time=now), f"TEST-{sym}", now, 0.0)
+              print(sym, "open:", note)
+              p = st["paper"].get(sym)
+              for i in range(20):
+                  pp.manage(E.utc_now(), True)
+                  if p and p.get("stop_id"): break
+                  time.sleep(3)
+              print(sym, "filled", p.get("entry_fill"), "qty", p.get("filled_qty"), "stop_id", p.get("stop_id"))
+              so = pp._req("GET", f"/orders/{p['stop_id']}")
+              print(sym, "stop order:", so["side"], so["type"], so["stop_price"], so["status"])
+              pp._close(sym, p, "test round trip")
+              for i in range(20):
+                  pp.manage(E.utc_now(), True)
+                  if sym not in st["paper"]: break
+                  time.sleep(3)
+              print(sym, "closed:", sym not in st["paper"], "stop now:", pp._req("GET", f"/orders/{so['id']}")["status"])
+          print("open positions F/T:", [x["symbol"] for x in pp._req("GET", "/positions") if x["symbol"] in ("F", "T")])
+          print(open("dataset/paper_trades.csv").read())
+          PY
+          cat check.txt; exit 0
       - name: Save
         if: always()
         run: |
-          mkdir o && cp check.txt o/; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "check [skip ci]"
+          mkdir o && cp check.txt o/; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "order check [skip ci]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-hold
