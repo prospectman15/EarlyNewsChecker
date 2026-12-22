@@ -157,7 +157,7 @@ def outcomes(ev):
         rows = []
         for r in e.itertuples():
             x = {}
-            if r.ticker in C:
+            if r.ticker in C and r.ticker in rc:        # a renamed symbol can be missing from either frame
                 c, o = C[r.ticker].to_numpy(), O[r.ticker].to_numpy()
                 i = days.searchsorted(r.filed, side="right")       # first session after the filing date
                 k = rc.index.searchsorted(r.filed, side="right") - 1
@@ -190,7 +190,9 @@ def outcomes(ev):
 
 def main():
     what = sys.argv[1]
-    if what == "insider":
+    if os.path.exists(f"study/{what}_events.csv.gz"):       # filings already collected: only prices are left
+        ev = pd.read_csv(f"study/{what}_events.csv.gz", parse_dates=["filed", "traded"], dtype={"who": str})
+    elif what == "insider":
         ev = insiders()
     else:
         h, s = house(), senate(sys.argv[2])
@@ -200,6 +202,7 @@ def main():
             ev[c] = pd.to_datetime(ev[c], format="%m/%d/%Y", errors="coerce")
         ev = ev[ev.ticker.str.fullmatch(SYM)].dropna(subset=["filed", "traded"])
     ev = ev[ev.filed >= "2016-01-01"]
+    ev.to_csv(f"study/{what}_events.csv.gz", index=False)
     print(what, "events", len(ev), flush=True)
     outcomes(ev).round(5).to_csv(f"study/{what}.csv.gz", index=False)
 
