@@ -75,6 +75,7 @@ MAX_ENTRIES_PER_DAY = int(E.env_float("MAX_ENTRIES_PER_DAY", 5))
 ACCOUNT_USD = E.env_float("ACCOUNT_USD", 100000)
 MIN_POSITION_USD = E.env_float("MIN_POSITION_USD", 5000)     # weakest setups
 MAX_POSITION_USD = E.env_float("MAX_POSITION_USD", 25000)    # strongest hype spikes
+STALE_ENTRY_MINUTES = E.env_float("STALE_ENTRY_MINUTES", 10)  # skip setups that triggered longer ago than this
 DAILY_LOSS_LIMIT_USD = E.env_float("DAILY_LOSS_LIMIT_USD", 5000)  # closed losses + open risk; no new entries past it
 ALLOW_SHORT = os.getenv("ALLOW_SHORT", "1") == "1"
 NEWS_CARRY_HOURS = 18
@@ -810,6 +811,7 @@ class Scanner:
                 busy = float(h["spike"]) if h["mentions_60m"] >= HYPE_MIN_MENTIONS else 1.0
                 h["priority"] = round(source_weight(self.metrics, h["first_source"]) *
                                       (1 + math.log10(max(busy, 1.0))), 3)
+                h["_last"] = float(done["Close"].iloc[-1])
                 cands.append((t, w, s, h))
             elif s.stage == "rejected" or side == 0:
                 log.info("watch %s ended without an entry: %s", t, s.reason)
@@ -818,11 +820,27 @@ class Scanner:
         # several setups in the same cycle: strongest hype spike (weighted by source) first
         for t, w, s, h in sorted(cands, key=lambda c: -c[3]["priority"]):
             watch.pop(t, None)
+            last = h.pop("_last")
+            risk = abs(s.entry_price - s.stop)
+            age = (now - s.entry_time - T.BAR).total_seconds() / 60  # since the entry bar closed
+            # A setup found late (e.g. the scan started after it triggered) is not traded: the
+            # price has moved on, so the planned entry, stop and size no longer hold.
+            stale = ""
+            if age > STALE_ENTRY_MINUTES:
+                stale = f"setup confirmed {age:.0f} min ago"
+            elif risk > 0 and (int(w["side"]) * (last - s.stop) <= 0 or abs(last - s.entry_price) > risk):
+                stale = "price already moved more than 1R from the entry"
             cap = self.entries_today(now)
             row = {"signal_id": w["signal_id"], "ticker": t, "side": w["side"], "entry_utc": E.iso(s.entry_time),
                    "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "rvol": round(s.rvol or 0, 2),
                    "impulse_pct": round(s.impulse_pct or 0, 2), "watch_since": w["since"],
                    "headline": (w["features"].get("headline") or "")[:200], **h}
+            if stale:
+                log.info("ENTRY %s skipped: %s", t, stale)
+                row.update(sent=0, paper="", skipped=stale)
+                self.note_watch(now, t, "skipped, " + stale)
+                E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
+                continue
             if self.paper.enabled and self.loss_limit_hit(now):
                 row.update(sent=0, paper="", skipped="daily loss limit")
                 self.note_watch(now, t, "daily loss limit")
