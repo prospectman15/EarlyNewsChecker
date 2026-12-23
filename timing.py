@@ -69,6 +69,20 @@ def indicators(bars: pd.DataFrame) -> pd.DataFrame:
     return b
 
 
+def _cutoff_for(t, default_hm: str) -> str:
+    """No-entry time for t's session: the default (15:30 ET), or 30 minutes before an
+    early close (e.g. 12:30 ET on Dec 24) so a new trade isn't opened just to be flattened."""
+    try:
+        import engine as E
+        sess = E.market_session_at(t.to_pydatetime())
+    except Exception:
+        return default_hm
+    if sess is None:
+        return default_hm
+    early = (pd.Timestamp(sess[1]) - pd.Timedelta(minutes=30)).tz_convert("America/New_York").strftime("%H:%M")
+    return min(default_hm, early)
+
+
 def evaluate(bars: pd.DataFrame, trigger_time: datetime, ref_price: float, side: int,
              p: Params = Params()) -> Setup:
     """Run the state machine over completed 5m bars after `trigger_time`.
@@ -110,7 +124,7 @@ def evaluate(bars: pd.DataFrame, trigger_time: datetime, ref_price: float, side:
             trig = s.entry_trigger
             if side * (fav - trig) > 0:  # breakout inside this bar
                 et = t.tz_convert("America/New_York")
-                if et.strftime("%H:%M") >= cutoff_hm:
+                if et.strftime("%H:%M") >= _cutoff_for(t, cutoff_hm):
                     s.stage, s.reason = "rejected", "too_late_in_day"
                     return s
                 s.stage, s.entry_time, s.entry_price = "entry", t.to_pydatetime(), float(trig)
