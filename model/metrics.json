@@ -1,5 +1,5 @@
 {
-  "trained_utc": "2026-12-23T22:37:45Z",
+  "trained_utc": "2026-12-24T02:51:13Z",
   "label_horizon": "ret_eod",
   "move_threshold_pct": 3.0,
   "n_real_labelled": 81856,
@@ -317,11 +317,11 @@
     "period": "2026-11-30 to 2026-12-22",
     "watches_replayed": 178,
     "funnel": {
+      "pullback_collapse": 4,
       "no_pullback": 11,
       "entry": 3,
-      "no_entry_within_60m": 29,
       "no_volume": 82,
-      "pullback_collapse": 4,
+      "no_entry_within_60m": 29,
       "no_momentum": 44,
       "impulse_lost": 5
     },
