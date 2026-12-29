@@ -1,5 +1,5 @@
 {
-  "trained_utc": "2026-12-28T22:37:41Z",
+  "trained_utc": "2026-12-29T04:19:12Z",
   "label_horizon": "ret_eod",
   "move_threshold_pct": 3.0,
   "n_real_labelled": 85649,
