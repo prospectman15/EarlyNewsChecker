@@ -9,8 +9,8 @@ Chatter or news decides WHAT to watch and which direction. Price decides WHEN:
 
 Stop: beyond the pullback's extreme (at least 0.75 ATR away).
 Exit: 60-minute time stop if the trade is not up at least 0.5R, otherwise at
-the close. The same function is used live and in the backtest, so the
-measured track record describes exactly what the alerts do.
+the close. The same entry rules are used live and in the backtest. Results are
+scored with simulate_live, at prices the live scanner could really have got.
 """
 from __future__ import annotations
 
@@ -175,6 +175,40 @@ def simulate_exit(bars: pd.DataFrame, s: Setup, side: int, session_close: dateti
         return {"exit": "no_bars", "exit_price": None, "r": None}
     last = float(after["Close"].iloc[-1])
     return {"exit": "close", "exit_price": last, "r": round(side * (last - s.entry_price) / risk, 3)}
+
+
+def simulate_live(m1: pd.DataFrame, s: Setup, side: int, session_close: datetime, p: Params = Params(),
+                  delay_minutes: int = 2) -> dict:
+    """What the live scanner could really have got, on 1-minute bars: a market order
+    `delay_minutes` after the entry bar closes (skipped if past the stop or more than 1R away),
+    then stop, 60-minute time stop, and out 5 minutes before the close. R uses the planned risk."""
+    risk = abs(s.entry_price - s.stop)
+    none = {"exit": "no_fill", "exit_price": None, "r": None, "fill": None}
+    end = pd.Timestamp(session_close) - BAR
+    b = m1[(m1.index >= pd.Timestamp(s.entry_time) + BAR + timedelta(minutes=delay_minutes)) &
+           (m1.index < pd.Timestamp(session_close))]
+    if risk <= 0 or b.empty or b.index[0] >= end:
+        return none
+    t0, fill = b.index[0], float(b["Open"].iloc[0])
+    if side * (fill - s.stop) <= 0 or abs(fill - s.entry_price) > risk:
+        return none
+    out, checked = None, False
+    for t, bar in b.iterrows():
+        if t >= end:
+            out = ("close", float(bar["Open"]))
+            break
+        if side * ((bar["Low"] if side > 0 else bar["High"]) - s.stop) <= 0:
+            gapped = t > t0 and side * (bar["Open"] - s.stop) < 0   # opened past the stop: worse price
+            out = ("stop", float(bar["Open"]) if gapped else s.stop)
+            break
+        if not checked and t - t0 >= timedelta(minutes=p.time_stop_minutes - 1):
+            checked = True
+            if side * (bar["Close"] - fill) / risk < p.time_stop_min_r:
+                out = ("time_stop", float(bar["Close"]))
+                break
+    if out is None:
+        out = ("close", float(b["Close"].iloc[-1]))
+    return {"exit": out[0], "exit_price": out[1], "r": round(side * (out[1] - fill) / risk, 3), "fill": fill}
 
 
 def evaluate_either(bars: pd.DataFrame, trigger_time: datetime, ref_price: float, p: Params = Params()):
