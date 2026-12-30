@@ -21,7 +21,7 @@ jobs:
       - name: Replay
         run: |
           set -o pipefail
-          python research/replay.py $(cat research/RUN) 2>&1 | tee research/run.log
+          python research/$(cat research/RUN) 2>&1 | tee research/run.log
       - name: Commit results
         if: always()
         run: |
