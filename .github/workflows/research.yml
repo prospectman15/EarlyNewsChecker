@@ -21,12 +21,8 @@ jobs:
       - name: Replay
         run: |
           set -o pipefail
-          python $(cat research/RUN) 2>&1 | tee research/run.log; cp model/metrics.json dataset/shadow_trades.csv research/
-      - name: Commit results
-        if: always()
+          python $(cat research/RUN) 2>&1 | tee research/run.log
+      - name: Show results
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tail -c 20000 research/run.log > research/run.tail && mv research/run.tail research/run.log
-          git add research && git commit -m "research: replay output [skip ci]" || exit 0
-          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          python -c "import json;m=json.load(open('model/metrics.json'));b=m['entry_backtest_all_signals'];print('BT',{k:v for k,v in b.items() if k!='examples'});print('SH',m['shadow'])"
+          cut -d, -f2-7,10- dataset/shadow_trades.csv | sed 's/^/ROW /'
