@@ -1,0 +1,11 @@
+== account
+{'equity': '94962.64', 'last_equity': '99085.48', 'cash': '74012.62', 'long_market_value': '20950.02', 'short_market_value': '0', 'status': 'ACTIVE'}
+== positions
+{'symbol': 'AREC', 'qty': '11511', 'side': 'long', 'avg_entry_price': '2.17', 'current_price': '1.82', 'market_value': '20950.02', 'unrealized_pl': '-4028.85'}
+== open orders
+== AREC orders
+{'side': 'buy', 'type': 'market', 'qty': '11511', 'filled_qty': '11511', 'filled_avg_price': '2.17', 'stop_price': None, 'status': 'filled', 'submitted_at': '2026-12-29T15:37:48.420755Z', 'filled_at': '2026-12-29T15:37:50.662464Z'}
+== asset AREC
+{'symbol': 'AREC', 'exchange': 'NASDAQ', 'status': 'active', 'tradable': True, 'shortable': False, 'easy_to_borrow': False, 'fractionable': False}
+== asset NLST
+{'symbol': 'NLST', 'exchange': 'OTC', 'status': 'active', 'tradable': False, 'shortable': True, 'easy_to_borrow': True, 'fractionable': False}
