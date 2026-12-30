@@ -82,6 +82,33 @@ def news(start, end):
         p["page_token"] = js["next_page_token"]
 
 
+_slow_indicators = T.indicators
+
+
+def fast_indicators(b):
+    """Same numbers as timing.indicators, with the volume baseline only for the last session (all that is used)."""
+    b = b.copy()
+    b["ema9"] = b["Close"].ewm(span=9, adjust=False).mean()
+    h, l, pv = b["High"].values, b["Low"].values, b["Close"].shift().values
+    tr = np.fmax(h - l, np.fmax(np.abs(h - pv), np.abs(l - pv)))
+    b["atr14"] = pd.Series(tr, index=b.index).rolling(14, min_periods=5).mean()
+    ns = b.index.as_unit("s").asi8 if hasattr(b.index, "as_unit") else b.index.asi8 // 10**9
+    et = b.index.tz_convert(E.ET)
+    tod, vol = (et.hour * 60 + et.minute).values, b["Volume"].values.astype(float)
+    base = np.full(len(b), np.nan)
+    for i in np.where(ns >= ns[-1] - 9 * 3600)[0]:
+        same = vol[:i][tod[:i] == tod[i]][-5:]
+        if len(same) >= 2:
+            base[i] = np.median(same)
+        elif i >= 10:
+            base[i] = np.median(vol[max(0, i - 60):i])
+    b["vol_base"] = base
+    return b
+
+
+T.indicators = fast_indicators
+
+
 def quick(day, start, prev_close):
     """Cheap necessary condition for an entry: a 1.5% move from the reference in the first 3 bars."""
     ts = pd.Timestamp(start)
@@ -318,6 +345,7 @@ def main():
                                        **{k: round(float(v), 4) for k, v in f.items()}))
                     paths.append(path(s, side, b, cl).assign(id=sid))
             funnel.append(fn)
+            log.info('%s', fn)
         pd.DataFrame(funnel).to_csv(f"{a.out}/funnel.csv", index=False)
         if setups:
             pd.DataFrame(setups).to_csv(f"{a.out}/setups.csv", index=False)
