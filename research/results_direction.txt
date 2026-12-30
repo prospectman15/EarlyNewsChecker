@@ -1,0 +1,97 @@
+
+word model C by validation AUC: {0.0003: 0.508, 0.001: 0.508, 0.003: 0.508, 0.01: 0.506, 0.03: 0.504}
+
+== DIRECTION to eod, validation: 16740 stock-days, 28 days, up 46.0%
+words              right=51.1% auc=0.508 | confident n= 1674 right=52.8% net%=-0.091 (-0.196, 0.007) no-best3=-0.133  up/down 644/1030
+reaction           right=50.1% auc=0.491 | confident n= 1674 right=51.1% net%=-0.002 (-0.273, 0.283) no-best3=-0.191  up/down 493/1181
+both               right=49.8% auc=0.492 | confident n= 1674 right=49.2% net%=+0.000 (-0.235, 0.267) no-best3=-0.147  up/down 561/1113
+keyword sentiment  right=47.7% auc=0.498 | confident n= 3922 right=47.9% net%=-0.281 (-0.393, -0.166) no-best3=-0.352  up/down 2910/1012
+keep going         right=46.1% auc=0.449 | confident n= 1674 right=44.7% net%=-0.529 (-0.758, -0.315) no-best3=-0.622  up/down 935/739
+fade               right=53.9% auc=0.551 | confident n= 1674 right=55.3% net%=+0.129 (-0.092, 0.37) no-best3=-0.020  up/down 739/935
+
+== DIRECTION to eod, FINAL TEST: 22065 stock-days, 30 days, up 51.8%
+words              right=50.1% auc=0.509 | confident n= 2582 right=50.5% net%=-0.208 (-0.331, -0.082) no-best3=-0.270  up/down 701/1881
+reaction           right=49.8% auc=0.503 | confident n= 1912 right=47.0% net%=-0.240 (-0.68, 0.268) no-best3=-0.397  up/down 154/1758
+both               right=49.8% auc=0.501 | confident n= 2047 right=47.2% net%=-0.312 (-0.773, 0.115) no-best3=-0.451  up/down 116/1931
+keyword sentiment  right=50.6% auc=0.498 | confident n= 5039 right=50.4% net%=-0.114 (-0.263, 0.042) no-best3=-0.205  up/down 3858/1181
+keep going         right=50.8% auc=0.508 | confident n= 3745 right=51.0% net%=+0.036 (-0.336, 0.368) no-best3=-0.212  up/down 1873/1872
+fade               right=49.2% auc=0.492 | confident n= 3745 right=49.0% net%=-0.436 (-0.774, -0.063) no-best3=-0.628  up/down 1872/1873
+
+== DIRECTION to eod, seen before: 12794 stock-days, 25 days, up 46.4%
+words              right=52.3% auc=0.512 | confident n= 1592 right=54.5% net%=-0.173 (-0.401, 0.059) no-best3=-0.300  up/down 162/1430
+reaction           right=53.0% auc=0.513 | confident n= 1587 right=57.1% net%=-0.078 (-0.38, 0.102) no-best3=-0.184  up/down 92/1495
+both               right=52.8% auc=0.511 | confident n= 1712 right=56.4% net%=-0.017 (-0.2, 0.182) no-best3=-0.094  up/down 92/1620
+keyword sentiment  right=49.2% auc=0.505 | confident n= 3054 right=50.0% net%=-0.155 (-0.281, -0.026) no-best3=-0.224  up/down 2257/797
+keep going         right=48.3% auc=0.478 | confident n= 1689 right=45.4% net%=-0.496 (-1.211, 0.154) no-best3=-0.843  up/down 936/753
+fade               right=51.7% auc=0.522 | confident n= 1689 right=54.6% net%=+0.096 (-0.56, 0.821) no-best3=-0.358  up/down 753/936
+both, only stocks with a known name: auc=0.501 n=21873
+down words: ['have', 'secured', 'project', 'on july', 'center', 'infrastructure', 'industry', 'data center', 'from', 'from the', 'has secured', 'inc has', 'as its', 'with neutral', 'capacity', 'fund', 'acquisition of', 'its new', 'of shares', 'has appointed', 'expanding', 'initiates coverage', 'into', 'for corporation', 'payable']
+up words: ['ai', 'research', 'net', 'june', 'may', 'income of', 'income', 'growth', 'conference', 'partners', 'customer', 'annual', 'agent', 'technologies', 'net income', 'in revenue', 'technology', 'conference inc', 'quarter', 'to the', 'driven', 'collaboration with', 'completed', 'support', 'successfully']
+type offering       n= 1961 first reaction=-0.72% then to close vs SPY=+0.013% (-0.167, 0.201) up 50.2%
+type FDA            n=  644 first reaction=-0.14% then to close vs SPY=-0.018% (-0.31, 0.281) up 49.2%
+type raises target  n= 3297 first reaction=+0.29% then to close vs SPY=+0.030% (-0.092, 0.147) up 48.9%
+type lowers target  n=  846 first reaction=-0.26% then to close vs SPY=-0.131% (-0.395, 0.103) up 48.5%
+type upgrade        n= 1960 first reaction=+1.30% then to close vs SPY=-0.085% (-0.213, 0.053) up 47.8%
+type downgrade      n= 1842 first reaction=-1.34% then to close vs SPY=-0.084% (-0.217, 0.051) up 48.4%
+type contract       n= 1267 first reaction=+0.26% then to close vs SPY=-0.119% (-0.291, 0.052) up 48.5%
+type acquire        n= 3966 first reaction=+0.35% then to close vs SPY=-0.194% (-0.3, -0.09) up 45.8%
+type class action   n=  660 first reaction=-0.14% then to close vs SPY=+0.048% (-0.16, 0.246) up 49.8%
+type guidance       n= 2226 first reaction=+0.23% then to close vs SPY=+0.060% (-0.16, 0.269) up 49.8%
+
+word model C by validation AUC: {0.0003: 0.505, 0.001: 0.507, 0.003: 0.507, 0.01: 0.506, 0.03: 0.505}
+
+== DIRECTION to 60m, validation: 16740 stock-days, 28 days, up 46.4%
+words              right=49.7% auc=0.507 | confident n= 1674 right=50.8% net%=-0.229 (-0.316, -0.14) no-best3=-0.287  up/down 1103/571
+reaction           right=50.6% auc=0.513 | confident n= 1674 right=53.2% net%=-0.062 (-0.246, 0.156) no-best3=-0.187  up/down 385/1289
+both               right=50.7% auc=0.514 | confident n= 1674 right=55.0% net%=+0.001 (-0.185, 0.203) no-best3=-0.106  up/down 359/1315
+keyword sentiment  right=49.5% auc=0.506 | confident n= 3922 right=49.6% net%=-0.255 (-0.325, -0.189) no-best3=-0.290  up/down 2910/1012
+keep going         right=44.6% auc=0.430 | confident n= 1674 right=41.0% net%=-0.457 (-0.623, -0.285) no-best3=-0.545  up/down 935/739
+fade               right=55.4% auc=0.570 | confident n= 1674 right=59.0% net%=+0.057 (-0.113, 0.222) no-best3=-0.039  up/down 739/935
+
+== DIRECTION to 60m, FINAL TEST: 22066 stock-days, 30 days, up 49.7%
+words              right=49.9% auc=0.497 | confident n= 2188 right=49.5% net%=-0.119 (-0.243, 0.026) no-best3=-0.202  up/down 733/1455
+reaction           right=48.6% auc=0.493 | confident n= 2089 right=49.8% net%=+0.029 (-0.219, 0.252) no-best3=-0.142  up/down 211/1878
+both               right=49.1% auc=0.497 | confident n= 1680 right=53.2% net%=+0.107 (-0.166, 0.343) no-best3=-0.060  up/down 166/1514
+keyword sentiment  right=50.2% auc=0.502 | confident n= 5039 right=50.2% net%=-0.198 (-0.296, -0.101) no-best3=-0.252  up/down 3858/1181
+keep going         right=48.5% auc=0.482 | confident n= 3746 right=47.8% net%=-0.208 (-0.38, -0.036) no-best3=-0.279  up/down 1873/1873
+fade               right=51.5% auc=0.518 | confident n= 3746 right=52.2% net%=-0.192 (-0.364, -0.016) no-best3=-0.308  up/down 1873/1873
+
+== DIRECTION to 60m, seen before: 12795 stock-days, 25 days, up 50.4%
+words              right=50.6% auc=0.510 | confident n= 1180 right=51.9% net%=-0.187 (-0.323, -0.053) no-best3=-0.269  up/down 430/750
+reaction           right=52.1% auc=0.532 | confident n= 1563 right=53.6% net%=-0.148 (-0.414, 0.17) no-best3=-0.333  up/down 176/1387
+both               right=52.3% auc=0.533 | confident n= 1434 right=53.7% net%=-0.101 (-0.386, 0.289) no-best3=-0.296  up/down 152/1282
+keyword sentiment  right=51.5% auc=0.507 | confident n= 3054 right=51.5% net%=-0.149 (-0.233, -0.069) no-best3=-0.205  up/down 2257/797
+keep going         right=48.3% auc=0.479 | confident n= 1690 right=47.6% net%=-0.239 (-0.54, 0.071) no-best3=-0.434  up/down 937/753
+fade               right=51.7% auc=0.521 | confident n= 1690 right=52.4% net%=-0.161 (-0.471, 0.118) no-best3=-0.336  up/down 753/937
+both, only stocks with a known name: auc=0.497 n=21874
+down words: ['of shares', 'advanced', 'inc has', 'of its', 'results corp', 'markets has', 'investors', 'combination', 'capital markets', 'initiates coverage', 'succeeding', 'of the', 'founder', 'sign', 'announces strategic', 'applications', 'on july', 'quantum', 'while increasing', 'granted', 'strategy', 'an agreement', 'industry', 'enters', 'from the']
+up words: ['june', 'in revenue', 'income', 'expansion', 'may', 'raising', 'research', 'published', 'quarter and', 'acquires', 'of common', 'earnings', 'to lead', 'operational', 'customer', 'investor conference', 'llp', 'releases', 'innovation', 'quarterly', 'growth', 'year and', 'agent', 'brands', 'public']
+
+word model C by validation AUC: {0.0003: 0.502, 0.001: 0.502, 0.003: 0.501, 0.01: 0.499, 0.03: 0.497}
+
+== DIRECTION to next, validation: 16733 stock-days, 28 days, up 43.6%
+words              right=51.1% auc=0.502 | confident n= 1674 right=54.1% net%=+0.105 (-0.107, 0.329) no-best3=-0.021  up/down 449/1225
+reaction           right=48.9% auc=0.488 | confident n= 1674 right=55.3% net%=+0.293 (-0.209, 0.859) no-best3=-0.138  up/down 214/1460
+both               right=49.0% auc=0.489 | confident n= 1674 right=55.6% net%=+0.323 (-0.124, 0.855) no-best3=-0.032  up/down 210/1464
+keyword sentiment  right=46.6% auc=0.498 | confident n= 3920 right=46.4% net%=-0.379 (-0.522, -0.233) no-best3=-0.458  up/down 2908/1012
+keep going         right=47.4% auc=0.464 | confident n= 1674 right=45.2% net%=-0.653 (-1.083, -0.154) no-best3=-0.952  up/down 936/738
+fade               right=52.6% auc=0.536 | confident n= 1674 right=54.8% net%=+0.253 (-0.236, 0.707) no-best3=+0.002  up/down 738/936
+
+== DIRECTION to next, FINAL TEST: 22055 stock-days, 30 days, up 53.3%
+words              right=47.5% auc=0.492 | confident n= 6112 right=45.7% net%=-0.479 (-0.829, -0.112) no-best3=-0.613  up/down 75/6037
+reaction           right=48.0% auc=0.488 | confident n= 1478 right=44.5% net%=-0.746 (-1.791, 0.312) no-best3=-1.432  up/down 205/1273
+both               right=48.3% auc=0.490 | confident n= 1563 right=44.8% net%=-0.693 (-1.67, 0.285) no-best3=-1.343  up/down 227/1336
+keyword sentiment  right=51.1% auc=0.497 | confident n= 5037 right=51.0% net%=-0.017 (-0.257, 0.238) no-best3=-0.190  up/down 3857/1180
+keep going         right=51.1% auc=0.515 | confident n= 3740 right=54.3% net%=+0.409 (-0.438, 1.163) no-best3=-0.247  up/down 1872/1868
+fade               right=48.9% auc=0.485 | confident n= 3740 right=45.7% net%=-0.809 (-1.578, 0.063) no-best3=-1.206  up/down 1868/1872
+
+== DIRECTION to next, seen before: 12532 stock-days, 24 days, up 47.4%
+words              right=52.5% auc=0.509 | confident n= 3136 right=52.7% net%=-0.117 (-0.311, 0.079) no-best3=-0.239  up/down 45/3091
+reaction           right=51.1% auc=0.499 | confident n=  501 right=51.1% net%=-0.464 (-1.626, 0.69) no-best3=-1.351  up/down 108/393
+both               right=51.0% auc=0.497 | confident n=  552 right=49.3% net%=-0.809 (-2.036, 0.389) no-best3=-1.745  up/down 123/429
+keyword sentiment  right=50.4% auc=0.509 | confident n= 3014 right=51.2% net%=-0.064 (-0.242, 0.128) no-best3=-0.176  up/down 2224/790
+keep going         right=49.3% auc=0.495 | confident n= 1671 right=47.3% net%=-0.351 (-1.647, 0.765) no-best3=-0.930  up/down 919/752
+fade               right=50.7% auc=0.505 | confident n= 1671 right=52.7% net%=-0.049 (-1.175, 1.215) no-best3=-0.937  up/down 752/919
+both, only stocks with a known name: auc=0.490 n=21872
+down words: ['its', 'have', 'inc has', 'project', 'september', 'secured', 'from', 'stock', 'increased its', 'quarter financial', 'ended', 'quarter ended', 'acquisition', 'million', 'an', 'completes', 'october', 'for the', 'entered', 'energy', 'international', 'to', 'entered into', 'has secured', 'support the']
+up words: ['ai', 'technology', 'over', 'second quarter', 'scheduled', 'lowering', 'offering', 'public', 'to the', 'from while', 'year', 'june', 'fourth', 'fiscal', 'second', 'access', 'net income', 'based', 'technologies', 'successfully', 'securities', 'of million', 'expansion', 'inc reports', 'annual']
