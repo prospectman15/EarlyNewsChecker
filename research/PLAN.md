@@ -67,3 +67,8 @@ news is not possible from this source. New dates for both parts:
 - Train 2026-05-13 to 2026-08-31; validation 2026-09-01 to 2026-10-09
 - Final test 2026-10-12 to 2026-11-20, looked at once
 - 2026-11-23 onward shown separately (seen in earlier tests)
+
+# Added after seeing train + validation only, before opening the final test
+On validation, stocks that jumped or fell most on the news tended to reverse. One extra guesser for
+the final test: **"fade"**, bet against the first reaction, using the same 10% cut-off as "keep going".
+It counts only under the same rule as the others. Model settings are locked: IEX ridge 50%, SIP ridge 30%.

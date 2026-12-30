@@ -14,7 +14,7 @@ def ci(df, col, n=4000):
     if len(g) < 3:
         return (np.nan, np.nan)
     i = rng.integers(0, len(g), (n, len(g)))
-    return tuple(np.round(np.percentile(g[i, 0].sum(1) / g[i, 1].sum(1), [2.5, 97.5]), 3))
+    return tuple(float(x) for x in np.round(np.percentile(g[i, 0].sum(1) / g[i, 1].sum(1), [2.5, 97.5]), 3))
 
 
 def diff_ci(a, b, col, n=4000):
@@ -24,7 +24,7 @@ def diff_ci(a, b, col, n=4000):
     i = rng.integers(0, len(days), (n, len(days)))
     with np.errstate(all="ignore"):
         x = A[i, 0].sum(1) / A[i, 1].sum(1) - B[i, 0].sum(1) / B[i, 1].sum(1)
-    return tuple(np.round(np.nanpercentile(x, [2.5, 97.5]), 3))
+    return tuple(float(z) for z in np.round(np.nanpercentile(x, [2.5, 97.5]), 3))
 
 
 def no_best(df, col, k=3):
@@ -167,7 +167,7 @@ def part2():
             a, b = q.loc[fi, N], q.loc[pi, N]
             r = gb().fit(a, q.up[fi], w[fi]).predict_proba(b)[:, 1] - 0.5
             both = gb().fit(a.assign(words=s_f), q.up[fi], w[fi]).predict_proba(b.assign(words=s_p))[:, 1] - 0.5
-            return {"words": s_p, "reaction": r, "both": both, "keyword sentiment": q.sent[pi].values, "keep going": q.react[pi].values}, t
+            return {"words": s_p, "reaction": r, "both": both, "keyword sentiment": q.sent[pi].values, "keep going": q.react[pi].values, "fade": -q.react[pi].values}, t
         pv, _ = fitpred(tr, va)
         cut = {k: np.quantile(np.abs(v), 0.9) for k, v in pv.items()}
         def show(name, idx, preds):
