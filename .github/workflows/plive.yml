@@ -33,6 +33,8 @@ jobs:
           echo "== positions"; curl -s "${H[@]}" $A/positions | python3 -c "import json,sys;[print({k:p.get(k) for k in ['symbol','qty','side','avg_entry_price','current_price','market_value','unrealized_pl']}) for p in json.load(sys.stdin)]"
           echo "== open orders"; curl -s "${H[@]}" "$A/orders?status=open" | python3 -c "import json,sys;[print({k:o.get(k) for k in ['symbol','side','type','qty','stop_price','status','submitted_at']}) for o in json.load(sys.stdin)]"
           echo "== AREC orders"; curl -s "${H[@]}" "$A/orders?status=all&symbols=AREC&limit=20" | python3 -c "import json,sys;[print({k:o.get(k) for k in ['side','type','qty','filled_qty','filled_avg_price','stop_price','status','submitted_at','filled_at']}) for o in json.load(sys.stdin)]"
+          echo "== order bac1168d"; curl -s "${H[@]}" $A/orders/bac1168d-8a6b-4c10-b435-4cc01155c3c3
+          echo; echo "== last 10 orders"; curl -s "${H[@]}" "$A/orders?status=all&limit=10&direction=desc" | python3 -c "import json,sys;[print({k:o.get(k) for k in ['symbol','side','type','qty','status','submitted_at','filled_at','filled_avg_price']}) for o in json.load(sys.stdin)]"
           for s in AREC NLST; do echo "== asset $s"; curl -s "${H[@]}" $A/assets/$s | python3 -c "import json,sys;a=json.load(sys.stdin);print({k:a.get(k) for k in ['symbol','exchange','status','tradable','shortable','easy_to_borrow','fractionable']})"; done
           } > check.txt 2>&1
           cat check.txt
