@@ -28,7 +28,7 @@ import sys
 
 import numpy as np
 import pandas as pd
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import engine as E
 
@@ -324,6 +324,65 @@ def live_stats() -> dict:
     return out
 
 
+def shadow_trades(bars_fn=None, now: datetime | None = None) -> dict:
+    """Score every live setup in live_entries.csv as a pretend trade (alerted or not:
+    past the daily cap, untradable on Alpaca, loss limit, late), using 5m bars and the
+    same exit rules as the alerts (stop, 60-min time stop, close). Writes
+    dataset/shadow_trades.csv; a setup is scored once its session has closed."""
+    import backfill as B
+    import timing as Tm
+    p_ent = os.path.join(E.DATA_DIR, "live_entries.csv")
+    p_out = os.path.join(E.DATA_DIR, "shadow_trades.csv")
+    if not os.path.exists(p_ent):
+        return {"setups": 0}
+    now = E.to_utc(now or E.utc_now())
+    ent = pd.read_csv(p_ent, dtype=str, keep_default_na=False)
+    done = pd.read_csv(p_out, dtype=str, keep_default_na=False) if os.path.exists(p_out) else pd.DataFrame()
+    have = set(done["signal_id"]) if len(done) else set()
+    todo = ent[~ent["signal_id"].isin(have)]
+    rows = []
+    if len(todo):
+        t0 = E.to_utc(pd.to_datetime(todo["entry_utc"]).min().to_pydatetime())
+        if bars_fn is None:
+            ab = B.AlpacaBarCache(t0 - timedelta(days=1), now)
+            bars_fn = lambda t: ab(t)
+        for _, r in todo.iterrows():
+            et = E.to_utc(r["entry_utc"])
+            sess = E.market_session_at(et)
+            close = sess[1] if sess else et
+            if now < close + timedelta(minutes=30):
+                continue  # session not over yet
+            b = bars_fn(r["ticker"])
+            if b is None or b.empty:
+                continue
+            st = Tm.Setup(stage="entry", entry_price=float(r["entry"]), stop=float(r["stop"]), entry_time=et)
+            ex = Tm.simulate_exit(b, st, int(r["side"]), close)
+            if ex.get("r") is None:
+                continue
+            t = {"entry": r["entry"], "stop": r["stop"], "exit_price": ex.get("exit_price")}
+            sent = r.get("sent") == "1"
+            rows.append({"signal_id": r["signal_id"], "ticker": r["ticker"], "side": r["side"],
+                         "entry_utc": r["entry_utc"], "entry": r["entry"], "stop": r["stop"],
+                         "alerted": int(sent), "why_not": "" if sent else r.get("skipped", ""),
+                         "spike": r.get("spike", ""), "first_source": r.get("first_source", ""),
+                         "exit": ex.get("exit"), "exit_price": ex.get("exit_price"), "r_gross": ex["r"],
+                         "r": round(ex["r"] - slip_cost(t, SLIPPAGE_PCT), 3)})
+    allr = pd.concat([done, pd.DataFrame(rows, dtype=str)], ignore_index=True) if rows else done
+    if rows:
+        allr.to_csv(p_out, index=False)
+    if not len(allr):
+        return {"setups": 0}
+    allr["r"] = pd.to_numeric(allr["r"], errors="coerce")
+    g = lambda d: {"n": int(len(d)), "win_rate": round(float((d["r"] > 0).mean()), 3) if len(d) else None,
+                   "avg_r": round(float(d["r"].mean()), 3) if len(d) else None}
+    reason = allr["why_not"].str.split(":").str[0].replace("", "alerted")
+    return {"setups": g(allr), "alerted": g(allr[allr["alerted"].astype(str) == "1"]),
+            "not_alerted": g(allr[allr["alerted"].astype(str) != "1"]),
+            "by_reason": {k: g(v) for k, v in allr.groupby(reason)},
+            "long": g(allr[allr["side"].astype(str) == "1"]), "short": g(allr[allr["side"].astype(str) == "-1"]),
+            "days": int(allr["entry_utc"].str[:10].nunique()), "new_tonight": len(rows)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-synthetic", action="store_true", help="for testing only")
@@ -343,6 +402,11 @@ def main() -> int:
         metrics["what_the_data_says"] = describe(df)
         metrics["source_stats"], metrics["source_weights"] = source_stats(df)
     metrics["live"] = live_stats()
+    try:
+        metrics["shadow"] = shadow_trades()
+    except Exception as e:  # never block training on this
+        log.warning("shadow trades: %s", e)
+        metrics["shadow"] = {"error": str(e)}
 
     tr, va, te = chrono_split(df) if len(df) else (df, df, df)
     if len(tr) < 50 or tr["label"].nunique() < 2 or len(va) < 10 or len(te) < 10:

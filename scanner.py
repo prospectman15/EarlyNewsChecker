@@ -70,6 +70,7 @@ MAX_WATCH_MSGS_PER_HOUR = int(E.env_float("MAX_WATCH_MSGS_PER_HOUR", 3))
 STRONG_RATIO = E.env_float("STRONG_RATIO", 5.0)   # used while the model is not trusted
 MAX_WATCHING = int(E.env_float("MAX_WATCHING", 600))   # prices come in bulk, so many watches are cheap
 MAX_ENTRIES_PER_DAY = int(E.env_float("MAX_ENTRIES_PER_DAY", 5))
+MIN_PRICE_USD = E.env_float("MIN_PRICE_USD", 5)  # no penny stocks: setups under this price are ignored
 # Paper sizing: Chase's $1,000 plan ($50-$250 positions, $50 daily loss limit) scaled 100x to the
 # $100,000 paper account so shorts work too (a real $1,000 account couldn't short: Alpaca needs $2,000+).
 ACCOUNT_USD = E.env_float("ACCOUNT_USD", 100000)
@@ -764,19 +765,9 @@ class Scanner:
         return False
 
     def check_entries(self, now: datetime):
+        # Watching continues after the daily cap or loss limit: those setups are not alerted
+        # or traded, but are logged in live_entries.csv and scored overnight as pretend trades.
         watch = self.state.get("watch", {})
-        if watch and self.loss_limit_hit(now):
-            for t in watch:
-                self.note_watch(now, t, "daily loss limit")
-            watch.clear()
-            return
-        if self.entries_today(now)["n"] >= MAX_ENTRIES_PER_DAY:
-            if watch:
-                log.info("daily cap of %d entries reached; dropping %d watches", MAX_ENTRIES_PER_DAY, len(watch))
-                for t in watch:
-                    self.note_watch(now, t, "daily cap reached")
-                watch.clear()
-            return
         if watch and hasattr(self.bars_fn, "prefetch"):
             try:
                 self.bars_fn.prefetch(list(watch), now)
@@ -830,6 +821,10 @@ class Scanner:
                 stale = f"setup confirmed {age:.0f} min ago"
             elif risk > 0 and (int(w["side"]) * (last - s.stop) <= 0 or abs(last - s.entry_price) > risk):
                 stale = "price already moved more than 1R from the entry"
+            if s.entry_price < MIN_PRICE_USD:  # no penny stocks: not alerted, traded or recorded
+                log.info("ENTRY %s ignored: price %.2f under $%g", t, s.entry_price, MIN_PRICE_USD)
+                self.note_watch(now, t, f"under ${MIN_PRICE_USD:g}")
+                continue
             cap = self.entries_today(now)
             row = {"signal_id": w["signal_id"], "ticker": t, "side": w["side"], "entry_utc": E.iso(s.entry_time),
                    "entry": round(s.entry_price, 4), "stop": round(s.stop, 4), "rvol": round(s.rvol or 0, 2),
@@ -871,11 +866,8 @@ class Scanner:
             E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
             self.note_watch(now, t, "ENTRY " + ("long" if w["side"] > 0 else "short"))
             cap["n"] += 1
-            if cap["n"] >= MAX_ENTRIES_PER_DAY:
-                log.info("daily cap of %d entries reached", MAX_ENTRIES_PER_DAY)
-                for x in watch:
-                    self.note_watch(now, x, "daily cap reached")
-                watch.clear()
+            if cap["n"] == MAX_ENTRIES_PER_DAY:
+                log.info("daily cap of %d entries reached; later setups are only recorded", MAX_ENTRIES_PER_DAY)
 
 
 class Paper:
