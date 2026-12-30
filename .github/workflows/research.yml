@@ -1,0 +1,32 @@
+name: research-replay
+# Research branch only: offline test, no alerts, no orders, no changes to main.
+on:
+  push:
+    branches: [claude/project-thread-cvtk9h]
+    paths: [research/RUN]
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Replay
+        run: |
+          set -o pipefail
+          python research/replay.py $(cat research/RUN) 2>&1 | tee research/run.log
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -c 20000 research/run.log > research/run.tail && mv research/run.tail research/run.log
+          git add research && git commit -m "research: replay output [skip ci]" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
