@@ -11,6 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Score real live setups as pretend trades (runner only, nothing committed to main)
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          python -c "import json,train; print(json.dumps(train.shadow_trades(), indent=1))" > shadow.txt 2>&1 || true
+          cat shadow.txt; head -40 dataset/shadow_trades.csv >> shadow.txt 2>/dev/null || true
       - name: Read-only look at the paper account (positions, open orders, AREC/NLST assets, recent AREC orders)
         env:
           K: ${{ secrets.ALPACA_API_KEY }}
@@ -29,4 +39,4 @@ jobs:
       - name: Save to data-hold
         run: |
           git config user.name probe; git config user.email probe@users.noreply.github.com
-          git checkout -q --orphan data-hold && git rm -rq --cached . && git add check.txt && git commit -qm "probe: paper account check" && git push -qf origin HEAD:data-hold
+          git checkout -q --orphan data-hold && git rm -rq --cached . && git add check.txt shadow.txt && git commit -qm "probe: paper account check" && git push -qf origin HEAD:data-hold
