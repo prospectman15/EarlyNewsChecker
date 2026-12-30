@@ -400,17 +400,16 @@ def direction(f: dict) -> str:
     return "Bullish" if s > 0.15 else "Bearish" if s < -0.15 else "Mixed"
 
 
+# The longest record we can measure (Alpaca news starts May 2026):
+# news setups over $5 on the live IEX feed, first 5 a day, filled 2 minutes after the entry bar, 0.1% per fill.
+REPLAY_RECORD = ("these rules lost money in a 7-month replay at realistic prices (May 13 to Dec 29, 2026, "
+                 "news setups): 748 entries, 27% winners, average -0.14R.")
+
+
 def track_record(metrics: dict) -> str:
-    """Replay of this exact rule (news -> price confirmation, first entries of the day)."""
-    full = metrics.get("entry_backtest_all_signals") or {}
-    bt = full.get("first_per_day") or full
-    n = int(bt.get("trades") or 0)
-    if not n:
-        return "not measured yet, treat as unproven."
-    slip = full.get("slippage_pct_each_way")
-    txt = (f"{n} past entries: {bt['win_rate']:.0%} winners, average {bt['avg_r']:+.2f}R"
-           + (f" after {slip:g}% slippage each way" if slip else "") + f" ({full.get('period', '')}).")
-    txt += " Short history, treat as unproven." if full.get("trading_days", 0) < 60 else ""
+    """The long replay of these rules plus live paper results. The nightly replay in
+    metrics.json covers only a few weeks, so it is not quoted in alerts."""
+    txt = REPLAY_RECORD
     live = metrics.get("live") or {}
     if live.get("paper_trades"):
         txt += (f" Live paper so far: {live['paper_trades']} trades, {live['win_rate']:.0%} winners, "

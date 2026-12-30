@@ -40,6 +40,7 @@ MIN_TEST_MOVES = 15    # big moves needed in the test set
 LIFT_NEEDED = 1.2      # precision must beat the base rate by 20%
 SLIPPAGE_PCT = float(os.getenv("SLIPPAGE_PCT", "0.1"))   # per fill, applied to every replayed trade
 DAILY_LOSS_LIMIT_R = float(os.getenv("DAILY_LOSS_LIMIT_R", "4"))  # same as the scanner's
+_MINUTES: dict = {}   # 1-minute bars already downloaded this run
 ENTRIES_PER_DAY = 5    # live cap on ENTRY alerts (scanner MAX_ENTRIES_PER_DAY)
 OPEN_PICKS = 5         # overnight news names watched at each open
 ALERTS_PER_DAY = 5     # target in-hours alerts per trading day when picking the threshold
@@ -138,10 +139,19 @@ def describe(df: pd.DataFrame) -> dict:
     return out
 
 
+def minute_bars(ticker: str, entry_time, close) -> pd.DataFrame:
+    """1-minute bars from the entry to the close (Alpaca), to score a trade at realistic prices."""
+    key = (ticker, E.iso(entry_time))
+    if key not in _MINUTES:
+        _MINUTES[key] = E.alpaca_bars(ticker, entry_time, close, "1Min")
+    return _MINUTES[key]
+
+
 def slip_cost(t: dict, pct: float) -> float:
     """R lost to slippage of `pct` percent on both the entry and the exit fill."""
     risk = abs(float(t["entry"]) - float(t["stop"]))
-    px = float(t["entry"]) + float(t["exit_price"] if t.get("exit_price") is not None else t["entry"])
+    fill = float(t["fill"] if t.get("fill") is not None else t["entry"])
+    px = fill + float(t["exit_price"] if t.get("exit_price") is not None else fill)
     return px * pct / 100 / risk if risk else 0.0
 
 
@@ -223,7 +233,14 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
         st, side = Tm.evaluate_either(upto, r["t"].to_pydatetime(), ref)
         if st.stage == "entry" and side:
             sess = E.market_session_at(st.entry_time)
-            ex = Tm.simulate_exit(win, st, side, sess[1] if sess else st.entry_time)
+            close = sess[1] if sess else st.entry_time
+            if E.alpaca_headers():
+                ex = Tm.simulate_live(minute_bars(r["ticker"], st.entry_time, close), st, side, close)
+                if ex["r"] is None:   # the live scanner would have skipped it: price already gone
+                    funnel["price_moved_before_fill"] = funnel.get("price_moved_before_fill", 0) + 1
+                    continue
+            else:
+                ex = Tm.simulate_exit(win, st, side, close)
             trades.append({"ticker": r["ticker"], "signal_id": r["signal_id"], "side": side, "when": r["when"],
                            "sentiment": float(r.get("sentiment_mean") or 0),
                            "entry_utc": E.iso(st.entry_time), "entry": round(st.entry_price, 4),
@@ -259,6 +276,7 @@ def entry_backtest(sig: pd.DataFrame, bars_fn=None) -> dict:
            "by_when": {w: summ([t for t in trades if t["when"] == w]) for w in ("in_hours", "at_open")},
            "trading_days": int(len({t["entry_utc"][:10] for t in trades})),
            "slippage_pct_each_way": SLIPPAGE_PCT,
+           "fills": "live-like 1-minute" if E.alpaca_headers() else "planned price (optimistic)",
            "avg_r_by_slippage": sens(trades),
            # a $1,000 account can't short: what the long side alone did, first 5 setups a day
            "first_per_day_long_only": summ(loss_limited([t for t in trades if t["side"] > 0], ENTRIES_PER_DAY, 1e9)),
@@ -326,10 +344,10 @@ def live_stats() -> dict:
 
 def shadow_trades(bars_fn=None, now: datetime | None = None) -> dict:
     """Score every live setup in live_entries.csv as a pretend trade (alerted or not:
-    past the daily cap, untradable on Alpaca, loss limit, late), using 5m bars and the
-    same exit rules as the alerts (stop, 60-min time stop, close). Writes
-    dataset/shadow_trades.csv; a setup is scored once its session has closed."""
-    import backfill as B
+    past the daily cap, untradable on Alpaca, loss limit, late), on 1-minute bars at the
+    price the live scanner could have got (timing.simulate_live). Writes
+    dataset/shadow_trades.csv; a setup is scored once its session has closed. Rows scored
+    the old way (at the planned price, no `fill` column) are scored again."""
     import timing as Tm
     p_ent = os.path.join(E.DATA_DIR, "live_entries.csv")
     p_out = os.path.join(E.DATA_DIR, "shadow_trades.csv")
@@ -338,41 +356,40 @@ def shadow_trades(bars_fn=None, now: datetime | None = None) -> dict:
     now = E.to_utc(now or E.utc_now())
     ent = pd.read_csv(p_ent, dtype=str, keep_default_na=False)
     done = pd.read_csv(p_out, dtype=str, keep_default_na=False) if os.path.exists(p_out) else pd.DataFrame()
+    if "fill" not in done.columns:
+        done = pd.DataFrame()
     have = set(done["signal_id"]) if len(done) else set()
     todo = ent[~ent["signal_id"].isin(have)]
     rows = []
     if len(todo):
-        t0 = E.to_utc(pd.to_datetime(todo["entry_utc"]).min().to_pydatetime())
-        if bars_fn is None:
-            ab = B.AlpacaBarCache(t0 - timedelta(days=1), now)
-            bars_fn = lambda t: ab(t)
         for _, r in todo.iterrows():
             et = E.to_utc(r["entry_utc"])
             sess = E.market_session_at(et)
             close = sess[1] if sess else et
             if now < close + timedelta(minutes=30):
                 continue  # session not over yet
-            b = bars_fn(r["ticker"])
+            b = (bars_fn or minute_bars)(r["ticker"], et, close)
             if b is None or b.empty:
                 continue
             st = Tm.Setup(stage="entry", entry_price=float(r["entry"]), stop=float(r["stop"]), entry_time=et)
-            ex = Tm.simulate_exit(b, st, int(r["side"]), close)
-            if ex.get("r") is None:
-                continue
-            t = {"entry": r["entry"], "stop": r["stop"], "exit_price": ex.get("exit_price")}
+            ex = Tm.simulate_live(b, st, int(r["side"]), close)
+            t = {"entry": r["entry"], "stop": r["stop"], "exit_price": ex["exit_price"], "fill": ex["fill"]}
+            filled = ex["r"] is not None   # else the price had already gone: recorded, not counted
             sent = r.get("sent") == "1"
             rows.append({"signal_id": r["signal_id"], "ticker": r["ticker"], "side": r["side"],
                          "entry_utc": r["entry_utc"], "entry": r["entry"], "stop": r["stop"],
                          "alerted": int(sent), "why_not": "" if sent else r.get("skipped", ""),
                          "spike": r.get("spike", ""), "first_source": r.get("first_source", ""),
-                         "exit": ex.get("exit"), "exit_price": ex.get("exit_price"), "r_gross": ex["r"],
-                         "r": round(ex["r"] - slip_cost(t, SLIPPAGE_PCT), 3)})
+                         "fill": ex["fill"] if filled else "", "exit": ex["exit"],
+                         "exit_price": ex["exit_price"] if filled else "", "r_gross": ex["r"] if filled else "",
+                         "r": round(ex["r"] - slip_cost(t, SLIPPAGE_PCT), 3) if filled else ""})
     allr = pd.concat([done, pd.DataFrame(rows, dtype=str)], ignore_index=True) if rows else done
     if rows:
         allr.to_csv(p_out, index=False)
     if not len(allr):
         return {"setups": 0}
     allr["r"] = pd.to_numeric(allr["r"], errors="coerce")
+    n_all, allr = len(allr), allr.dropna(subset=["r"])
     g = lambda d: {"n": int(len(d)), "win_rate": round(float((d["r"] > 0).mean()), 3) if len(d) else None,
                    "avg_r": round(float(d["r"].mean()), 3) if len(d) else None}
     reason = allr["why_not"].str.split(":").str[0].replace("", "alerted")
@@ -380,7 +397,8 @@ def shadow_trades(bars_fn=None, now: datetime | None = None) -> dict:
             "not_alerted": g(allr[allr["alerted"].astype(str) != "1"]),
             "by_reason": {k: g(v) for k, v in allr.groupby(reason)},
             "long": g(allr[allr["side"].astype(str) == "1"]), "short": g(allr[allr["side"].astype(str) == "-1"]),
-            "days": int(allr["entry_utc"].str[:10].nunique()), "new_tonight": len(rows)}
+            "days": int(allr["entry_utc"].str[:10].nunique()), "new_tonight": len(rows),
+            "price_moved_before_fill": n_all - len(allr)}
 
 
 def main() -> int:
