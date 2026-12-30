@@ -21,7 +21,7 @@ jobs:
       - name: Replay
         run: |
           set -o pipefail
-          python research/$(cat research/RUN) 2>&1 | tee research/run.log
+          python $(cat research/RUN) 2>&1 | tee research/run.log; cp model/metrics.json dataset/shadow_trades.csv research/
       - name: Commit results
         if: always()
         run: |
