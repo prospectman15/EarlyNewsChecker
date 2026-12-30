@@ -1,8 +1,8 @@
 name: scan
 
-# Live scanner. One long run per weekday covers pre-market through the close:
-# the 11:30 UTC run loops for ~5h45m, the 17:00 UTC run queues behind it and
-# continues until 15 minutes after the close. scanner.py only sends Discord
+# Live scanner. A weekday run loops from pre-market until 15 minutes after the close.
+# GitHub stops a job after 6 hours, so when the loop's own limit (345 min) comes first,
+# the run starts a follow-on run that picks up from the committed state. scanner.py only sends Discord
 # messages while the NYSE is open (holidays and early closes included).
 on:
   schedule:
@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # lets a run start its own follow-on run
 
 concurrency:
   group: live-scan
@@ -38,6 +39,8 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # latest state, not the commit from when this run was queued
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -67,7 +70,16 @@ jobs:
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -qm "scan: dataset update [skip ci]"
           for i in 1 2 3; do
-            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull -q --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
             sleep $((i * 10))
           done
           echo "::error::push failed after 3 attempts"; exit 1
+      - name: Start follow-on run if the market is still open
+        if: ${{ always() && hashFiles('CONTINUE_SCAN') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/scan.yml/dispatches" \
+            -f ref="${GITHUB_REF_NAME}" -f "inputs[mode]=${{ inputs.mode || 'loop' }}"
+          echo "follow-on run requested"

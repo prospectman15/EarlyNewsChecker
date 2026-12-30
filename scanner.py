@@ -841,6 +841,13 @@ class Scanner:
                 self.note_watch(now, t, "skipped, " + stale)
                 E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
                 continue
+            why = self.paper.untradable(t, int(w["side"]))
+            if why:
+                log.info("ENTRY %s not alerted: %s", t, why)
+                row.update(sent=0, paper="", skipped="untradable: " + why)
+                self.note_watch(now, t, "not alerted, " + why)
+                E.append_rows(LIVE_ENTRIES_CSV, LIVE_ENTRY_FIELDS, [row], key="signal_id")
+                continue
             if self.paper.enabled and self.loss_limit_hit(now):
                 row.update(sent=0, paper="", skipped="daily loss limit")
                 self.note_watch(now, t, "daily loss limit")
@@ -896,6 +903,23 @@ class Paper:
             return max(0.0, (float(p["entry_fill"]) - float(p["stop"])) * p["side"] * float(p["filled_qty"]))
         return float(p.get("notional", 0)) * float(p.get("stop_pct", 0))
 
+    def untradable(self, t: str, side: int) -> str:
+        """Why Alpaca can't take this trade ('' if it can). Checked before an ENTRY alert."""
+        if not self.enabled:
+            return ""
+        if side < 0 and not ALLOW_SHORT:
+            return "shorting is switched off"
+        try:
+            a = self._req("GET", f"/assets/{t}")
+        except Exception as e:
+            log.warning("paper asset %s: %s", t, e)
+            return ""  # can't tell: let the alert go out
+        if not a.get("tradable"):
+            return f"Alpaca can't trade this stock ({a.get('exchange') or 'not listed'})"
+        if side < 0 and not (a.get("shortable") and a.get("easy_to_borrow")):
+            return "not available to short on Alpaca"
+        return ""
+
     def open(self, t: str, side: int, s: T.Setup, signal_id: str, now: datetime, confidence: float = 0.0) -> str:
         """Market order in whole shares: $5,000 for the weakest setup up to $25,000
         for the strongest hype spike. The stop is a separate order once filled."""
@@ -912,8 +936,10 @@ class Paper:
             acct = self._req("GET", "/account")
             if acct.get("trading_blocked") or acct.get("account_blocked"):
                 return "paper account blocked"
+            a = self._req("GET", f"/assets/{t}")
+            if not a.get("tradable"):
+                return f"no paper trade: Alpaca can't trade this stock ({a.get('exchange') or 'not listed'})"
             if side < 0:
-                a = self._req("GET", f"/assets/{t}")
                 if not (a.get("shortable") and a.get("easy_to_borrow")):
                     return "no paper trade: not available to short on Alpaca"
             o = self._req("POST", "/orders", json={
@@ -979,22 +1005,34 @@ class Paper:
                         continue
                     p["entry_fill"], p["filled_qty"] = float(o["filled_avg_price"]), int(float(o["filled_qty"]))
                     p["risk"] = abs(p["entry_fill"] - p["stop"]) or p["risk"]
-                if not p.get("stop_id") and not p.get("closing_id"):
-                    if (p["entry_fill"] - p["stop"]) * p["side"] <= 0:
-                        self._close(t, p, "filled past the stop")
-                    else:
-                        st = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]),
-                                                                "side": "sell" if p["side"] > 0 else "buy",
-                                                                "type": "stop", "stop_price": f"{p['stop']:.2f}",
-                                                                "time_in_force": "day"})
-                        p["stop_id"] = st["id"]
-                    continue
                 if p.get("stop_id") and not p.get("closing_id"):
                     so = self._req("GET", f"/orders/{p['stop_id']}")
                     if so["status"] == "filled":
                         self._record(t, p, float(so["filled_avg_price"]), "stop", so["filled_at"], dry_run)
                         del self.pos[t]
                         continue
+                opened_day = E.to_utc(p["opened_utc"]).astimezone(E.ET).date()
+                if not p.get("closing_id") and (late or opened_day != et.date()):
+                    # never held overnight: anything left from an earlier day (or near the close) goes now;
+                    # outside hours the market order waits for the next open
+                    self._close(t, p, "close of day" if opened_day == et.date() else "left open overnight")
+                    continue
+                if not p.get("stop_id") and not p.get("closing_id"):
+                    if (p["entry_fill"] - p["stop"]) * p["side"] <= 0:
+                        self._close(t, p, "filled past the stop")
+                    else:
+                        try:
+                            st = self._req("POST", "/orders", json={"symbol": t, "qty": str(p["filled_qty"]),
+                                                                    "side": "sell" if p["side"] > 0 else "buy",
+                                                                    "type": "stop", "stop_price": f"{p['stop']:.2f}",
+                                                                    "time_in_force": "day"})
+                            p["stop_id"] = st["id"]
+                        except Exception as e:
+                            # e.g. "stop price must be less than current price": the price is already through
+                            # the stop, so get out now instead of holding an unprotected position
+                            log.warning("paper stop %s rejected (%s); closing at market", t, e)
+                            self._close(t, p, "stop rejected, price past the stop")
+                    continue
                 if p.get("closing_id"):
                     c = self._req("GET", f"/orders/{p['closing_id']}")
                     if c["status"] == "filled":
@@ -1003,10 +1041,7 @@ class Paper:
                     elif c["status"] in ("canceled", "expired", "rejected"):
                         p.pop("closing_id")
                     continue
-                opened_day = E.to_utc(p["opened_utc"]).astimezone(E.ET).date()
-                if late or opened_day != et.date():
-                    self._close(t, p, "close of day")
-                elif now >= E.to_utc(p["opened_utc"]) + timedelta(minutes=60) and not p.get("time_checked"):
+                if now >= E.to_utc(p["opened_utc"]) + timedelta(minutes=60) and not p.get("time_checked"):
                     p["time_checked"] = True
                     pos = self._req("GET", f"/positions/{t}")
                     if (float(pos["current_price"]) - p["entry_fill"]) * p["side"] / p["risk"] < 0.5:
@@ -1102,11 +1137,13 @@ def commit_dataset() -> None:
         return
     branch = os.getenv("GITHUB_REF_NAME", "main")
     cmds = [["git", "add", "dataset/"], ["git", "commit", "-qm", "scan: dataset update [skip ci]"],
-            ["git", "pull", "-q", "--rebase", "origin", branch], ["git", "push", "-q", "origin", f"HEAD:{branch}"]]
+            ["git", "pull", "-q", "--rebase", "-X", "theirs", "origin", branch], ["git", "push", "-q", "origin", f"HEAD:{branch}"]]
     for c in cmds:
         r = subprocess.run(c, capture_output=True, text=True)
         if r.returncode and c[1] != "commit":
             log.error("%s failed: %s", " ".join(c), r.stderr[-300:])
+            if c[1] == "pull":
+                subprocess.run(["git", "rebase", "--abort"], capture_output=True)
             return
 
 
@@ -1130,11 +1167,13 @@ def main() -> int:
         sc.cycle()
         return 0
     t0 = last_commit = time.time()
+    finished = False
     while time.time() - t0 < a.max_minutes * 60:
         now = E.utc_now()
         nxt_open, close = E.next_session_open(now)  # current session if open
         if nxt_open - now > timedelta(hours=2.5) or now > close + timedelta(minutes=15):
             log.info("outside pre-market/regular hours (next open %s); stopping", E.iso(nxt_open))
+            finished = True
             break
         try:
             sc.cycle(now)
@@ -1146,6 +1185,9 @@ def main() -> int:
         time.sleep(POLL_SECONDS)
     if sc.collector:
         sc.collector.stop.set()
+    if not finished:  # GitHub's 6-hour job limit came first: scan.yml starts a follow-on run
+        log.info("time limit reached before the close; asking for a continuation run")
+        open("CONTINUE_SCAN", "w").write(E.iso(E.utc_now()))
     return 0
 
 
