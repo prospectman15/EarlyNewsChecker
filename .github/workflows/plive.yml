@@ -5,56 +5,28 @@ on:
 permissions:
   contents: write
 jobs:
-  orders:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: next }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip }
-      - run: pip install -r requirements.txt
-      - name: Paper order round trip with the real Paper class (1 share long, 1 share short)
+        with: { ref: main }
+      - name: Read-only look at the paper account (positions, open orders, AREC/NLST assets, recent AREC orders)
         env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          K: ${{ secrets.ALPACA_API_KEY }}
+          S: ${{ secrets.ALPACA_SECRET_KEY }}
         run: |
-          set +e
-          python - <<'PY' > check.txt 2>&1
-          import time, requests, scanner as S, engine as E, timing as T
-          from datetime import timedelta
-          def last(sym):
-              r = requests.get(f"{E.ALPACA_DATA}/v2/stocks/{sym}/trades/latest", params={"feed": "iex"}, headers=E.alpaca_headers(), timeout=20).json()
-              return float(r["trade"]["p"])
-          st = {}
-          pp = S.Paper(st, True)
-          for sym, side in (("F", 1), ("T", -1)):
-              px = last(sym)
-              S.MIN_POSITION_USD = S.MAX_POSITION_USD = px * 1.5   # exactly 1 share
-              stop = px * (0.98 if side > 0 else 1.02)
-              now = E.utc_now()
-              note = pp.open(sym, side, T.Setup(stage="entry", entry_price=px, stop=stop, entry_time=now), f"TEST-{sym}", now, 0.0)
-              print(sym, "open:", note)
-              p = st["paper"].get(sym)
-              for i in range(20):
-                  pp.manage(E.utc_now(), True)
-                  if p and p.get("stop_id"): break
-                  time.sleep(3)
-              print(sym, "filled", p.get("entry_fill"), "qty", p.get("filled_qty"), "stop_id", p.get("stop_id"))
-              so = pp._req("GET", f"/orders/{p['stop_id']}")
-              print(sym, "stop order:", so["side"], so["type"], so["stop_price"], so["status"])
-              pp._close(sym, p, "test round trip")
-              for i in range(20):
-                  pp.manage(E.utc_now(), True)
-                  if sym not in st["paper"]: break
-                  time.sleep(3)
-              print(sym, "closed:", sym not in st["paper"], "stop now:", pp._req("GET", f"/orders/{so['id']}")["status"])
-          print("open positions F/T:", [x["symbol"] for x in pp._req("GET", "/positions") if x["symbol"] in ("F", "T")])
-          print(open("dataset/paper_trades.csv").read())
-          PY
-          cat check.txt; exit 0
-      - name: Save
-        if: always()
+          H=(-H "APCA-API-KEY-ID: $K" -H "APCA-API-SECRET-KEY: $S")
+          A=https://paper-api.alpaca.markets/v2
+          {
+          echo "== account"; curl -s "${H[@]}" $A/account | python3 -c "import json,sys;a=json.load(sys.stdin);print({k:a.get(k) for k in ['equity','last_equity','cash','long_market_value','short_market_value','status']})"
+          echo "== positions"; curl -s "${H[@]}" $A/positions | python3 -c "import json,sys;[print({k:p.get(k) for k in ['symbol','qty','side','avg_entry_price','current_price','market_value','unrealized_pl']}) for p in json.load(sys.stdin)]"
+          echo "== open orders"; curl -s "${H[@]}" "$A/orders?status=open" | python3 -c "import json,sys;[print({k:o.get(k) for k in ['symbol','side','type','qty','stop_price','status','submitted_at']}) for o in json.load(sys.stdin)]"
+          echo "== AREC orders"; curl -s "${H[@]}" "$A/orders?status=all&symbols=AREC&limit=20" | python3 -c "import json,sys;[print({k:o.get(k) for k in ['side','type','qty','filled_qty','filled_avg_price','stop_price','status','submitted_at','filled_at']}) for o in json.load(sys.stdin)]"
+          for s in AREC NLST; do echo "== asset $s"; curl -s "${H[@]}" $A/assets/$s | python3 -c "import json,sys;a=json.load(sys.stdin);print({k:a.get(k) for k in ['symbol','exchange','status','tradable','shortable','easy_to_borrow','fractionable']})"; done
+          } > check.txt 2>&1
+          cat check.txt
+      - name: Save to data-hold
         run: |
-          mkdir o && cp check.txt o/; cd o && git init -q && git checkout -q -b data-hold && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "order check [skip ci]"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-hold
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git checkout -q --orphan data-hold && git rm -rq --cached . && git add check.txt && git commit -qm "probe: paper account check" && git push -qf origin HEAD:data-hold
