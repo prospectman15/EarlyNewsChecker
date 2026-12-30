@@ -60,3 +60,10 @@ average return on those calls after 0.2% round-trip cost.
 **Works only if,** on the final test, the confident calls earn more than zero after costs with a
 95% whole-day interval above zero, and still do without their best 3 days.
 Results by news type (earnings, offering, FDA and so on) are descriptive only.
+
+# Change made after a data check, still before any result
+Alpaca returns prices for 2024 onward but no headlines before about 2026-05-12, so two years of
+news is not possible from this source. New dates for both parts:
+- Train 2026-05-13 to 2026-08-31; validation 2026-09-01 to 2026-10-09
+- Final test 2026-10-12 to 2026-11-20, looked at once
+- 2026-11-23 onward shown separately (seen in earlier tests)
