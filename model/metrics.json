@@ -1,5 +1,5 @@
 {
-  "trained_utc": "2026-12-29T22:37:35Z",
+  "trained_utc": "2026-12-30T02:53:34Z",
   "label_horizon": "ret_eod",
   "move_threshold_pct": 3.0,
   "n_real_labelled": 87398,
@@ -285,6 +285,47 @@
     "high_spike_avg_r": -0.723,
     "low_spike_avg_r": 0.593
   },
+  "shadow": {
+    "setups": {
+      "n": 21,
+      "win_rate": 0.333,
+      "avg_r": 0.221
+    },
+    "alerted": {
+      "n": 19,
+      "win_rate": 0.368,
+      "avg_r": 0.362
+    },
+    "not_alerted": {
+      "n": 2,
+      "win_rate": 0.0,
+      "avg_r": -1.116
+    },
+    "by_reason": {
+      "alerted": {
+        "n": 19,
+        "win_rate": 0.368,
+        "avg_r": 0.362
+      },
+      "price already moved more than 1R from the entry": {
+        "n": 2,
+        "win_rate": 0.0,
+        "avg_r": -1.116
+      }
+    },
+    "long": {
+      "n": 11,
+      "win_rate": 0.364,
+      "avg_r": 0.398
+    },
+    "short": {
+      "n": 10,
+      "win_rate": 0.3,
+      "avg_r": 0.027
+    },
+    "days": 4,
+    "new_tonight": 21
+  },
   "status": "trained",
   "split": {
     "train": [
@@ -319,12 +360,12 @@
     "period": "2026-12-07 to 2026-12-28",
     "watches_replayed": 408,
     "funnel": {
-      "no_volume": 221,
-      "no_entry_within_60m": 56,
       "no_momentum": 96,
       "entry": 7,
-      "no_pullback": 14,
-      "impulse_lost": 9,
+      "no_volume": 221,
+      "no_entry_within_60m": 54,
+      "impulse_lost": 10,
+      "no_pullback": 15,
       "pullback_collapse": 5
     },
     "trades": 7,
