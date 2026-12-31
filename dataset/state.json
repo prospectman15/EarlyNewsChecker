@@ -165,6 +165,11 @@
    "direction": "Mixed",
    "signal_id": "API-1798735522"
   },
+  "APPS": {
+   "at": "2026-12-31T20:59:11Z",
+   "direction": "Bullish",
+   "signal_id": "APPS-1798747507"
+  },
   "APVO": {
    "at": "2026-12-31T17:10:35Z",
    "direction": "Bullish",
@@ -201,9 +206,9 @@
    "signal_id": "ASTS-1798660204"
   },
   "ATXG": {
-   "at": "2026-12-31T19:49:19Z",
-   "direction": "Bearish",
-   "signal_id": "ATXG-1798746233"
+   "at": "2026-12-31T20:52:31Z",
+   "direction": "Mixed",
+   "signal_id": "ATXG-1798746996"
   },
   "AUPH": {
    "at": "2026-12-30T17:47:53Z",
@@ -349,6 +354,11 @@
    "at": "2026-12-31T18:53:16Z",
    "direction": "Bearish",
    "signal_id": "BROS-1798739968"
+  },
+  "BVC": {
+   "at": "2026-12-31T20:50:17Z",
+   "direction": "Bearish",
+   "signal_id": "BVC-1798749812"
   },
   "BZAI": {
    "at": "2026-12-31T17:47:00Z",
@@ -636,9 +646,9 @@
    "signal_id": "ETSY-1798640864"
   },
   "F": {
-   "at": "2026-12-30T14:49:07Z",
-   "direction": "Mixed",
-   "signal_id": "F-1798640400"
+   "at": "2026-12-31T20:59:11Z",
+   "direction": "Bearish",
+   "signal_id": "F-1798749309"
   },
   "FBDT": {
    "at": "2026-12-31T15:38:21Z",
@@ -734,6 +744,11 @@
    "at": "2026-12-30T15:29:42Z",
    "direction": "Mixed",
    "signal_id": "GEOS-1798644542"
+  },
+  "GEV": {
+   "at": "2026-12-31T20:48:04Z",
+   "direction": "Mixed",
+   "signal_id": "GEV-1798749963"
   },
   "GLW": {
    "at": "2026-12-31T18:10:27Z",
@@ -1101,9 +1116,9 @@
    "signal_id": "MTN-1798741451"
   },
   "MU": {
-   "at": "2026-12-31T19:24:54Z",
-   "direction": "Mixed",
-   "signal_id": "MU-1798741539"
+   "at": "2026-12-31T20:45:51Z",
+   "direction": "Bullish",
+   "signal_id": "MU-1798746383"
   },
   "MVST": {
    "at": "2026-12-31T15:40:59Z",
@@ -1226,9 +1241,9 @@
    "signal_id": "OFG-1798662049"
   },
   "OKTA": {
-   "at": "2026-12-30T16:31:41Z",
+   "at": "2026-12-31T20:56:58Z",
    "direction": "Bullish",
-   "signal_id": "OKTA-1798644910"
+   "signal_id": "OKTA-1798749784"
   },
   "OMER": {
    "at": "2026-12-31T15:49:03Z",
@@ -1311,9 +1326,9 @@
    "signal_id": "PL-1798746841"
   },
   "PLAY": {
-   "at": "2026-12-31T20:32:27Z",
-   "direction": "Mixed",
-   "signal_id": "PLAY-1798746346"
+   "at": "2026-12-31T20:50:17Z",
+   "direction": "Bearish",
+   "signal_id": "PLAY-1798746866"
   },
   "PLTR": {
    "at": "2026-12-30T20:53:48Z",
@@ -1606,9 +1621,9 @@
    "signal_id": "SYM-1798743400"
   },
   "T": {
-   "at": "2026-12-31T16:18:25Z",
-   "direction": "Bearish",
-   "signal_id": "T-1798730962"
+   "at": "2026-12-31T20:43:40Z",
+   "direction": "Mixed",
+   "signal_id": "T-1798748001"
   },
   "TAYD": {
    "at": "2026-12-31T17:42:09Z",
@@ -1686,14 +1701,14 @@
    "signal_id": "TRX-1798742119"
   },
   "TSLA": {
-   "at": "2026-12-31T20:28:04Z",
+   "at": "2026-12-31T20:59:11Z",
    "direction": "Mixed",
-   "signal_id": "TSLA-1798745349"
+   "signal_id": "TSLA-1798747153"
   },
   "TSM": {
-   "at": "2026-12-31T17:37:23Z",
-   "direction": "Bullish",
-   "signal_id": "TSM-1798735091"
+   "at": "2026-12-31T20:48:04Z",
+   "direction": "Bearish",
+   "signal_id": "TSM-1798749963"
   },
   "TTD": {
    "at": "2026-12-30T17:33:23Z",
@@ -1953,7 +1968,7 @@
   "day": "2026-12-31",
   "n": 3
  },
- "last_run_utc": "2026-12-31T20:41:21Z",
+ "last_run_utc": "2026-12-31T20:59:11Z",
  "mentions": {
   "A": {
    "bsky:did:plc:p2eer3doki2r6siwtlcna3et/3n5qdxpe2hc2v": "2026-12-28T14:28:07Z",
@@ -2142,6 +2157,7 @@
    "bsky:did:plc:3poqys3omt27wskw3qluyd6v/3n5vsmbiues2v": "2026-12-30T18:33:28Z",
    "bsky:did:plc:3r3ebzdi4q4olcdetmpwktif/3n5t32tyhik2a": "2026-12-29T16:26:47Z",
    "bsky:did:plc:3skhmcxjvu4atjxplxivc3zs/3n5ydkwyucl2y": "2026-12-31T18:42:15Z",
+   "bsky:did:plc:3vyymfe6j2hppgiaoplv5zra/3n5yl6cbpyk2l": "2026-12-31T20:58:21Z",
    "bsky:did:plc:4llyqwdqnd6t7ncyvvjzeih7/3n5vyhsebdc2a": "2026-12-30T20:18:16Z",
    "bsky:did:plc:4w5gvggjpwm624gjwlwwd2kt/3n5yj4qz4if2i": "2026-12-31T20:21:41Z",
    "bsky:did:plc:54h2daa3xiajcygoz6s4c3tt/3n5susu6o4s2q": "2026-12-29T14:34:56Z",
@@ -2225,6 +2241,7 @@
    "bsky:did:plc:pkeo4mm3uwnik45y3tgjc5cs/3n5qqaugmo52r": "2026-12-28T18:07:58Z",
    "bsky:did:plc:pkeo4mm3uwnik45y3tgjc5cs/3n5tat5ycil2t": "2026-12-29T18:09:51Z",
    "bsky:did:plc:pkeo4mm3uwnik45y3tgjc5cs/3n5vrccctck2u": "2026-12-30T18:09:58Z",
+   "bsky:did:plc:pophof42srirrckzvyjk44u7/3n5yl42zgbc2z": "2026-12-31T20:57:06Z",
    "bsky:did:plc:qh4wnnkkubcrfiarugeyjjtb/3n5qji727ep2z": "2026-12-28T16:06:47Z",
    "bsky:did:plc:qolzlbvone3xgvbvus27p26q/3n5szryczmg42": "2026-12-29T16:04:00Z",
    "bsky:did:plc:qrxeg67uxjkfewxfr7zlrkzv/3n5tcs5tipr25": "2026-12-29T18:45:04Z",
@@ -3136,6 +3153,9 @@
    "st_672565123": "2026-12-29T15:17:47Z",
    "st_672567153": "2026-12-29T15:32:35Z"
   },
+  "ALGT": {
+   "wiki:Allegiant Travel Company:Neils51:249826": "2026-12-31T20:55:18Z"
+  },
   "ALH": {
    "bsky:did:plc:mqecjm3tuedyrsnmlm5x4jnb/3n5vokm5ivk2k": "2026-12-30T17:20:55Z"
   },
@@ -3596,6 +3616,7 @@
   },
   "AMGN": {
    "bsky:did:plc:arp2yfhurgoiewkbpp2aqeor/3n5qdsjvqgw2j": "2026-12-28T14:25:11Z",
+   "bsky:did:plc:gftip5r3dmyojn5lat333pp5/3n5yke2qatp2q": "2026-12-31T20:43:40Z",
    "st_672481713": "2026-12-28T12:36:39Z",
    "st_672481943": "2026-12-28T12:41:53Z",
    "st_672490319": "2026-12-28T14:40:29Z",
@@ -3744,6 +3765,7 @@
    "bsky:did:plc:es4mmrpurvfahgomfpijibas/3n5t4atvehc22": "2026-12-29T16:48:01Z",
    "bsky:did:plc:fb6cez5ajah5czb2cts2popb/3n5t64jp62k2e": "2026-12-29T17:21:26Z",
    "bsky:did:plc:fbfsmjvhr7wvohzwciq6efkf/3n5vrtvwbec2r": "2026-12-30T18:19:55Z",
+   "bsky:did:plc:fe6hmqoq2oyzr44q5fv74hdz/3n5yl7ox57c2e": "2026-12-31T20:59:10Z",
    "bsky:did:plc:fgxsypqjvxtcldshof36bglm/3n5vmtnxvpq2m": "2026-12-30T16:50:11Z",
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5qdwurlwu2h": "2026-12-28T14:27:37Z",
    "bsky:did:plc:fo2tnogim2re2eyn3fu3c6cp/3n5vddwu5ty25": "2026-12-30T14:00:20Z",
@@ -3820,6 +3842,7 @@
    "bsky:did:plc:oxsx35fbloybelmx4xvywkja/3n5t7wuoswk2u": "2026-12-29T17:54:02Z",
    "bsky:did:plc:p63f2rxghza7p5dzybaeefqo/3n5qjoexsks2e": "2026-12-28T16:10:16Z",
    "bsky:did:plc:pmie3lkwq5eovtnbxc5pkhsj/3n5qhglqfdc2s": "2026-12-28T15:30:07Z",
+   "bsky:did:plc:pophof42srirrckzvyjk44u7/3n5yl42zgbc2z": "2026-12-31T20:57:06Z",
    "bsky:did:plc:q3jopq5imjkocbqrnmxozm43/3n5ql3a7l222u": "2026-12-28T16:35:17Z",
    "bsky:did:plc:q4hqo65k7obj5saekrspycks/3n5qh3ec7yk2v": "2026-12-28T15:23:52Z",
    "bsky:did:plc:q4iaf2ml2zc4hpudn2buzyb3/3n5qr43nksc2d": "2026-12-28T18:23:14Z",
@@ -3945,6 +3968,7 @@
    "bsky:did:plc:ymbzv4kdawmvzfgwivl2hsde/3n5ta2ip2zd2c": "2026-12-29T17:56:03Z",
    "bsky:did:plc:yykokh2ztjtsbuj4i6bfblbm/3n5xuckblx62q": "2026-12-31T14:09:07Z",
    "bsky:did:plc:z2ivmkqom36gnj6ge7xkbgof/3n5vp7ns36p2n": "2026-12-30T17:32:41Z",
+   "bsky:did:plc:zac7cxpoxwtmmngwe3wgm67v/3n5ykf2phts2r": "2026-12-31T20:44:13Z",
    "bsky:did:plc:ze43syjnabezpwses3dtunqs/3n5xttfs7cs2g": "2026-12-31T14:00:37Z",
    "bsky:did:plc:zetunk75tdvsmkjqkel65dcl/3n5st4ekmik2m": "2026-12-29T14:04:27Z",
    "bsky:did:plc:zng224q6xm27ciowbmkno7fh/3n5yank2bos2f": "2026-12-31T17:50:10Z",
@@ -8275,7 +8299,37 @@
    "st_672754006": "2026-12-31T19:33:34Z",
    "st_672754170": "2026-12-31T19:35:19Z",
    "st_672754184": "2026-12-31T19:35:27Z",
-   "st_672754260": "2026-12-31T19:36:14Z"
+   "st_672754260": "2026-12-31T19:36:14Z",
+   "st_672760016": "2026-12-31T20:42:26Z",
+   "st_672760036": "2026-12-31T20:42:42Z",
+   "st_672760058": "2026-12-31T20:42:56Z",
+   "st_672760113": "2026-12-31T20:43:38Z",
+   "st_672760126": "2026-12-31T20:43:55Z",
+   "st_672760183": "2026-12-31T20:44:40Z",
+   "st_672760193": "2026-12-31T20:44:48Z",
+   "st_672760228": "2026-12-31T20:45:12Z",
+   "st_672760236": "2026-12-31T20:45:20Z",
+   "st_672760277": "2026-12-31T20:45:51Z",
+   "st_672760390": "2026-12-31T20:47:02Z",
+   "st_672760415": "2026-12-31T20:47:21Z",
+   "st_672760438": "2026-12-31T20:47:39Z",
+   "st_672760441": "2026-12-31T20:47:40Z",
+   "st_672760575": "2026-12-31T20:49:33Z",
+   "st_672760602": "2026-12-31T20:49:52Z",
+   "st_672760620": "2026-12-31T20:50:04Z",
+   "st_672760623": "2026-12-31T20:50:05Z",
+   "st_672760652": "2026-12-31T20:50:32Z",
+   "st_672760658": "2026-12-31T20:50:39Z",
+   "st_672760723": "2026-12-31T20:51:32Z",
+   "st_672760779": "2026-12-31T20:52:08Z",
+   "st_672760819": "2026-12-31T20:52:28Z",
+   "st_672760845": "2026-12-31T20:52:47Z",
+   "st_672760850": "2026-12-31T20:52:51Z",
+   "st_672760852": "2026-12-31T20:52:51Z",
+   "st_672760868": "2026-12-31T20:52:58Z",
+   "st_672760925": "2026-12-31T20:53:32Z",
+   "st_672760968": "2026-12-31T20:54:02Z",
+   "st_672761002": "2026-12-31T20:54:20Z"
   },
   "ANTA": {
    "rss/prnewswire:https://www.prnewswire.com/news-releases/anta-and-jaylen-brown-announce-landmark-global-partnership-redefining-the-future-of-athlete-ownership-and-innovation-302975323.html": "2026-12-28T15:24:00Z"
@@ -8326,7 +8380,9 @@
    "st_672490337": "2026-12-28T14:40:34Z",
    "st_672588461": "2026-12-29T18:59:10Z",
    "st_672588541": "2026-12-29T19:00:15Z",
-   "st_672591200": "2026-12-29T19:28:38Z"
+   "st_672591200": "2026-12-29T19:28:38Z",
+   "st_672756770": "2026-12-31T20:05:07Z",
+   "st_672759169": "2026-12-31T20:31:47Z"
   },
   "APT": {
    "bsky:did:plc:2zcj2h26r5egcq2qhfhbxncn/3n5t2uvysf42e": "2026-12-29T16:23:28Z"
@@ -9129,7 +9185,11 @@
    "st_672758906": "2026-12-31T20:29:04Z",
    "st_672759302": "2026-12-31T20:33:16Z",
    "st_672759457": "2026-12-31T20:35:10Z",
-   "st_672759518": "2026-12-31T20:35:48Z"
+   "st_672759518": "2026-12-31T20:35:48Z",
+   "st_672761049": "2026-12-31T20:54:47Z",
+   "st_672761091": "2026-12-31T20:55:14Z",
+   "st_672761176": "2026-12-31T20:55:53Z",
+   "st_672761260": "2026-12-31T20:56:45Z"
   },
   "ASUR": {
    "bsky:did:plc:eh4dvkyufju6sev2amds5mej/3n5ycimr4nr22": "2026-12-31T18:23:03Z"
@@ -11527,7 +11587,18 @@
    "st_672759594": "2026-12-31T20:36:49Z",
    "st_672759658": "2026-12-31T20:37:38Z",
    "st_672759676": "2026-12-31T20:37:56Z",
-   "st_672759735": "2026-12-31T20:38:47Z"
+   "st_672759735": "2026-12-31T20:38:47Z",
+   "st_672759785": "2026-12-31T20:39:30Z",
+   "st_672759909": "2026-12-31T20:40:58Z",
+   "st_672760069": "2026-12-31T20:43:04Z",
+   "st_672760226": "2026-12-31T20:45:11Z",
+   "st_672760340": "2026-12-31T20:46:26Z",
+   "st_672760412": "2026-12-31T20:47:18Z",
+   "st_672760478": "2026-12-31T20:48:11Z",
+   "st_672760767": "2026-12-31T20:51:58Z",
+   "st_672760776": "2026-12-31T20:52:05Z",
+   "st_672761007": "2026-12-31T20:54:21Z",
+   "st_672761010": "2026-12-31T20:54:21Z"
   },
   "BBAI": {
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5t2gcjav62j": "2026-12-29T16:15:17Z"
@@ -11982,7 +12053,8 @@
   },
   "BKV": {
    "st_672756769": "2026-12-31T20:05:07Z",
-   "st_672758795": "2026-12-31T20:28:02Z"
+   "st_672758795": "2026-12-31T20:28:02Z",
+   "st_672761071": "2026-12-31T20:55:04Z"
   },
   "BLDR": {
    "bsky:did:plc:qoh2573cx62sn7mablq66hjz/3n5vzzuzo5c2h": "2026-12-30T20:46:20Z"
@@ -12362,6 +12434,8 @@
    "bsky:did:plc:6bazke6lmaisw2onk47k4ito/3n5vol6yh5f2t": "2026-12-30T17:21:15Z"
   },
   "BVC": {
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5ykdtp7w42y": "2026-12-31T20:43:32Z",
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5ykmzphtk2i": "2026-12-31T20:48:40Z",
    "rss/prnewswire:https://www.prnewswire.com/news-releases/ecopetrol-announces-the-continuation-of-its-market-maker-program-for-its-shares-listed-on-the-bolsa-de-colombia-during-2027-302977034.html": "2026-12-31T13:57:00Z",
    "rss/prnewswire:https://www.prnewswire.com/news-releases/ecopetrol-group-and-the-national-government-make-progress-on-fepc-obligations-with-payments-for-the-first-three-quarters-of-2026-scheduled-for-2027-302976380.html": "2026-12-30T13:39:00Z"
   },
@@ -13245,6 +13319,7 @@
    "st_672492481": "2026-12-28T14:56:32Z"
   },
   "COP": {
+   "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5ykk47gts2u": "2026-12-31T20:47:04Z",
    "news_152479811": "2026-12-31T11:32:41Z",
    "news_152673486": "2026-12-31T19:02:25Z"
   },
@@ -14294,6 +14369,7 @@
    "bsky:did:plc:5bb2r3hkc5okczw5wat6ztiq/3n5vj2fagop26": "2026-12-30T15:42:22Z",
    "bsky:did:plc:5i7m7wpf7lstzfau43thfeff/3n5yjluoal32w": "2026-12-31T20:30:08Z",
    "bsky:did:plc:eh4dvkyufju6sev2amds5mej/3n5takshvvg2c": "2026-12-29T18:05:10Z",
+   "bsky:did:plc:gftip5r3dmyojn5lat333pp5/3n5yke2qatp2q": "2026-12-31T20:43:40Z",
    "bsky:did:plc:sbhitdl334c2krlfghmsyflr/3n5vix4cgo42c": "2026-12-30T15:40:32Z",
    "bsky:did:plc:sbhitdl334c2krlfghmsyflr/3n5ybz2wd2422": "2026-12-31T18:14:21Z",
    "bsky:did:plc:som7l72szcieskq64hu6dspc/3n5qs2pc44k24": "2026-12-28T18:40:17Z",
@@ -14598,6 +14674,7 @@
    "wiki:Community Health Systems:Catfurball:249800": "2026-12-29T16:26:48Z"
   },
   "CYN": {
+   "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5ykk63dkf22": "2026-12-31T20:47:05Z",
    "bsky:did:plc:ngdd6z6ozqhwlbeckdzwirp7/3n5y3srd6cn2v": "2026-12-31T16:23:27Z",
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5yaymlens23": "2026-12-31T17:56:14Z",
    "rss/prnewswire:https://www.prnewswire.com/news-releases/cyngn-announces-name-change-to-material-robotics-and-new-ticker-symbol-mtrb-302977075.html": "2026-12-31T15:38:00Z",
@@ -14808,7 +14885,8 @@
    "st_672756189": "2026-12-31T19:57:57Z",
    "st_672756621": "2026-12-31T20:03:23Z",
    "st_672758334": "2026-12-31T20:22:21Z",
-   "st_672759183": "2026-12-31T20:32:00Z"
+   "st_672759183": "2026-12-31T20:32:00Z",
+   "st_672760547": "2026-12-31T20:49:07Z"
   },
   "DDS": {
    "rss/prnewswire:https://www.prnewswire.com/news-releases/dental-crown-or-filling-hellonation-article-features-family-dental-expert-dr-lalitha-kothuri-dds-explaining-tooth-restoration-302949553.html": "2026-12-31T14:18:00Z"
@@ -16019,6 +16097,7 @@
    "bsky:did:plc:xeyaw3f6vm45dkwg2xt7us6r/3n5ycrrqwus2m": "2026-12-31T18:28:12Z",
    "bsky:did:plc:xhrldmd3oi3ko2plgcdcc4r3/3n5vnsyxjfk2v": "2026-12-30T17:07:43Z",
    "bsky:did:plc:xhrldmd3oi3ko2plgcdcc4r3/3n5vuowpufc2n": "2026-12-30T19:10:43Z",
+   "bsky:did:plc:yn7w3j4dqdc4i3np7544x3vw/3n5ykcavsss2c": "2026-12-31T20:42:39Z",
    "news_152153439": "2026-12-30T14:02:53Z",
    "st_672629894": "2026-12-30T13:52:13Z",
    "st_672630080": "2026-12-30T13:54:59Z",
@@ -17468,6 +17547,9 @@
   "EJH": {
    "bsky:did:plc:wu2b6xczb3retxbeq6h6avrt/3n5sufuyrly2k": "2026-12-29T14:27:40Z"
   },
+  "ELAB": {
+   "bsky:did:plc:24etuekzmqusiqeclet7a3yc/3n5ykobdv3z2h": "2026-12-31T20:49:22Z"
+  },
   "ELAN": {
    "bsky:did:plc:7mmithrce2nbh67ay5ak27nw/3n5qophxq2a2i": "2026-12-28T17:40:20Z"
   },
@@ -17844,6 +17926,7 @@
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5yblpkt5c2d": "2026-12-31T18:06:55Z"
   },
   "F": {
+   "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5ykav3yg22u": "2026-12-31T20:41:55Z",
    "bsky:did:plc:t5tvozk63lkjt3ayi64zrjw4/3n5vlqytnn32a": "2026-12-30T16:30:48Z",
    "news_151767760": "2026-12-29T14:31:55Z",
    "news_152134873": "2026-12-30T12:32:21Z",
@@ -17857,6 +17940,9 @@
    "st_672743677": "2026-12-31T17:43:48Z",
    "st_672744550": "2026-12-31T17:51:47Z",
    "st_672751014": "2026-12-31T18:59:01Z",
+   "st_672759456": "2026-12-31T20:35:09Z",
+   "st_672759840": "2026-12-31T20:40:05Z",
+   "st_672761138": "2026-12-31T20:55:33Z",
    "wiki:Ford Motor Company:Jennifer Editing:249813": "2026-12-30T19:03:29Z"
   },
   "FAF": {
@@ -18017,6 +18103,9 @@
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh5qegea2e": "2026-12-28T15:25:08Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh5uguvd2t": "2026-12-28T15:25:13Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh6eo6dy2e": "2026-12-28T15:25:29Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykibzihl2e": "2026-12-31T20:46:03Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykignrpz26": "2026-12-31T20:46:07Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykiwub522k": "2026-12-31T20:46:23Z",
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5y5pxkr5k2y": "2026-12-31T16:57:42Z",
    "bsky:did:plc:x5l7iwfecihhjvas2yllafp4/3n5xvuwovgk2g": "2026-12-31T14:37:17Z",
    "bsky:did:plc:yibjea6p5jh342tztiio25ij/3n5y4kbmmf225": "2026-12-31T16:36:40Z",
@@ -18137,7 +18226,8 @@
    "st_672755927": "2026-12-31T19:54:47Z",
    "st_672758268": "2026-12-31T20:21:35Z",
    "st_672758530": "2026-12-31T20:24:43Z",
-   "st_672759243": "2026-12-31T20:32:36Z"
+   "st_672759243": "2026-12-31T20:32:36Z",
+   "st_672759562": "2026-12-31T20:36:23Z"
   },
   "FDMT": {
    "news_151756008": "2026-12-29T14:03:43Z"
@@ -18825,10 +18915,15 @@
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh5qegea2e": "2026-12-28T15:25:08Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh64mspj2k": "2026-12-28T15:25:21Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh6eo6dy2e": "2026-12-28T15:25:29Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykibzihl2e": "2026-12-31T20:46:03Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykiop2q723": "2026-12-31T20:46:15Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykiwub522k": "2026-12-31T20:46:23Z",
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5qtrdu6fc2u": "2026-12-28T19:10:55Z",
    "st_672484494": "2026-12-28T13:30:43Z",
    "st_672490432": "2026-12-28T14:41:10Z",
-   "st_672491652": "2026-12-28T14:50:29Z"
+   "st_672491652": "2026-12-28T14:50:29Z",
+   "st_672746636": "2026-12-31T18:11:37Z",
+   "st_672749633": "2026-12-31T18:42:32Z"
   },
   "GFS": {
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5qoobxwqt22": "2026-12-28T17:39:40Z",
@@ -18874,6 +18969,9 @@
   },
   "GLP": {
    "rss/prnewswire:https://www.prnewswire.com/news-releases/parker-waichman-llp-announces-investigation-into-serious-muscle-disorders-following-use-of-ozempic-wegovy-mounjaro-zepbound-and-other-glp-1-medications-302975909.html": "2026-12-29T16:13:00Z"
+  },
+  "GLPI": {
+   "bsky:did:plc:ngdd6z6ozqhwlbeckdzwirp7/3n5ykidgy472x": "2026-12-31T20:46:03Z"
   },
   "GLTK": {
    "sec/8-K:https://www.sec.gov/Archives/edgar/data/1938338/000147793226007781/0001477932-26-007781-index.htm": "2026-12-29T12:00:23Z"
@@ -19284,6 +19382,7 @@
    "bsky:did:plc:47cb3kuieprok2jhmzolqixc/3n5tehtgclm23": "2026-12-29T19:15:38Z",
    "bsky:did:plc:47cb3kuieprok2jhmzolqixc/3n5vf4cudoq25": "2026-12-30T14:32:24Z",
    "bsky:did:plc:47qq7u7nxa4o4s3df2h6mlzt/3n5vttexogc2s": "2026-12-30T18:55:20Z",
+   "bsky:did:plc:4aeqzfnizmyraymu56473hco/3n5ykytiwbc2r": "2026-12-31T20:55:19Z",
    "bsky:did:plc:4ans4awufu2imzh24m6osse3/3n5xvsqvqzs2y": "2026-12-31T14:36:05Z",
    "bsky:did:plc:4brohpomo33k4xrqurj7lfh4/3n5vr4qgmih2j": "2026-12-30T18:06:51Z",
    "bsky:did:plc:4d77aa67td53tsl623xkpsxw/3n5yaf4cewl2g": "2026-12-31T17:45:17Z",
@@ -19338,6 +19437,7 @@
    "bsky:did:plc:7eythnatnqmlktribu4gbtxc/3n5vgqfuz3q2p": "2026-12-30T15:01:00Z",
    "bsky:did:plc:7eythnatnqmlktribu4gbtxc/3n5xx5r6lpz2l": "2026-12-31T15:00:07Z",
    "bsky:did:plc:7huy4ev4yt6srcybrbpyf2es/3n5t5vs7lxr2v": "2026-12-29T17:17:38Z",
+   "bsky:did:plc:7jsedi652byyxyt5fsplv5do/3n5ykpyfc2s2t": "2026-12-31T20:50:21Z",
    "bsky:did:plc:7oeufzwrvqyzfmj3jffojbjw/3n5y3vlhom623": "2026-12-31T16:25:01Z",
    "bsky:did:plc:7pqgjugfszdmdpsx4ejuidrh/3n5tenynig22q": "2026-12-29T19:18:35Z",
    "bsky:did:plc:7qaeiq5fnvuwbfqfm72i27ki/3n5vmtl5r2s2u": "2026-12-30T16:50:09Z",
@@ -19415,6 +19515,7 @@
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5vjckb7sc2c": "2026-12-30T15:46:56Z",
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5xz3b22lk2n": "2026-12-31T15:34:33Z",
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5yhspvwnc2c": "2026-12-31T19:58:11Z",
+   "bsky:did:plc:e4hga752rh5x3zlazclrr7tv/3n5ykjmzrtc2r": "2026-12-31T20:46:47Z",
    "bsky:did:plc:ebd2ccgsnkfj4mqhbfklbizw/3n5tdzhzvd22a": "2026-12-29T19:07:05Z",
    "bsky:did:plc:ehttz4hjcfpeer76prfcfvti/3n5tatrftzc2t": "2026-12-29T18:10:11Z",
    "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5vddcsbss2a": "2026-12-30T14:00:00Z",
@@ -19524,6 +19625,9 @@
    "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5yixuv6ec2h": "2026-12-31T20:18:56Z",
    "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5yjffswoc2y": "2026-12-31T20:26:30Z",
    "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5yjtla2o223": "2026-12-31T20:34:25Z",
+   "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5ykasob4c2t": "2026-12-31T20:41:49Z",
+   "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5ykpphhlc26": "2026-12-31T20:50:09Z",
+   "bsky:did:plc:eni6ymapuu26wsbyzpyhw5kb/3n5yl6535w22a": "2026-12-31T20:58:13Z",
    "bsky:did:plc:erqcnbfqfpaf3fuuszspmhnk/3n5vz3obxnr2z": "2026-12-30T20:29:25Z",
    "bsky:did:plc:etafsgropjqcfd64l5p35jp2/3n5tb3hmq222g": "2026-12-29T18:14:29Z",
    "bsky:did:plc:ezpali7ezilyld3isckshenq/3n5tcimdwi22t": "2026-12-29T18:39:44Z",
@@ -19568,6 +19672,16 @@
    "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5xy7n3wie2t": "2026-12-31T15:19:04Z",
    "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5xy7qhbcr2k": "2026-12-31T15:19:07Z",
    "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5xy7xqqla2m": "2026-12-31T15:19:15Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykdfanyu2a": "2026-12-31T20:43:17Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykdm27ef2k": "2026-12-31T20:43:24Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykdsu7q62i": "2026-12-31T20:43:32Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykdyrwu62f": "2026-12-31T20:43:38Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5yke6qcn52t": "2026-12-31T20:43:44Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykeevnus2n": "2026-12-31T20:43:50Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykektmwh2f": "2026-12-31T20:43:57Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykeqwmgf2t": "2026-12-31T20:44:03Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykew3woo27": "2026-12-31T20:44:08Z",
+   "bsky:did:plc:h3mdjlptaorlm7ha57vpn4jm/3n5ykexzrbe2q": "2026-12-31T20:44:11Z",
    "bsky:did:plc:h5b2cppjrdketuv6ln62ufnk/3n5sujqjbpz2v": "2026-12-29T14:29:49Z",
    "bsky:did:plc:h5b2cppjrdketuv6ln62ufnk/3n5vsygh2242v": "2026-12-30T18:40:13Z",
    "bsky:did:plc:hg2euex2nkm6abiweyiqrbxm/3n5t2sf7yll2o": "2026-12-29T16:22:02Z",
@@ -19585,7 +19699,9 @@
    "bsky:did:plc:hyjajzh4ysdvdtob63pl56oa/3n5tbi4pqh22d": "2026-12-29T18:21:35Z",
    "bsky:did:plc:hzhf6m5qfkhyk75ifhvjzajo/3n5sxofczvi2s": "2026-12-29T15:26:07Z",
    "bsky:did:plc:i3tbxvtpzjdas3b3sqhsjhdp/3n5t6rzgqak2n": "2026-12-29T17:33:27Z",
+   "bsky:did:plc:i3uaes2i4hvw4zaow2poqahy/3n5yl5o3t2c2y": "2026-12-31T20:58:00Z",
    "bsky:did:plc:i3wu53ofvdsgpjazvmhg5npl/3n5vnsxoumk2y": "2026-12-30T17:07:42Z",
+   "bsky:did:plc:i7s77qirjqy7lsz3mecfeelt/3n5wfedrke2qi": "2026-12-31T20:50:34Z",
    "bsky:did:plc:iajx3oifonhzacdfehzifr6z/3n5t64dab642u": "2026-12-29T17:21:16Z",
    "bsky:did:plc:ib7h75rajy7xqyfiwyph6des/3n5stwtlrq2aw": "2026-12-29T14:19:26Z",
    "bsky:did:plc:ieghcmhqmc2huzqurxzloxts/3n5qps4ysq22x": "2026-12-28T17:59:43Z",
@@ -19663,6 +19779,7 @@
    "bsky:did:plc:n4o7ljxalqsknqv6ugfqujaw/3n5vvkdaqke2r": "2026-12-30T19:26:02Z",
    "bsky:did:plc:n4o7ljxalqsknqv6ugfqujaw/3n5y22rd5eg2n": "2026-12-31T15:52:08Z",
    "bsky:did:plc:n4o7ljxalqsknqv6ugfqujaw/3n5y6bhvmjq2e": "2026-12-31T17:07:28Z",
+   "bsky:did:plc:n4o7ljxalqsknqv6ugfqujaw/3n5ykll4z632t": "2026-12-31T20:47:52Z",
    "bsky:did:plc:n7k5tsmzxhpakh7zszobeglo/3n5vjpphzj22m": "2026-12-30T15:54:18Z",
    "bsky:did:plc:n7zfsmy3b4qemx23je5uxzdn/3n5qjqux7wk2u": "2026-12-28T16:11:38Z",
    "bsky:did:plc:namifrcorf6hzy45phd4shvt/3n5vqtddsby2l": "2026-12-30T18:01:35Z",
@@ -19670,6 +19787,7 @@
    "bsky:did:plc:nd7eob2wcwlsf7ow6bsacz64/3n5viijibd42q": "2026-12-30T15:32:23Z",
    "bsky:did:plc:nds4isim5u6xgk4ebim7gafy/3n5xyhj5hyk2e": "2026-12-31T15:23:29Z",
    "bsky:did:plc:ngvuqxz7llaokfr3pgv5mb7r/3n5y2rj5gly2k": "2026-12-31T16:04:51Z",
+   "bsky:did:plc:ngvuqxz7llaokfr3pgv5mb7r/3n5ykffinmz2i": "2026-12-31T20:44:25Z",
    "bsky:did:plc:nlbhv6nt4zb647etz3qqzegl/3n5t3slga622g": "2026-12-29T16:40:03Z",
    "bsky:did:plc:nlbhv6nt4zb647etz3qqzegl/3n5vg6d2z2w2s": "2026-12-30T14:50:54Z",
    "bsky:did:plc:nlgdp2dermkadrwnlz4mvnpo/3n5yc7hhsgk2m": "2026-12-31T18:17:56Z",
@@ -19703,6 +19821,7 @@
    "bsky:did:plc:ovyajbnegrir2ddtwfhijiob/3n5sypmcay22c": "2026-12-29T15:44:42Z",
    "bsky:did:plc:owo2l6v35uvk3axlrkz6d2wt/3n5t5f7grtl2s": "2026-12-29T17:08:21Z",
    "bsky:did:plc:owo2l6v35uvk3axlrkz6d2wt/3n5tb3cxoxm2n": "2026-12-29T18:14:24Z",
+   "bsky:did:plc:owo2l6v35uvk3axlrkz6d2wt/3n5ykeedcly2d": "2026-12-31T20:43:50Z",
    "bsky:did:plc:owywx3zi66s7rdwdx2rv7zzs/3n5vdkho44k2i": "2026-12-30T14:03:59Z",
    "bsky:did:plc:oyu25klsqa75vgungxulf5ou/3n5vhedl6xw2a": "2026-12-30T15:12:11Z",
    "bsky:did:plc:ozcsfq3vrbt5o6b57jftg32l/3n5ybf3cxbv2w": "2026-12-31T18:03:10Z",
@@ -19712,7 +19831,9 @@
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5t7vhcil32y": "2026-12-29T17:53:13Z",
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5tb7wuvhc2u": "2026-12-29T18:16:59Z",
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5y452eelm2f": "2026-12-31T16:29:12Z",
+   "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5ykzaknsf2d": "2026-12-31T20:55:31Z",
    "bsky:did:plc:p72zyl5fuala5lzbwy5g65k2/3n5szckesxc2e": "2026-12-29T15:54:26Z",
+   "bsky:did:plc:pc75ldm2gmsgbf7iloibfoxm/3n5ykrdsysr2l": "2026-12-31T20:51:05Z",
    "bsky:did:plc:pcd2vifolac57xlyf4vtr6hm/3n5qs36iil22o": "2026-12-28T18:40:35Z",
    "bsky:did:plc:pcd2vifolac57xlyf4vtr6hm/3n5vfantk5s2c": "2026-12-30T14:34:18Z",
    "bsky:did:plc:pcievrygrnjjg5ni7mjfgctb/3n5vter53tc22": "2026-12-30T18:47:08Z",
@@ -19727,6 +19848,7 @@
    "bsky:did:plc:pnx2fjuannbdpy3337ggthpp/3n5stxkhirc2g": "2026-12-29T14:19:39Z",
    "bsky:did:plc:pnx2fjuannbdpy3337ggthpp/3n5vu2qhdzk2g": "2026-12-30T18:59:25Z",
    "bsky:did:plc:pnxglmaut4hzdsm7jcdjrkhr/3n5sy4cya322t": "2026-12-29T15:33:54Z",
+   "bsky:did:plc:pophof42srirrckzvyjk44u7/3n5yl42zgbc2z": "2026-12-31T20:57:06Z",
    "bsky:did:plc:ppfkmcqk2rhqkwqnxih42jd6/3n5vk2ghmj22j": "2026-12-30T16:00:17Z",
    "bsky:did:plc:ppqyvtdy6w5bx55relz75dcd/3n5qoks3a2k2x": "2026-12-28T17:37:43Z",
    "bsky:did:plc:ppyai4hbtv6iywnxgfqfsf65/3n5stgrau6k2l": "2026-12-29T14:10:16Z",
@@ -20620,6 +20742,9 @@
    "st_672718657": "2026-12-31T14:39:57Z",
    "st_672720052": "2026-12-31T14:48:20Z"
   },
+  "HLEO": {
+   "sec/8-K:https://www.sec.gov/Archives/edgar/data/1953988/000168316826009851/0001683168-26-009851-index.htm": "2026-12-31T20:58:11Z"
+  },
   "HLT": {
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5tfisiwpc2y": "2026-12-29T19:33:35Z",
    "news_152498835": "2026-12-31T13:01:25Z",
@@ -20785,7 +20910,13 @@
    "st_672759197": "2026-12-31T20:32:10Z",
    "st_672759199": "2026-12-31T20:32:14Z",
    "st_672759864": "2026-12-31T20:40:23Z",
-   "st_672759883": "2026-12-31T20:40:39Z"
+   "st_672759883": "2026-12-31T20:40:39Z",
+   "st_672759973": "2026-12-31T20:41:47Z",
+   "st_672760411": "2026-12-31T20:47:17Z",
+   "st_672760508": "2026-12-31T20:48:35Z",
+   "st_672760645": "2026-12-31T20:50:28Z",
+   "st_672760758": "2026-12-31T20:51:52Z",
+   "st_672761157": "2026-12-31T20:55:41Z"
   },
   "HOVNP": {
    "bsky:did:plc:24etuekzmqusiqeclet7a3yc/3n5qmkt3mev25": "2026-12-28T17:01:56Z"
@@ -20877,6 +21008,7 @@
   },
   "HUT": {
    "bsky:did:plc:6bazke6lmaisw2onk47k4ito/3n5yeqmwv2m2m": "2026-12-31T19:03:19Z",
+   "bsky:did:plc:6bazke6lmaisw2onk47k4ito/3n5ykexscmi2r": "2026-12-31T20:44:10Z",
    "bsky:did:plc:yqu7y3jpgvcntsaz4sve53fc/3n5y6qq2moul2": "2026-12-31T17:16:00Z",
    "news_152273283": "2026-12-30T19:02:02Z",
    "st_672484279": "2026-12-28T13:27:24Z",
@@ -21338,6 +21470,7 @@
    "bsky:did:plc:mzd3irzjwqyazrt7s73ljzmv/3n5qqzehtcs2e": "2026-12-28T18:20:50Z",
    "bsky:did:plc:nwohato66ne5f5jg7bdyglsd/3n5qmyziv522y": "2026-12-28T17:09:53Z",
    "bsky:did:plc:o5ocph34khtg42gemhuiob3m/3n5vnydkpqc2k": "2026-12-30T17:10:42Z",
+   "bsky:did:plc:po3hljayg4ihsle7xw6ds3vs/3n5yl2ud6nx2n": "2026-12-31T20:56:24Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5svh3pn572b": "2026-12-29T14:46:15Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5svhad5ve2e": "2026-12-29T14:46:19Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5svhqkbe72g": "2026-12-29T14:46:36Z",
@@ -22963,7 +23096,13 @@
    "st_672759479": "2026-12-31T20:35:21Z",
    "st_672759536": "2026-12-31T20:36:00Z",
    "st_672759600": "2026-12-31T20:36:55Z",
-   "st_672759604": "2026-12-31T20:36:57Z"
+   "st_672759604": "2026-12-31T20:36:57Z",
+   "st_672760347": "2026-12-31T20:46:29Z",
+   "st_672760529": "2026-12-31T20:48:47Z",
+   "st_672761032": "2026-12-31T20:54:35Z",
+   "st_672761042": "2026-12-31T20:54:42Z",
+   "st_672761174": "2026-12-31T20:55:52Z",
+   "st_672761372": "2026-12-31T20:57:56Z"
   },
   "JG": {
    "bsky:did:plc:eg3yonmbxta62y3umzxd2lez/3n5vlnkupkk2r": "2026-12-30T16:28:53Z"
@@ -23457,6 +23596,9 @@
    "bsky:did:plc:t5kvjzece3qgysdmwvem36xv/3n5xwhse5dk2a": "2026-12-31T14:47:52Z",
    "st_672720094": "2026-12-31T14:48:38Z"
   },
+  "KEP": {
+   "bsky:did:plc:4jxwbiximxdtavgw33mgwfhx/3n5ykldnmpi2t": "2026-12-31T20:47:44Z"
+  },
   "KEX": {
    "news_151768212": "2026-12-29T14:32:16Z"
   },
@@ -23803,6 +23945,7 @@
    "bsky:did:plc:whdnyhkdb467nqxvp3rutibz/3n5qtgx62mc2v": "2026-12-28T19:05:09Z",
    "bsky:did:plc:xak7xojyf6nwlzfk2uimuipi/3n5qoon5dlk24": "2026-12-28T17:39:52Z",
    "bsky:did:plc:ybfoyabrep2wfp32ud5d2zjj/3n5qhicjspc2h": "2026-12-28T15:31:04Z",
+   "bsky:did:plc:yn6bcohufshqvn2ctxnudvcp/3n5ykorrdbs2d": "2026-12-31T20:49:41Z",
    "bsky:did:plc:zjdiri6o57xcweexhetdvewu/3n5quf23iv22o": "2026-12-28T19:21:53Z",
    "st_672484601": "2026-12-28T13:32:10Z",
    "st_672494999": "2026-12-28T15:16:04Z",
@@ -24368,6 +24511,7 @@
   },
   "MCD": {
    "bsky:did:plc:32r6xb6m5rf6btd37f3u3eon/3n5qlayb6ss2t": "2026-12-28T16:38:33Z",
+   "bsky:did:plc:bnlqhsy2zznogj6uo5e3tpve/3n5ykvm7u3x24": "2026-12-31T20:53:28Z",
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5qpkrvnbx2r": "2026-12-28T17:55:36Z",
    "bsky:did:plc:o6srjqtqqmusnkgcvzvjsrmq/3n5qmjudyb22w": "2026-12-28T17:01:24Z",
    "bsky:did:plc:zszdcnkau47bwogsbzqy3bge/3n5qkbzv5ck2b": "2026-12-28T16:21:14Z",
@@ -25769,6 +25913,7 @@
    "bsky:did:plc:cxhxraje6mkqvs2rimv567z7/3n5y2ohjlif2c": "2026-12-31T16:03:09Z",
    "bsky:did:plc:dghqkimbxu7wsmzdfswpksx4/3n5vqmowahb22": "2026-12-30T17:57:53Z",
    "bsky:did:plc:nscuyka5o2k4vosuwdqwzlt2/3n5tcsbabck2v": "2026-12-29T18:45:09Z",
+   "bsky:did:plc:oygdmoq2za7bidhq3zq56zvj/3n5ykyvffi72o": "2026-12-31T20:55:18Z",
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5vikuqtm72d": "2026-12-30T15:33:42Z",
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5y2w4oops2p": "2026-12-31T16:07:26Z",
    "bsky:did:plc:p464uedvuxtzckhrm4pfwxa5/3n5yckncpgk25": "2026-12-31T18:24:11Z",
@@ -25830,6 +25975,7 @@
    "bsky:did:plc:5i7m7wpf7lstzfau43thfeff/3n5yb7oabbx2x": "2026-12-31T18:00:08Z",
    "bsky:did:plc:7mpygrasjbzavslfqrqjrf3k/3n5xvwgjy4c2w": "2026-12-31T14:38:07Z",
    "bsky:did:plc:aq3wnzwalvh432yhuwra5esi/3n5vuirnnks2k": "2026-12-30T19:07:16Z",
+   "bsky:did:plc:bbcscl5cxuz4u2qvntueclte/3n5yl6zqpoo2g": "2026-12-31T20:58:44Z",
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5qficckw22p": "2026-12-28T14:55:15Z",
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5qmwtgxwc2f": "2026-12-28T17:08:39Z",
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5tesjk7g22r": "2026-12-29T19:21:04Z",
@@ -28267,7 +28413,35 @@
    "st_672759730": "2026-12-31T20:38:41Z",
    "st_672759776": "2026-12-31T20:39:22Z",
    "st_672759839": "2026-12-31T20:40:05Z",
-   "st_672759903": "2026-12-31T20:40:53Z"
+   "st_672759903": "2026-12-31T20:40:53Z",
+   "st_672760072": "2026-12-31T20:43:05Z",
+   "st_672760298": "2026-12-31T20:46:01Z",
+   "st_672760323": "2026-12-31T20:46:10Z",
+   "st_672760395": "2026-12-31T20:47:06Z",
+   "st_672760442": "2026-12-31T20:47:40Z",
+   "st_672760500": "2026-12-31T20:48:28Z",
+   "st_672760551": "2026-12-31T20:49:10Z",
+   "st_672760598": "2026-12-31T20:49:49Z",
+   "st_672760639": "2026-12-31T20:50:25Z",
+   "st_672760667": "2026-12-31T20:50:45Z",
+   "st_672760684": "2026-12-31T20:50:55Z",
+   "st_672760687": "2026-12-31T20:50:57Z",
+   "st_672760744": "2026-12-31T20:51:47Z",
+   "st_672760757": "2026-12-31T20:51:52Z",
+   "st_672760762": "2026-12-31T20:51:54Z",
+   "st_672760782": "2026-12-31T20:52:09Z",
+   "st_672760787": "2026-12-31T20:52:12Z",
+   "st_672760799": "2026-12-31T20:52:17Z",
+   "st_672760940": "2026-12-31T20:53:43Z",
+   "st_672761017": "2026-12-31T20:54:26Z",
+   "st_672761052": "2026-12-31T20:54:50Z",
+   "st_672761058": "2026-12-31T20:54:52Z",
+   "st_672761209": "2026-12-31T20:56:13Z",
+   "st_672761246": "2026-12-31T20:56:36Z",
+   "st_672761270": "2026-12-31T20:56:53Z",
+   "st_672761275": "2026-12-31T20:56:54Z",
+   "st_672761279": "2026-12-31T20:56:55Z",
+   "st_672761289": "2026-12-31T20:57:08Z"
   },
   "MVIS": {
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5t63zmrgw2r": "2026-12-29T17:21:07Z"
@@ -29035,6 +29209,7 @@
    "bsky:did:plc:3g3wlsbwy2ymm6w3mxqiczet/3n5szunqgjs2p": "2026-12-29T16:05:26Z",
    "bsky:did:plc:bbcscl5cxuz4u2qvntueclte/3n5t2dyiv3e2d": "2026-12-29T16:13:59Z",
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5vxmscg5n2a": "2026-12-30T20:03:13Z",
+   "bsky:did:plc:gftip5r3dmyojn5lat333pp5/3n5yke2qatp2q": "2026-12-31T20:43:40Z",
    "bsky:did:plc:gtw57nuw4wt2tqs322knhgim/3n5xxnh6scc26": "2026-12-31T15:08:53Z",
    "bsky:did:plc:rekapbikjifsssnfjt7atyuj/3n5teijsq6s2f": "2026-12-29T19:15:29Z",
    "bsky:did:plc:rekapbikjifsssnfjt7atyuj/3n5xtwryyv22h": "2026-12-31T14:02:32Z",
@@ -30226,6 +30401,7 @@
    "bsky:did:plc:hslirr7h6d7livppaxty435b/3n5vj7mnfj72j": "2026-12-30T15:45:17Z",
    "bsky:did:plc:hslirr7h6d7livppaxty435b/3n5xxv7ktam27": "2026-12-31T15:13:14Z",
    "bsky:did:plc:i2jc6ogikn53jkny6y4ii2xd/3n5vx3a24l22t": "2026-12-30T19:53:24Z",
+   "bsky:did:plc:i3uaes2i4hvw4zaow2poqahy/3n5yl5o3t2c2y": "2026-12-31T20:58:00Z",
    "bsky:did:plc:ib2akkrrdpfqzo24f5qn2d2q/3n5y4n3tgcs2c": "2026-12-31T16:38:11Z",
    "bsky:did:plc:iqqm2lwcyxau7ebmpczxorph/3n5vfkur7n22a": "2026-12-30T14:40:01Z",
    "bsky:did:plc:iqqm2lwcyxau7ebmpczxorph/3n5vftz2opm2p": "2026-12-30T14:45:07Z",
@@ -30322,6 +30498,7 @@
    "bsky:did:plc:v2hxrodid2iujcdxtp44k4n5/3n5ql33q4te2t": "2026-12-28T16:35:15Z",
    "bsky:did:plc:v2hxrodid2iujcdxtp44k4n5/3n5ybis3wqi2y": "2026-12-31T18:05:15Z",
    "bsky:did:plc:vgwwjtpo4akjujolajpuzzb3/3n5vzg3tvg42h": "2026-12-30T20:35:15Z",
+   "bsky:did:plc:vlmllnwokaepw3rgkhv6xg7k/3n5yki4pj732c": "2026-12-31T20:45:56Z",
    "bsky:did:plc:vlryo3pzinl46lbm77xavzx6/3n5vh2wjrak22": "2026-12-30T15:06:53Z",
    "bsky:did:plc:vowuibxj5iiaqrnydicbjep2/3n5vdfsrcic2o": "2026-12-30T14:01:23Z",
    "bsky:did:plc:vowuibxj5iiaqrnydicbjep2/3n5vkjgf67s2o": "2026-12-30T16:08:40Z",
@@ -30360,7 +30537,7 @@
    "rss/prnewswire:https://www.prnewswire.com/news-releases/investor-alert-pomerantz-law-firm-reminds-investors-with-losses-on-their-investment-in-nvidia-corporation-of-class-action-lawsuit-and-upcoming-deadlines--nvda-302976584.html": "2026-12-31T15:00:00Z",
    "rss/prnewswire:https://www.prnewswire.com/news-releases/nvda-deadline-alert-faruqi--faruqi-llp-reminds-nvidia-nasdaq-nvda-investors-of-securities-class-action-lawsuit-deadline-on-january-8-2027-302975918.html": "2026-12-30T15:38:00Z",
    "rss/prnewswire:https://www.prnewswire.com/news-releases/nvidia-nasdaq-nvda-investor-alert-january-8-2027-deadline--investors-who-purchased-more-than-1-million-in-shares-should-contact-the-shareholders-foundation-302974175.html": "2026-12-28T15:15:00Z",
-   "rss/prnewswire:https://www.prnewswire.com/news-releases/tum-and-simforge-to-open-source-munich-digital-twin-and-10-000-autonomous-driving-scenarios-built-on-nvidia-open-models-and-libraries-302975808.html": "2026-12-29T13:58:00Z",
+   "rss/prnewswire:https://www.prnewswire.com/news-releases/tum-and-simforge-to-open-source-munich-digital-twin-and-10-000-autonomous-driving-scenarios-built-on-nvidia-open-models-and-libraries-302975808.html": "2026-12-31T20:42:00Z",
    "st_672488969": "2026-12-28T14:29:30Z",
    "st_672488976": "2026-12-28T14:29:37Z",
    "st_672488994": "2026-12-28T14:29:45Z",
@@ -32007,7 +32184,8 @@
    "news_151497344": "2026-12-28T12:31:42Z"
   },
   "NWSA": {
-   "bsky:did:plc:cpdt5v7d3b7a6kthcjzfz2ty/3n5qhynjl2x27": "2026-12-28T15:40:11Z"
+   "bsky:did:plc:cpdt5v7d3b7a6kthcjzfz2ty/3n5qhynjl2x27": "2026-12-28T15:40:11Z",
+   "wiki:News Corporation:Izno:249826": "2026-12-31T20:43:41Z"
   },
   "NWTG": {
    "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5qeckyn5l2t": "2026-12-28T14:34:09Z",
@@ -32315,7 +32493,14 @@
    "st_672672094": "2026-12-30T19:34:50Z",
    "st_672672410": "2026-12-30T19:37:36Z",
    "st_672675110": "2026-12-30T20:02:39Z",
-   "st_672675202": "2026-12-30T20:03:38Z"
+   "st_672675202": "2026-12-30T20:03:38Z",
+   "st_672750792": "2026-12-31T18:56:22Z",
+   "st_672750926": "2026-12-31T18:57:56Z",
+   "st_672754868": "2026-12-31T19:42:34Z",
+   "st_672760069": "2026-12-31T20:43:04Z",
+   "st_672760226": "2026-12-31T20:45:11Z",
+   "st_672760340": "2026-12-31T20:46:26Z",
+   "st_672760748": "2026-12-31T20:51:49Z"
   },
   "OLB": {
    "news_151757192": "2026-12-29T14:06:08Z",
@@ -33764,7 +33949,8 @@
    "st_672750362": "2026-12-31T18:51:17Z",
    "st_672755866": "2026-12-31T19:54:01Z",
    "st_672755917": "2026-12-31T19:54:41Z",
-   "st_672758735": "2026-12-31T20:27:23Z"
+   "st_672758735": "2026-12-31T20:27:23Z",
+   "st_672760304": "2026-12-31T20:46:03Z"
   },
   "PLAB": {
    "bsky:did:plc:4jxwbiximxdtavgw33mgwfhx/3n5qrnj5nws2t": "2026-12-28T18:32:55Z",
@@ -35229,7 +35415,9 @@
    "st_672757530": "2026-12-31T20:13:47Z",
    "st_672757809": "2026-12-31T20:16:47Z",
    "st_672758215": "2026-12-31T20:20:57Z",
-   "st_672759627": "2026-12-31T20:37:18Z"
+   "st_672759627": "2026-12-31T20:37:18Z",
+   "st_672760153": "2026-12-31T20:44:14Z",
+   "st_672760998": "2026-12-31T20:54:16Z"
   },
   "RACC": {
    "bsky:did:plc:27jltqsibxjjgltcrto5iqfb/3n5syuf5qwa2v": "2026-12-29T15:47:22Z",
@@ -35724,7 +35912,9 @@
    "st_672756553": "2026-12-31T20:02:41Z",
    "st_672757274": "2026-12-31T20:11:01Z",
    "st_672759656": "2026-12-31T20:37:37Z",
-   "st_672759924": "2026-12-31T20:41:14Z"
+   "st_672759924": "2026-12-31T20:41:14Z",
+   "st_672760984": "2026-12-31T20:54:09Z",
+   "st_672761101": "2026-12-31T20:55:19Z"
   },
   "RGTI": {
    "bsky:did:plc:6czyop43wwgje2d4fwsjzqtw/3n5yi4f43ha2r": "2026-12-31T20:03:34Z",
@@ -37171,6 +37361,7 @@
   "SKHY": {
    "bsky:did:plc:4cqlrvjwqj4n3wq65nrdfiuc/3n5qeoqxzwf2t": "2026-12-28T14:40:58Z",
    "bsky:did:plc:aq3wnzwalvh432yhuwra5esi/3n5xydvgdyk2v": "2026-12-31T15:21:27Z",
+   "bsky:did:plc:bbcscl5cxuz4u2qvntueclte/3n5yl6ypyf226": "2026-12-31T20:58:44Z",
    "bsky:did:plc:fjqzcbjevbgutbi6uckozhvm/3n5vffowkvx26": "2026-12-30T14:37:07Z",
    "bsky:did:plc:hslirr7h6d7livppaxty435b/3n5xy5uwqnj27": "2026-12-31T15:18:05Z",
    "bsky:did:plc:mmk2ipc25u2lfjfkumxy67az/3n5vyh65ec425": "2026-12-30T20:17:57Z",
@@ -37535,7 +37726,8 @@
    "bsky:did:plc:7ilccpe4jsqmwptw6pz6v5uj/3n5qgxueyf225": "2026-12-28T15:21:55Z"
   },
   "SLDE": {
-   "bsky:did:plc:5i7m7wpf7lstzfau43thfeff/3n5qglrd5e225": "2026-12-28T15:15:05Z"
+   "bsky:did:plc:5i7m7wpf7lstzfau43thfeff/3n5qglrd5e225": "2026-12-28T15:15:05Z",
+   "bsky:did:plc:5i7m7wpf7lstzfau43thfeff/3n5ykgm5odh2u": "2026-12-31T20:45:05Z"
   },
   "SLF": {
    "news_151576723": "2026-12-28T19:01:50Z"
@@ -38195,7 +38387,58 @@
    "st_672759830": "2026-12-31T20:39:57Z",
    "st_672759851": "2026-12-31T20:40:13Z",
    "st_672759885": "2026-12-31T20:40:39Z",
-   "st_672759936": "2026-12-31T20:41:22Z"
+   "st_672759936": "2026-12-31T20:41:22Z",
+   "st_672759959": "2026-12-31T20:41:38Z",
+   "st_672759968": "2026-12-31T20:41:44Z",
+   "st_672760044": "2026-12-31T20:42:46Z",
+   "st_672760050": "2026-12-31T20:42:52Z",
+   "st_672760087": "2026-12-31T20:43:20Z",
+   "st_672760088": "2026-12-31T20:43:22Z",
+   "st_672760098": "2026-12-31T20:43:28Z",
+   "st_672760101": "2026-12-31T20:43:31Z",
+   "st_672760148": "2026-12-31T20:44:09Z",
+   "st_672760197": "2026-12-31T20:44:51Z",
+   "st_672760216": "2026-12-31T20:45:05Z",
+   "st_672760219": "2026-12-31T20:45:07Z",
+   "st_672760223": "2026-12-31T20:45:10Z",
+   "st_672760261": "2026-12-31T20:45:38Z",
+   "st_672760266": "2026-12-31T20:45:42Z",
+   "st_672760280": "2026-12-31T20:45:52Z",
+   "st_672760282": "2026-12-31T20:45:54Z",
+   "st_672760305": "2026-12-31T20:46:04Z",
+   "st_672760319": "2026-12-31T20:46:09Z",
+   "st_672760330": "2026-12-31T20:46:22Z",
+   "st_672760367": "2026-12-31T20:46:39Z",
+   "st_672760370": "2026-12-31T20:46:42Z",
+   "st_672760410": "2026-12-31T20:47:17Z",
+   "st_672760460": "2026-12-31T20:47:57Z",
+   "st_672760521": "2026-12-31T20:48:42Z",
+   "st_672760524": "2026-12-31T20:48:43Z",
+   "st_672760589": "2026-12-31T20:49:43Z",
+   "st_672760596": "2026-12-31T20:49:48Z",
+   "st_672760599": "2026-12-31T20:49:50Z",
+   "st_672760695": "2026-12-31T20:51:04Z",
+   "st_672760735": "2026-12-31T20:51:36Z",
+   "st_672760766": "2026-12-31T20:51:57Z",
+   "st_672760790": "2026-12-31T20:52:12Z",
+   "st_672760874": "2026-12-31T20:53:01Z",
+   "st_672760877": "2026-12-31T20:53:03Z",
+   "st_672760897": "2026-12-31T20:53:11Z",
+   "st_672760905": "2026-12-31T20:53:14Z",
+   "st_672760919": "2026-12-31T20:53:27Z",
+   "st_672760963": "2026-12-31T20:53:58Z",
+   "st_672760965": "2026-12-31T20:53:59Z",
+   "st_672760983": "2026-12-31T20:54:09Z",
+   "st_672761033": "2026-12-31T20:54:37Z",
+   "st_672761144": "2026-12-31T20:55:36Z",
+   "st_672761219": "2026-12-31T20:56:20Z",
+   "st_672761263": "2026-12-31T20:56:47Z",
+   "st_672761266": "2026-12-31T20:56:50Z",
+   "st_672761283": "2026-12-31T20:57:02Z",
+   "st_672761340": "2026-12-31T20:57:40Z",
+   "st_672761346": "2026-12-31T20:57:42Z",
+   "st_672761379": "2026-12-31T20:58:01Z",
+   "st_672761434": "2026-12-31T20:58:41Z"
   },
   "SLXN": {
    "bsky:did:plc:27jltqsibxjjgltcrto5iqfb/3n5xwnzgpxj2v": "2026-12-31T14:51:19Z",
@@ -41595,6 +41838,7 @@
    "st_672726196": "2026-12-31T15:29:22Z",
    "st_672726565": "2026-12-31T15:31:46Z",
    "st_672729923": "2026-12-31T15:54:15Z",
+   "wiki:AT&T:Izno:249826": "2026-12-31T20:43:36Z",
    "wiki:AT&T:~2026-67345-39:249823": "2026-12-31T14:11:02Z"
   },
   "TANH": {
@@ -41666,6 +41910,7 @@
    "bsky:did:plc:hsogstbdd4htnofbgowhszmb/3n5y6y4foab2h": "2026-12-31T17:20:07Z",
    "bsky:did:plc:i4dxcnmfqjupktepdxislau4/3n5subryzx22g": "2026-12-29T14:25:24Z",
    "bsky:did:plc:iaa7mkjg67qwsv7ichhxsukn/3n5yhb2cyms2r": "2026-12-31T19:48:17Z",
+   "bsky:did:plc:ici2lxcvn3sv3digmghhe7fr/3n5ykww2fkk2b": "2026-12-31T20:54:11Z",
    "bsky:did:plc:imcdx2ngupxo6557gjyzkm7g/3n5xxqlyg3k2z": "2026-12-31T15:10:39Z",
    "bsky:did:plc:ipxoommbkuddlhqlfm7jjdvf/3n5sw2agiec23": "2026-12-29T14:56:58Z",
    "bsky:did:plc:kwdd3dis5itoyaedal3cibn6/3n5vy4xjj6c2w": "2026-12-30T20:12:15Z",
@@ -42161,6 +42406,7 @@
    "bsky:did:plc:2j7yuilleggycr4ddg2tohnv/3n5vs5jspok2y": "2026-12-30T18:25:13Z",
    "bsky:did:plc:2j7yuilleggycr4ddg2tohnv/3n5xwv4wrnk27": "2026-12-31T14:55:20Z",
    "bsky:did:plc:2lc4q5egt4s35fyzgpahkvvj/3n5t2zrweok2f": "2026-12-29T16:26:14Z",
+   "bsky:did:plc:2nauud2njozb5gaylxj5kxjy/3n5yl3tutss2f": "2026-12-31T20:56:57Z",
    "bsky:did:plc:2osm6ol3lmsq3lbrhiyjfpu7/3n5yiw65sg22j": "2026-12-31T20:18:00Z",
    "bsky:did:plc:2to63cunlxajyzjq5jx7tbq5/3n5vivxs6vc2e": "2026-12-30T15:39:55Z",
    "bsky:did:plc:32yff3gy2pdtfyh5ry7qf7mh/3n5vvwgryos2v": "2026-12-30T19:32:48Z",
@@ -42184,6 +42430,7 @@
    "bsky:did:plc:anr7pquw4da4y4z7iqba65dw/3n5tdjw7wjs2q": "2026-12-29T18:58:25Z",
    "bsky:did:plc:ao32deakn3vbmhcmwwclfava/3n5vnjtqre22j": "2026-12-30T17:02:37Z",
    "bsky:did:plc:aqfnm237t3ull6lxpk6n74bd/3n5vxjd4hja26": "2026-12-30T20:01:16Z",
+   "bsky:did:plc:ardqqwoj2naqz6ahllphskrf/3n5ykfbdvp22l": "2026-12-31T20:44:21Z",
    "bsky:did:plc:axmde6rqpxvjnwkzg63d5y77/3n5t4vouort2j": "2026-12-29T16:59:40Z",
    "bsky:did:plc:ba27n6yp4w77jbkwwhd4hvyk/3n5vj3pwya22x": "2026-12-30T17:27:22Z",
    "bsky:did:plc:bbcscl5cxuz4u2qvntueclte/3n5tezgap7e26": "2026-12-29T19:24:56Z",
@@ -42207,6 +42454,7 @@
    "bsky:did:plc:e3hwcbedhycmnpf3jteo3xvh/3n5yhl2272s2u": "2026-12-31T19:53:53Z",
    "bsky:did:plc:e5cs6tryagxj4qvfa5zjc7im/3n5ycj2sv3k2w": "2026-12-31T18:23:19Z",
    "bsky:did:plc:ef7qgx2s4246kegw3nmyziiv/3n5vhka4ylh2f": "2026-12-30T15:15:26Z",
+   "bsky:did:plc:exlld6kleb3fbvbyk3ug6urj/3n5yl6w7zrk2p": "2026-12-31T20:58:41Z",
    "bsky:did:plc:fbikctgjmhx24lik4zecb2fu/3n5yjyo7bf22s": "2026-12-31T20:37:18Z",
    "bsky:did:plc:fc2gusbhlelz43l7oexi5zq4/3n5yj5pibkk22": "2026-12-31T20:22:15Z",
    "bsky:did:plc:fcqbddsl4syxdj4ooqtpqids/3n5yjcz2qzc2d": "2026-12-31T20:25:10Z",
@@ -42309,9 +42557,12 @@
    "bsky:did:plc:y3cfhqre6iuilnhwp23fgl2v/3n5y5333fpkfv": "2026-12-31T16:45:59Z",
    "bsky:did:plc:y6spq4dfkbzc63etvjug7i7z/3n5qjg32hq2f2": "2026-12-28T16:05:36Z",
    "bsky:did:plc:ycnckdxbynbuxqdn22big36p/3n5yik2siys2e": "2026-12-31T20:11:14Z",
+   "bsky:did:plc:ye4ikg2dzooxwx3i5g7v4jdu/3n5ykliavf22w": "2026-12-31T20:47:49Z",
    "bsky:did:plc:yfxskqj5gfwxog34bc73t4pr/3n5ygzrxbbc2j": "2026-12-31T19:44:16Z",
    "bsky:did:plc:yn6bcohufshqvn2ctxnudvcp/3n5voimpkw22b": "2026-12-30T17:19:50Z",
    "bsky:did:plc:yn6bcohufshqvn2ctxnudvcp/3n5yfy7qxq22d": "2026-12-31T19:25:28Z",
+   "bsky:did:plc:yn6bcohufshqvn2ctxnudvcp/3n5ykorrdbs2d": "2026-12-31T20:49:41Z",
+   "bsky:did:plc:yn6bcohufshqvn2ctxnudvcp/3n5ykorrl3s2d": "2026-12-31T20:49:41Z",
    "bsky:did:plc:yn75hmwkitdshnylue6d3grk/3n5y2gaypzs2k": "2026-12-31T15:58:33Z",
    "bsky:did:plc:zere67ry5zsz3pw7gipstiav/3n5yc3gfwsj2x": "2026-12-31T18:15:40Z",
    "bsky:did:plc:zkvhmc73djknpmcxdlxx45dy/3n5tdy7nqos2j": "2026-12-29T19:06:21Z",
@@ -43289,7 +43540,23 @@
    "st_672759757": "2026-12-31T20:39:03Z",
    "st_672759771": "2026-12-31T20:39:18Z",
    "st_672759797": "2026-12-31T20:39:38Z",
-   "st_672759937": "2026-12-31T20:41:24Z"
+   "st_672759937": "2026-12-31T20:41:24Z",
+   "st_672759954": "2026-12-31T20:41:36Z",
+   "st_672759970": "2026-12-31T20:41:46Z",
+   "st_672759996": "2026-12-31T20:42:10Z",
+   "st_672760005": "2026-12-31T20:42:16Z",
+   "st_672760144": "2026-12-31T20:44:08Z",
+   "st_672760211": "2026-12-31T20:45:00Z",
+   "st_672760243": "2026-12-31T20:45:24Z",
+   "st_672760302": "2026-12-31T20:46:02Z",
+   "st_672760318": "2026-12-31T20:46:08Z",
+   "st_672760665": "2026-12-31T20:50:42Z",
+   "st_672760721": "2026-12-31T20:51:31Z",
+   "st_672760775": "2026-12-31T20:52:05Z",
+   "st_672760839": "2026-12-31T20:52:43Z",
+   "st_672760976": "2026-12-31T20:54:05Z",
+   "st_672761020": "2026-12-31T20:54:28Z",
+   "st_672761179": "2026-12-31T20:55:53Z"
   },
   "TSM": {
    "bsky:did:plc:7grvpbid7sgvqicgqkh4dlhe/3n5xw3ckpol2x": "2026-12-31T14:40:51Z",
@@ -43300,6 +43567,9 @@
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh5qegea2e": "2026-12-28T15:25:08Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh5yjo3q2n": "2026-12-28T15:25:17Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh6eo6dy2e": "2026-12-28T15:25:29Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykibzihl2e": "2026-12-31T20:46:03Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykikqfzb2b": "2026-12-31T20:46:10Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykiwub522k": "2026-12-31T20:46:23Z",
    "bsky:did:plc:rojaoamxm2lzshth3yqq4ok4/3n5qj5ddzih2x": "2026-12-28T16:00:42Z",
    "bsky:did:plc:rojaoamxm2lzshth3yqq4ok4/3n5qsagfpyi2b": "2026-12-28T18:43:30Z",
    "bsky:did:plc:tvn7kv2fscthastahby45zvm/3n5vvvkfghs23": "2026-12-30T19:32:18Z",
@@ -43328,7 +43598,9 @@
    "st_672737659": "2026-12-31T16:51:20Z",
    "st_672740371": "2026-12-31T17:14:43Z",
    "st_672740888": "2026-12-31T17:18:57Z",
-   "st_672741008": "2026-12-31T17:20:05Z"
+   "st_672741008": "2026-12-31T17:20:05Z",
+   "st_672750138": "2026-12-31T18:48:30Z",
+   "st_672751538": "2026-12-31T19:04:46Z"
   },
   "TSN": {
    "news_152273300": "2026-12-30T19:02:47Z",
@@ -43678,6 +43950,7 @@
    "bsky:did:plc:gtw57nuw4wt2tqs322knhgim/3n5xyisf2sq2t": "2026-12-31T15:24:11Z",
    "bsky:did:plc:jepcyt7yoywbsjpyodivx4hb/3n5vvuxu5ji2u": "2026-12-30T19:31:59Z",
    "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5qh6apncc2u": "2026-12-28T15:25:25Z",
+   "bsky:did:plc:r3hraxhr3cxox5x2wmfjo2kf/3n5ykisrilb2b": "2026-12-31T20:46:19Z",
    "bsky:did:plc:reve3xxuhfns2bmrzcijjfuv/3n5t6netemz2e": "2026-12-29T17:30:49Z",
    "news_151512832": "2026-12-28T14:31:29Z",
    "rss/businesswire:http://www.businesswire.com/news/home/20261228227231/en/Surgery-Partners%E2%80%99-Special-Committee-of-the-Board-of-Directors-Determines-Unsolicited-Proposal-from-UnitedHealth-Group-Reasonably-Likely-to-Result-in-a-%E2%80%9CSuperior-Proposal%E2%80%9D/?feedref=JjAwJuNHiystnCoBq_hl-Rc4vIAVcHHkbDcwJimU8QtrtlakeQ9hNboBqTAWIjTge3KWq9s9jif-UkBjBsFRyYAbRTSLTc1mgvhPlnaBA55M-oupQnbXnhKsYk8RmHF_kAy2gZikaX3QWV6xOvgFlA==": "2026-12-28T12:30:00Z",
@@ -43716,6 +43989,9 @@
    "news_152529374": "2026-12-31T14:32:08Z",
    "st_672712338": "2026-12-31T13:22:25Z",
    "st_672714703": "2026-12-31T13:56:22Z"
+  },
+  "UONE": {
+   "bsky:did:plc:vm7tioecpqxyrljtwbjpqxn5/3n5yl2azabe2o": "2026-12-31T20:56:04Z"
   },
   "UPLD": {
    "news_151757197": "2026-12-29T14:06:38Z"
@@ -45818,7 +46094,24 @@
    "st_672758422": "2026-12-31T20:23:26Z",
    "st_672758568": "2026-12-31T20:25:04Z",
    "st_672758932": "2026-12-31T20:29:15Z",
-   "st_672759057": "2026-12-31T20:30:44Z"
+   "st_672759057": "2026-12-31T20:30:44Z",
+   "st_672759796": "2026-12-31T20:39:37Z",
+   "st_672759828": "2026-12-31T20:39:55Z",
+   "st_672759836": "2026-12-31T20:40:03Z",
+   "st_672759962": "2026-12-31T20:41:40Z",
+   "st_672760105": "2026-12-31T20:43:34Z",
+   "st_672760131": "2026-12-31T20:43:59Z",
+   "st_672760165": "2026-12-31T20:44:28Z",
+   "st_672760191": "2026-12-31T20:44:47Z",
+   "st_672760220": "2026-12-31T20:45:08Z",
+   "st_672760419": "2026-12-31T20:47:25Z",
+   "st_672760611": "2026-12-31T20:49:58Z",
+   "st_672760672": "2026-12-31T20:50:48Z",
+   "st_672760739": "2026-12-31T20:51:40Z",
+   "st_672760956": "2026-12-31T20:53:54Z",
+   "st_672761053": "2026-12-31T20:54:50Z",
+   "st_672761177": "2026-12-31T20:55:53Z",
+   "st_672761212": "2026-12-31T20:56:17Z"
   },
   "USB": {
    "news_152479611": "2026-12-31T11:31:44Z"
@@ -46744,6 +47037,13 @@
    "st_672759691": "2026-12-31T20:38:10Z",
    "st_672759728": "2026-12-31T20:38:41Z",
    "st_672759752": "2026-12-31T20:38:57Z",
+   "st_672760129": "2026-12-31T20:43:56Z",
+   "st_672760248": "2026-12-31T20:45:29Z",
+   "st_672760933": "2026-12-31T20:53:38Z",
+   "st_672761028": "2026-12-31T20:54:32Z",
+   "st_672761228": "2026-12-31T20:56:24Z",
+   "st_672761367": "2026-12-31T20:57:53Z",
+   "st_672761391": "2026-12-31T20:58:13Z",
    "wiki:The Wendy's Company:Edwardx:249801": "2026-12-29T19:35:49Z"
   },
   "WERN": {
@@ -46777,6 +47077,9 @@
   },
   "WIX": {
    "bsky:did:plc:arp2yfhurgoiewkbpp2aqeor/3n5qds6dnwq2c": "2026-12-28T14:24:59Z"
+  },
+  "WKC": {
+   "bsky:did:plc:abfh4s4mf6zlyeqoxs3b5ydx/3n5ykd5jhbi2z": "2026-12-31T20:43:09Z"
   },
   "WKHS": {
    "bsky:did:plc:7kdo7zhbnp4jxxd6uvdgvz4a/3n5xu36iriw2k": "2026-12-31T14:04:59Z"
@@ -46950,6 +47253,10 @@
    "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5yjinseud23": "2026-12-31T20:28:20Z",
    "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5yjsebkyb2r": "2026-12-31T20:33:45Z",
    "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5yjsgcujn22": "2026-12-31T20:33:48Z",
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5ykdvqmou2y": "2026-12-31T20:43:34Z",
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5ykdxspdt2i": "2026-12-31T20:43:36Z",
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5ykmxo3lu2y": "2026-12-31T20:48:38Z",
+   "bsky:did:plc:mmk2lopfinfs5h2muc5jsek3/3n5yl63c3su2a": "2026-12-31T20:58:12Z",
    "bsky:did:plc:sq5au6nj7adyuiiaa3nzurwo/3n5y3slkxi72e": "2026-12-31T16:23:21Z",
    "bsky:did:plc:sq5au6nj7adyuiiaa3nzurwo/3n5ye47mrhc2j": "2026-12-31T18:51:54Z",
    "bsky:did:plc:sq5au6nj7adyuiiaa3nzurwo/3n5ygz5mhhu2k": "2026-12-31T19:43:52Z",
@@ -48275,7 +48582,49 @@
    "st_672759800": "2026-12-31T20:39:42Z",
    "st_672759812": "2026-12-31T20:39:46Z",
    "st_672759868": "2026-12-31T20:40:25Z",
-   "st_672759917": "2026-12-31T20:41:07Z"
+   "st_672759917": "2026-12-31T20:41:07Z",
+   "st_672759986": "2026-12-31T20:42:01Z",
+   "st_672760024": "2026-12-31T20:42:29Z",
+   "st_672760034": "2026-12-31T20:42:40Z",
+   "st_672760057": "2026-12-31T20:42:56Z",
+   "st_672760093": "2026-12-31T20:43:25Z",
+   "st_672760125": "2026-12-31T20:43:53Z",
+   "st_672760135": "2026-12-31T20:44:01Z",
+   "st_672760145": "2026-12-31T20:44:08Z",
+   "st_672760169": "2026-12-31T20:44:31Z",
+   "st_672760177": "2026-12-31T20:44:35Z",
+   "st_672760210": "2026-12-31T20:44:59Z",
+   "st_672760270": "2026-12-31T20:45:46Z",
+   "st_672760274": "2026-12-31T20:45:48Z",
+   "st_672760450": "2026-12-31T20:47:47Z",
+   "st_672760501": "2026-12-31T20:48:28Z",
+   "st_672760502": "2026-12-31T20:48:30Z",
+   "st_672760583": "2026-12-31T20:49:39Z",
+   "st_672760829": "2026-12-31T20:52:37Z",
+   "st_672760860": "2026-12-31T20:52:54Z",
+   "st_672760883": "2026-12-31T20:53:05Z",
+   "st_672760895": "2026-12-31T20:53:11Z",
+   "st_672760900": "2026-12-31T20:53:12Z",
+   "st_672760908": "2026-12-31T20:53:17Z",
+   "st_672760995": "2026-12-31T20:54:15Z",
+   "st_672761044": "2026-12-31T20:54:43Z",
+   "st_672761046": "2026-12-31T20:54:44Z",
+   "st_672761057": "2026-12-31T20:54:52Z",
+   "st_672761069": "2026-12-31T20:55:01Z",
+   "st_672761079": "2026-12-31T20:55:08Z",
+   "st_672761128": "2026-12-31T20:55:29Z",
+   "st_672761130": "2026-12-31T20:55:30Z",
+   "st_672761142": "2026-12-31T20:55:35Z",
+   "st_672761164": "2026-12-31T20:55:45Z",
+   "st_672761171": "2026-12-31T20:55:49Z",
+   "st_672761193": "2026-12-31T20:56:03Z",
+   "st_672761214": "2026-12-31T20:56:18Z",
+   "st_672761301": "2026-12-31T20:57:14Z",
+   "st_672761329": "2026-12-31T20:57:32Z",
+   "st_672761351": "2026-12-31T20:57:44Z",
+   "st_672761357": "2026-12-31T20:57:47Z",
+   "st_672761411": "2026-12-31T20:58:23Z",
+   "st_672761468": "2026-12-31T20:59:06Z"
   },
   "WOLF": {
    "bsky:did:plc:eh4dvkyufju6sev2amds5mej/3n5suk7x2by26": "2026-12-29T14:30:06Z",
@@ -48831,7 +49180,8 @@
    "st_672741054": "2026-12-31T17:20:27Z",
    "st_672745649": "2026-12-31T18:01:27Z",
    "st_672753486": "2026-12-31T19:27:45Z",
-   "st_672756858": "2026-12-31T20:06:16Z"
+   "st_672756858": "2026-12-31T20:06:16Z",
+   "st_672760893": "2026-12-31T20:53:10Z"
   },
   "ZION": {
    "news_152491861": "2026-12-31T12:32:21Z"
@@ -49855,75 +50205,59 @@
   "ZSQR": "2026-12-29",
   "ZTS": "2026-12-30"
  },
- "news_polled_utc": "2026-12-31T20:41:33Z",
- "paper": {
-  "BMNR": {
-   "entry_fill": 12.94,
-   "filled_qty": 1346,
-   "notional": 17567.03,
-   "opened_utc": "2026-12-31T15:12:39Z",
-   "order_id": "4dfb9653-63e9-41eb-8ab2-a20f182227e7",
-   "planned_entry": 13.0513,
-   "risk": 0.25,
-   "side": -1,
-   "signal_id": "BMNR-1798726784",
-   "stop": 13.19,
-   "stop_id": "637a5e95-5ef0-42a2-99dd-008474fcafb9",
-   "stop_pct": 0.01065,
-   "time_checked": true
-  }
- },
+ "news_polled_utc": "2026-12-31T20:59:33Z",
+ "paper": {},
  "pending": {},
  "stocktwits_trending": [
-  "SLS",
   "HOOD",
+  "SLS",
   "WEN",
   "TSLA",
-  "FCX",
   "QXO",
-  "DDOG",
-  "TQQQ",
-  "PLAY",
-  "ASTS",
-  "XBI",
+  "FCX",
   "SOXX",
-  "UNH",
-  "BB",
-  "SKHY",
-  "FIG",
+  "ASTS",
+  "LKNCY",
+  "DDOG",
+  "XBI",
+  "FTNT",
+  "ZBCN.X",
   "BKV",
-  "HUBS",
-  "BB.TSX",
-  "SMH",
-  "AAL",
-  "AMPX",
-  "KOLD",
-  "DAL",
-  "SOXL",
-  "PL",
+  "STUDY",
+  "TQQQ",
+  "HYPE.X",
+  "BB",
+  "TLT",
+  "SHOP",
+  "OKTA",
   "QQQ",
-  "UNG",
+  "USAR",
+  "BCRX",
+  "ADA.X",
+  "AAL",
+  "APPS",
+  "ZIM",
   "RGNX",
-  "MU"
+  "F"
  ],
  "stream_stats": {
-  "bluesky_events": 213039,
-  "bluesky_kept": 154,
-  "wiki_events": 187116,
-  "wiki_kept": 3
+  "bluesky_events": 265509,
+  "bluesky_kept": 218,
+  "wiki_events": 231191,
+  "wiki_kept": 6
  },
  "watch": {
-  "AMZN": {
+  "APPS": {
    "features": {
-    "n_posts": 9,
-    "sentiment_mean": -0.2222,
-    "ticker": "AMZN"
+    "n_posts": 2,
+    "sentiment_mean": 0.5,
+    "ticker": "APPS"
    },
-   "ref": 270.08,
-   "side": -1,
-   "signal_id": "AMZN-1798746596",
-   "since": "2026-12-31T20:32:27Z",
-   "strong": false
+   "ref": 7.59,
+   "side": 1,
+   "signal_id": "APPS-1798747507",
+   "since": "2026-12-31T20:59:11Z",
+   "strong": true
   },
   "ASBP": {
    "features": {
@@ -49940,38 +50274,14 @@
   "ATXG": {
    "features": {
     "n_posts": 2,
-    "sentiment_mean": -0.5,
+    "sentiment_mean": 0.0,
     "ticker": "ATXG"
    },
    "ref": 1.44,
    "side": -1,
-   "signal_id": "ATXG-1798746233",
-   "since": "2026-12-31T19:49:19Z",
-   "strong": false
-  },
-  "BA": {
-   "features": {
-    "n_posts": 2,
-    "sentiment_mean": 0.0,
-    "ticker": "BA"
-   },
-   "ref": 158.95,
-   "side": -1,
-   "signal_id": "BA-1798749207",
-   "since": "2026-12-31T20:34:39Z",
-   "strong": false
-  },
-  "BKV": {
-   "features": {
-    "n_posts": 2,
-    "sentiment_mean": 0.0,
-    "ticker": "BKV"
-   },
-   "ref": 10.95,
-   "side": -1,
-   "signal_id": "BKV-1798747507",
-   "since": "2026-12-31T20:36:50Z",
-   "strong": false
+   "signal_id": "ATXG-1798746996",
+   "since": "2026-12-31T20:52:31Z",
+   "strong": true
   },
   "BPACU": {
    "features": {
@@ -49982,6 +50292,29 @@
    "side": -1,
    "signal_id": "BPACU-1798746717",
    "since": "2026-12-31T20:05:42Z",
+   "strong": false
+  },
+  "BVC": {
+   "features": {
+    "n_posts": 2,
+    "sentiment_mean": -0.5,
+    "ticker": "BVC"
+   },
+   "side": -1,
+   "signal_id": "BVC-1798749812",
+   "since": "2026-12-31T20:50:17Z",
+   "strong": false
+  },
+  "F": {
+   "features": {
+    "n_posts": 3,
+    "sentiment_mean": -0.3333,
+    "ticker": "F"
+   },
+   "ref": 12.42,
+   "side": -1,
+   "signal_id": "F-1798749309",
+   "since": "2026-12-31T20:59:11Z",
    "strong": false
   },
   "FIGR": {
@@ -49996,6 +50329,18 @@
    "since": "2026-12-31T20:05:42Z",
    "strong": false
   },
+  "GEV": {
+   "features": {
+    "n_posts": 2,
+    "sentiment_mean": 0.0,
+    "ticker": "GEV"
+   },
+   "ref": 793.21,
+   "side": -1,
+   "signal_id": "GEV-1798749963",
+   "since": "2026-12-31T20:48:04Z",
+   "strong": false
+  },
   "JEM": {
    "features": {
     "n_posts": 2,
@@ -50008,28 +50353,64 @@
    "since": "2026-12-31T20:21:29Z",
    "strong": false
   },
-  "PL": {
+  "MU": {
    "features": {
-    "n_posts": 2,
-    "sentiment_mean": 0.0,
-    "ticker": "PL"
+    "n_posts": 41,
+    "sentiment_mean": 0.2683,
+    "ticker": "MU"
    },
-   "ref": 11.515,
-   "side": -1,
-   "signal_id": "PL-1798746841",
-   "since": "2026-12-31T20:36:50Z",
+   "ref": 679.95,
+   "side": 1,
+   "signal_id": "MU-1798746383",
+   "since": "2026-12-31T20:45:51Z",
+   "strong": false
+  },
+  "OKTA": {
+   "features": {
+    "n_posts": 4,
+    "sentiment_mean": 1.0,
+    "ticker": "OKTA"
+   },
+   "ref": 249.96,
+   "side": 1,
+   "signal_id": "OKTA-1798749784",
+   "since": "2026-12-31T20:56:58Z",
    "strong": true
   },
   "PLAY": {
    "features": {
     "n_posts": 3,
-    "sentiment_mean": 0.0,
+    "sentiment_mean": -0.3333,
     "ticker": "PLAY"
    },
-   "ref": 11.155,
+   "ref": 11.19,
    "side": -1,
-   "signal_id": "PLAY-1798746346",
-   "since": "2026-12-31T20:32:27Z",
+   "signal_id": "PLAY-1798746866",
+   "since": "2026-12-31T20:50:17Z",
+   "strong": false
+  },
+  "TSLA": {
+   "features": {
+    "n_posts": 18,
+    "sentiment_mean": -0.1111,
+    "ticker": "TSLA"
+   },
+   "ref": 390.305,
+   "side": -1,
+   "signal_id": "TSLA-1798747153",
+   "since": "2026-12-31T20:59:11Z",
+   "strong": false
+  },
+  "TSM": {
+   "features": {
+    "n_posts": 2,
+    "sentiment_mean": -0.5,
+    "ticker": "TSM"
+   },
+   "ref": 339.12,
+   "side": -1,
+   "signal_id": "TSM-1798749963",
+   "since": "2026-12-31T20:48:04Z",
    "strong": false
   },
   "WNW": {
@@ -51423,6 +51804,7 @@
    "ASST": "no volume",
    "ASTS": "no entry within 60 min",
    "ATR": "no momentum",
+   "ATXG": "no entry within 60 min",
    "AUST": "no entry within 60 min",
    "AUUD": "no entry within 60 min",
    "AWI": "no volume",
@@ -51448,6 +51830,7 @@
    "BIP": "no volume",
    "BKNG": "no momentum",
    "BKR": "no momentum",
+   "BKV": "no momentum",
    "BLK": "no momentum",
    "BLZE": "no volume",
    "BMNR": "no volume",
@@ -51732,6 +52115,7 @@
    "PEBO": "no entry within 60 min",
    "PENG": "no volume",
    "PINS": "no volume",
+   "PL": "no volume",
    "PLAY": "no volume",
    "PLTR": "no volume",
    "PMAX": "no entry within 60 min",
@@ -51814,7 +52198,7 @@
    "SXTP": "no entry within 60 min",
    "SYK": "no momentum",
    "SYM": "no volume",
-   "T": "no momentum",
+   "T": "no volume",
    "TAYD": "no entry within 60 min",
    "TCRX": "no entry within 60 min",
    "TDAY": "no volume",
