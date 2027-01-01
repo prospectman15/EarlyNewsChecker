@@ -1,5 +1,5 @@
 {
-  "trained_utc": "2026-12-31T22:37:43Z",
+  "trained_utc": "2027-01-01T03:00:26Z",
   "label_horizon": "ret_eod",
   "move_threshold_pct": 3.0,
   "n_real_labelled": 92229,
@@ -329,7 +329,7 @@
       "avg_r": -0.133
     },
     "days": 6,
-    "new_tonight": 4,
+    "new_tonight": 0,
     "price_moved_before_fill": 5
   },
   "status": "trained",
